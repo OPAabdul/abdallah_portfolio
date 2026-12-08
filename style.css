@@ -447,7 +447,7 @@ textarea { resize: vertical; }
 #qualtrics .brandFace .projectFront { background:#e1eff6; color:#133851; padding:9%; gap:8cqw; text-align:left; align-content:center; justify-content:stretch }
 #qualtrics .projectFront strong { font:750 9cqw/1.05 system-ui; letter-spacing:-.04em }
 #qualtrics .qualtricsMark { aspect-ratio:1.6; border-radius:18px; align-self:center }
-#qualtrics .qualtricsMark .projectFront { background:radial-gradient(ellipse at 25% 20%,#ffffffa6,transparent 70%),var(--accent); box-shadow:none }
+#qualtrics .qualtricsMark .projectFront { background:radial-gradient(ellipse at 25% 20%,#ffffffa6,transparent 70%),var(--accent); }
 #qualtrics .qualtricsMark img { inset:0; margin:auto; width:64%; height:38%; object-fit:contain }
 #qualtrics .workflow .projectFront { background:#173b52; color:#eefaff }
 #qualtrics .projectBack { --surface:#18384e; --accent:#94daf5 }
@@ -473,3 +473,8 @@ textarea { resize: vertical; }
 #qualtrics .productStack figure.brandFace { background:transparent; box-shadow:none }
 #qualtrics .projectFlip { appearance:none; overflow:visible }
 #qualtrics .projectFront,#qualtrics .projectBack { -webkit-backface-visibility:hidden; backface-visibility:hidden }
+
+#qualtrics .brandFace .projectFront,
+#qualtrics .brandFace .projectBack {
+  box-shadow: 0 8px 20px #24342830, 0 2px 5px #24342812;
+}
