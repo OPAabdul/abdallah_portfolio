@@ -842,29 +842,37 @@ function installScrollMenu() {
     gathering?.remove();
     gathering = null;
     const animate = ready && matchMedia('(min-width:651px) and (prefers-reduced-motion:no-preference)').matches;
-    const origin = (folded ? toggle : links).getBoundingClientRect();
+    const items = [...links.children];
+    const before = items.map(item => item.getBoundingClientRect());
     if (animate && next) {
       gathering = links.cloneNode(true);
       gathering.removeAttribute('id');
       gathering.className = 'gatheringLinks';
       gathering.inert = true;
       gathering.setAttribute('aria-hidden','true');
-      Object.assign(gathering.style,{left:origin.left+'px',top:origin.top+'px',width:origin.width+'px',height:origin.height+'px'});
       bar.append(gathering);
     }
     folded = next;
     bar.classList.toggle('navFolded',folded);
     display(folded && links.contains(document.activeElement));
     if (animate) {
-      const target = (folded ? toggle : links).getBoundingClientRect();
-      const wide = folded ? origin : target;
-      const icon = folded ? target : origin;
-      const tight = {transform:`translate(${icon.right-wide.right}px,${icon.top-wide.top}px) scale(${icon.width/wide.width},.92)`,opacity:0};
-      const full = {transform:'none',opacity:1};
-      const layer = gathering || links;
-      const movement = layer.animate(folded ? [full,tight] : [tight,full],{duration:360,easing:ease});
-      if (gathering) movement.onfinish = () => layer.remove();
-      if (folded) toggle.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1}],{duration:360,easing:ease});
+      const layer = gathering;
+      items.forEach((item,i) => {
+        const after = item.getBoundingClientRect();
+        const row = folded ? after : before[i];
+        const pill = folded ? before[i] : after;
+        const moving = folded ? layer.children[i] : item;
+        if (folded) Object.assign(moving.style,{position:'fixed',left:pill.left+'px',top:pill.top+'px',width:pill.width+'px',height:pill.height+'px'});
+        const dx = row.right-21-(pill.left+pill.width/2);
+        const dy = row.top+row.height/2-(pill.top+pill.height/2);
+        const end = {transform:`translate(${dx}px,${dy}px) scale(.18,.28)`,opacity:0};
+        const full = {transform:'none',opacity:1};
+        const move = moving.animate(folded ? [full,end] : [end,full],{duration:400,delay:i*36,easing:ease,fill:'both'});
+        move.onfinish = () => {
+          if (folded && i===items.length-1) layer.remove();
+          if (!folded) move.cancel();
+        };
+      });
     }
   }
   toggle.addEventListener('click',() => display(!group.classList.contains('menuOpen')));
