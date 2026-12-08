@@ -628,7 +628,7 @@ textarea { resize: vertical; }
 @media(prefers-reduced-motion:reduce){ .navFolded .menuGroup nav, .navFolded .menuGroup nav a { transition:none } }
 
 @media(max-width:949px) {
-  .chapter { overflow-x:clip }
+
   .chapter .chapterArt { order:0; }
   .chapter .chapterCopy { order:1 }
   .chapter .productStack { display:grid; grid-template-columns:1fr; justify-items:center; align-items:center; max-width:none; gap:0 }
@@ -662,7 +662,7 @@ textarea { resize: vertical; }
 }
 
 @media(max-width:949px) {
-  body { overflow-x:clip }
+
   .chapter { overflow:visible }
   #qualtrics .productStack .qualtricsMark { width:min(62%,250px); aspect-ratio:1.48 }
   #qualtrics .productStack :is(.feedback,.workflow) { width:min(37%,154px) }
@@ -674,7 +674,13 @@ textarea { resize: vertical; }
 @media(max-width:949px) and (prefers-reduced-motion:no-preference) {
   .chapter[style*="--runway"] { position:relative }
   .chapter[style*="--runway"]::after { display:block; content:''; height:var(--runway) }
-  .chapter[style*="--runway"] .chapterStage { position:sticky; top:60px }
+  .chapter::before { content:''; position:absolute; width:0; height:100svh; visibility:hidden; pointer-events:none }
+  .chapter[style*="--runway"] .chapterStage {
+    position:sticky; top:60px;
+    margin-inline:calc(50% - 50vw);
+    padding-inline:calc(50vw - 50%);
+    overflow:hidden; contain:paint;
+  }
   .chapter[style*="--runway"] .chapterArt { z-index:1; pointer-events:none }
   .chapter[style*="--runway"] .projectFlip { pointer-events:auto }
   .chapter[style*="--runway"] .chapterCopy { position:relative; z-index:0 }

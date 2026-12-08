@@ -436,7 +436,7 @@ function drawPhoneChapter(chapter, top) {
   const stride = chapter.phoneStride;
   // Only the untransformed article controls playback, including on reverse scroll.
   const phase = (chapter.phoneStart - top) / stride;
-  const distance = innerWidth + 40;
+  const distance = chapter.querySelector('.chapterStage').clientWidth + 24;
   cards.forEach((card, index) => {
     const enter = smoothPhase((phase - index) / .36);
     const park = smoothPhase((phase - index - .58) / .42);
@@ -444,7 +444,7 @@ function drawPhoneChapter(chapter, top) {
     const spread = Math.min(art.clientWidth * .24, 95);
     const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    card.style.setProperty('--card-y', ((1 - park) * Math.min(190, innerHeight * .24) + Math.abs(slot) * park * 12) + 'px');
+    card.style.setProperty('--card-y', ((1 - park) * Math.min(190, chapter.phoneHeight * .24) + Math.abs(slot) * park * 12) + 'px');
     card.style.setProperty('--card-angle', slot * park * 6 + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
 
@@ -460,7 +460,7 @@ function drawPhoneChapter(chapter, top) {
   }
   chapter.querySelector('.date').style.setProperty('--label-x', -side * distance * (1-settle) + 'px');
   chapter.querySelectorAll('.resultCard').forEach((card,index) => {
-    const visible = (innerHeight - card.getBoundingClientRect().top) / Math.min(170,innerHeight * .25);
+    const visible = (chapter.phoneHeight - card.getBoundingClientRect().top) / Math.min(170,chapter.phoneHeight * .25);
     const enter = smoothPhase(Math.min(visible,(phase - start - .92 - index * .28) / .55));
     card.style.setProperty('--result-x', -side * distance * (1-enter) + 'px');
   });
@@ -468,11 +468,13 @@ function drawPhoneChapter(chapter, top) {
 function configureChapters() {
   for (const chapter of chapters) {
     if (phoneMotion.matches) {
+      // CSS small viewport units stay stable while Safari retracts its toolbars.
+      chapter.phoneHeight = parseFloat(getComputedStyle(chapter, '::before').height) || document.documentElement.clientHeight;
       const count = chapter.querySelectorAll('.productStack > figure').length || 1;
-      chapter.phoneStride = Math.max(205, Math.min(innerHeight * .38, 330));
+      chapter.phoneStride = Math.max(205, Math.min(chapter.phoneHeight * .38, 330));
       // Reserve the arrival lane beneath the parked deck. Start the first slide
       // when that lane, rather than just the section border, is visible.
-      chapter.phoneStart = innerHeight - Math.min(190, innerHeight * .24) - 70;
+      chapter.phoneStart = chapter.phoneHeight - Math.min(190, chapter.phoneHeight * .24) - 70;
       const travel = chapter.phoneStride * (count + .65);
       chapter.style.setProperty('--runway', Math.max(0,travel - chapter.phoneStart + 74) + 'px');
     } else {
