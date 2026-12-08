@@ -366,3 +366,22 @@ textarea { resize: vertical; }
 .foot a[href="#main"]:is(:hover,:focus-visible) { color: var(--ink); text-decoration: none; }
 .foot { padding-right: 132px; min-height: 80px; }
 @media print { .foot a[href="#main"] { display:none; } }
+
+.skillGallery { margin-top:36px; padding:clamp(20px,3vw,44px); background:var(--tint); border-top:3px solid #667a6b; border-radius:16px; }
+.skillGroup { padding-block:24px 12px; border-top:1px solid #cbd0c4; }
+.skillGroup h3 { margin:0 0 12px; font:650 clamp(17px,1.5vw,22px)/1.3 var(--sans); letter-spacing:-.02em; }
+.skillList { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:8px 16px; }
+.skillTile { display:block; appearance:none; min-width:0; padding:12px 8px; background:transparent; border:0; text-align:left; perspective:850px; }
+.skillTile .metricTurn { min-height:124px; }
+.skillTile .metricFront strong { font:650 16px/1.3 var(--sans); letter-spacing:-.015em; }
+.skillTile .metricFront small { font:400 13px/1.4 var(--sans); }
+.skillTile .metricBack { font:400 14px/1.45 var(--sans); }
+.skillTile[aria-expanded="true"] .metricTurn { transform:rotateX(180deg); }
+.skillMarks { display:flex; align-items:center; gap:6px; margin-bottom:12px; }
+.skillIcon { display:block; width:36px; height:36px; flex:none; }
+@media(max-width:650px) {
+  .skillList { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .skillTile { padding:10px 4px; }
+  .skillGroup:first-of-type .skillList { grid-template-columns:1fr; }
+  .skillGroup:first-of-type .metricTurn { min-height:76px; }
+}

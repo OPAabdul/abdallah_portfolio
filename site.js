@@ -407,7 +407,7 @@ function layoutCareer() { configureChapters(); queueCareer(); }
 addEventListener('resize', layoutCareer);
 allowChapters.addEventListener('change', layoutCareer);
 layoutCareer();
-for (const metric of document.querySelectorAll('.metric')) {
+for (const metric of document.querySelectorAll('.metric, .skillTile')) {
   const reveal = open => metric.setAttribute('aria-expanded',String(open));
   metric.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') reveal(true); });
   metric.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') reveal(false); });
