@@ -535,15 +535,20 @@ function installClipFlipHint(deck,card) {
       if (getComputedStyle(card).visibility === 'hidden') { schedule(); return; }
       first = false;
       card.classList.add('hintInFront');
+      const flipMs = 360;
+      const holdMs = 550;
+      const duration = 2 * flipMs + holdMs;
       preview = turner.animate([
-        {transform:'rotateY(0deg)'},{transform:'rotateY(180deg)',offset:.49},
-        {transform:'rotateY(180deg)',offset:.54},{transform:'rotateY(0deg)'}
-      ],{duration:640,easing:'ease-in-out'});
+        {transform:'rotateY(0deg)',easing:'ease-in-out'},{transform:'rotateY(180deg)',offset:flipMs/duration},
+        {transform:'rotateY(180deg)',offset:(flipMs+holdMs)/duration,easing:'ease-in-out'},{transform:'rotateY(0deg)'}
+      ],{duration});
       preview.onfinish = schedule;
     },first ? 3000 : 4000+Math.random()*2000);
   }
   new IntersectionObserver(([entry])=>{
-    visible=entry.intersectionRatio >= .65;
+    const nextVisible = entry.intersectionRatio >= .65;
+    if (nextVisible === visible) return;
+    visible = nextVisible;
     schedule();
   },{threshold:[0,.65]}).observe(card);
   deck.addEventListener('pointerdown',stop);
@@ -577,10 +582,10 @@ function drawPhoneChapter(chapter, top) {
     const enter = smoothPhase((phase - index) / .36);
     const park = smoothPhase((phase - index - .58) / .42);
     const slot = cards.length === 1 ? 0 : index - 1;
-    const spread = founder ? Math.min(cardWidth * .42, (artWidth - cardWidth) / 2 - gap) : Math.min(artWidth * .24, 95);
+    const spread = founder ? Math.min(cardWidth * .64, (artWidth - cardWidth) / 2) : Math.min(artWidth * .24, 95);
     const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    const parkedY = founder && index === 1 ? -Math.min(44,cardWidth * .27) : Math.abs(slot) * 12;
+    const parkedY = founder ? 0 : Math.abs(slot) * 12;
     card.style.setProperty('--card-y', ((1 - park) * lane + parkedY * park) + 'px');
     card.style.setProperty('--card-angle', (slot * park * 6) + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
@@ -830,6 +835,7 @@ function installSkillGallery(gallery) {
     gallery.querySelectorAll('.connection').forEach(line => line.classList.remove('visible'));
     document.querySelectorAll('.chapterRail .trace').forEach(link => link.classList.remove('trace'));
     if (active === tile) active = null;
+    if (tile.connection) gallery.dispatchEvent(new Event('skillconnectionend'));
   };
   function open(tile) {
     if (active === tile) return;
@@ -861,8 +867,11 @@ function installSkillGallery(gallery) {
       return;
     }
     if (tile.connection) {
-      tile.connection.play();
       tile.connection.svg.classList.add('visible');
+      gallery.dispatchEvent(new CustomEvent('skillconnectionstart', {
+        detail: [tile, ...tile.connection.targets].map(item => item.wrap.closest('.skillGroup'))
+      }));
+      tile.connection.play();
       tile.connection.targets.forEach(target => target.wrap.classList.add('linked'));
     }
     tile.timer = setTimeout(() => {
@@ -1178,9 +1187,18 @@ function installInlineScenes(gallery) {
   }
   function next() {
     if (current || motion.matches) return;
-    const group = [...eligible].find(g => !seen.has(g));
+    const group = [...eligible].find(g => !seen.has(g) && !connectedGroups.has(g));
     if (group) start(group);
   }
+  const connectedGroups = new Set();
+  gallery.addEventListener('skillconnectionstart', event => {
+    event.detail.forEach(group => connectedGroups.add(group));
+    if (connectedGroups.has(current)) stopSkillScene?.();
+  });
+  gallery.addEventListener('skillconnectionend', () => {
+    connectedGroups.clear();
+    requestAnimationFrame(next);
+  });
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const group = entry.target.closest('.skillGroup');

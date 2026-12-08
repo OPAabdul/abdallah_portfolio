@@ -714,8 +714,8 @@ textarea { resize: vertical; }
 @media(max-width:949px) and (prefers-reduced-motion:reduce) {
   #founder .productStack { grid-template-columns:1fr }
   #founder .productStack figure.brandFace { grid-area:1/1; width:min(45%,170px) }
-  #founder .brandFace:first-child { transform:translate(-42%,7%) rotate(-6deg) }
-  #founder .brandFace:last-child { transform:translate(42%,7%) rotate(6deg) }
+  #founder .brandFace:first-child { transform:translateX(-64%) rotate(-6deg) }
+  #founder .brandFace:last-child { transform:translateX(64%) rotate(6deg) }
 }
 
 .chapter .employerArt { position:relative; background:transparent; container-type:inline-size }
@@ -855,7 +855,7 @@ textarea { resize: vertical; }
 .skillList.scenePlaying { isolation:isolate; overflow:clip }
 .scenePlaying .skillScene { background:transparent }
 .scenePlaying > .phoneSkillDetail { visibility:hidden }
-.skillGallery:has(.scenePlaying) .connection { visibility:hidden }
+.skillGallery .connection { z-index:4 }
 .skillGallery { scroll-margin-top:78px }
 .folderSkill { position:absolute; pointer-events:none; z-index:2 }
 @media (max-width:650px),(hover:none),(pointer:coarse) {
@@ -875,9 +875,5 @@ textarea { resize: vertical; }
 }
 
 @media(max-width:949px) {
-  #founder .chapterStage { padding-top:clamp(36px,10vw,48px) }
   #founder .brandFace.hintInFront { z-index:6 !important }
-}
-@media(max-width:949px) and (prefers-reduced-motion:reduce) {
-  #founder .brandFace:nth-child(2) { transform:translateY(-27%) }
 }
