@@ -58,12 +58,12 @@ em { font-weight: 400; color: var(--blue); }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .metric { appearance:none; min-width:0; padding:0 0 0 clamp(13px,2.5vw,44px); border:0; border-left:1px solid #c7ccbf; background:transparent; text-align:left; perspective:800px; }
 .metricTurn { display:grid; height:100%; transform-style:preserve-3d; transition:transform .32s ease-in-out; }
-.metric[aria-expanded="true"] .metricTurn { transform:rotateY(180deg); }
+.metric[aria-expanded="true"] .metricTurn { transform:rotateX(180deg); }
 .metricFront,.metricBack { grid-area:1/1; align-self:center; backface-visibility:hidden; }
 .metricFront strong { display:block; font:400 clamp(29px,2.55vw,41px)/1.03 var(--serif); letter-spacing:-.035em; }
 .metricFront small,.metricBack { color:var(--copy); font:400 13px/1.4 var(--sans); }
 .metricFront small { display:block; margin-top:.34rem; }
-.metricBack { transform:rotateY(180deg); }
+.metricBack { transform:rotateX(180deg); }
 .careerGrid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 84px); padding-block: clamp(42px, 4.6vw, 70px); align-items: start; }
 .careerGrid h2 { margin-bottom: 1.5rem; }
 .job { padding: 23px 0; border-top: 1px solid var(--line); }
