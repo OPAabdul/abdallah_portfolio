@@ -349,9 +349,4 @@ textarea { resize: vertical; }
 .fluidEnabled .fluidPortrait { display:block; }
 .portraitReveal.fluidEnabled:hover .racingLayer { opacity:0; }
 .portraitReveal.fluidEnabled:focus-visible .racingLayer { opacity:1; }
-@media (prefers-reduced-motion:no-preference) {
-  .fluidEnabled > img, .fluidEnabled .fluidPortrait {
-    transform:translate(var(--head-x,0px),var(--head-y,0px)) scale(1.025);
-    transition:transform .24s ease-out;
-  }
-}
+.fluidEnabled > img, .fluidEnabled .fluidPortrait { transform:scale(1.025); }
