@@ -8,8 +8,8 @@
   <meta property="og:title" content="Projects &amp; Demos | Abdallah Alishah">
   <meta property="og:description" content="Explore VolleyRank, ClipBot, 312.REPORT, and selected interface work by Abdallah Alishah.">
   <title>Projects &amp; Demos | Abdallah Alishah</title>
-  <link rel="stylesheet" href="../style.css?v=full-reels-18">
-  <script defer src="../site.js?v=full-reels-18"></script>
+  <link rel="stylesheet" href="../style.css?v=game-room-remote">
+  <script defer src="../site.js?v=game-room-remote"></script>
 </head>
 <body data-page="projects">
   <a class="skip" href="#main">Skip to content</a>
@@ -180,13 +180,15 @@
       </div>
       <article class="gameRoom" id="game-room">
         <header><img src="../assets/game-room-mark.webp" alt="" width="72" height="72" loading="lazy"><div><h3>Game Room</h3><p>I built a Fire TV launcher for my living room. From the couch, I can check live scores, see which games start next, and open a streaming app with the remote.</p></div></header>
-        <figure>
-          <figcaption>Fire TV screen preview</figcaption>
-          <div class="roomViews" role="group" aria-label="Preview screen"><button type="button" aria-controls="room-home" aria-pressed="true">Home</button><button type="button" aria-controls="room-sports" aria-pressed="false">Sports</button><button type="button" aria-controls="room-apps" aria-pressed="false">Apps</button></div>
-          <img class="roomScreen" id="room-home" src="../assets/game-room-home.webp" alt="Game Room Home with live scores, upcoming games, and streaming apps." loading="lazy" >
-          <img class="roomScreen" id="room-sports" src="../assets/game-room-sports.webp" alt="Sports screen with sport filters and upcoming matchups." loading="lazy" hidden>
-          <img class="roomScreen" id="room-apps" src="../assets/game-room-apps.webp" alt="Apps screen with a grid of streaming apps." loading="lazy" hidden>
-        </figure>
+        <section class="roomTV" aria-label="Game Room launcher">
+          <div class="roomBar"><strong><img src="../assets/game-room-mark.webp" width="32" height="32" alt=""> GAME ROOM</strong>
+            <div class="roomNav" role="group" aria-label="Launcher navigation"><button data-view="Home" aria-pressed="true">Home</button><button data-view="Sports" aria-pressed="false">Sports</button><button data-view="Apps" aria-pressed="false">Apps</button></div>
+          </div>
+          <div class="roomHero"><small>2025 Championship Replays</small><h4>Game night</h4><p>Pick a matchup to see where it aired.</p></div>
+          <div class="roomContent"></div>
+          <div class="roomHelp">Arrow keys to move · Enter to select · Esc to go back</div>
+          <dialog class="roomPrompt" aria-labelledby="roomPromptTitle"><form method="dialog"><small></small><h4 id="roomPromptTitle"></h4><p></p><button class="roomWatch"></button><button>Back</button></form></dialog>
+        </section>
       </article>
     </section>
   </main>

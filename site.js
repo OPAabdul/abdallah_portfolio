@@ -1415,15 +1415,126 @@ function playSkillScene(group, onFinish) {
   Promise.all([...reveals, animations[animations.length-1].finished]).then(finish,finish);
 }
 
-for (const views of document.querySelectorAll('.roomViews')) {
-  const buttons = [...views.querySelectorAll('button')];
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      for (const view of buttons) {
-        const selected = view === button;
-        view.setAttribute('aria-pressed', String(selected));
-        document.getElementById(view.getAttribute('aria-controls')).hidden = !selected;
-      }
-    });
+const room = document.querySelector('.roomTV');
+if (room) installGameRoom(room);
+
+function installGameRoom(screen) {
+  const games = [
+    {sport:'Basketball', series:'NBA Finals · Game 1', teams:['Pacers','Thunder'], scores:[111,110], channel:'ABC', date:'June 5, 2025', finish:'Final', color:'#e3ac36'},
+    {sport:'Hockey', series:'Stanley Cup Final · Game 1', teams:['Panthers','Oilers'], scores:[3,4], channel:'TNT', date:'June 4, 2025', finish:'Final / OT', color:'#62c9cf'},
+    {sport:'Baseball', series:'World Series · Game 7', teams:['Dodgers','Blue Jays'], scores:[5,4], channel:'FOX', date:'November 1, 2025', finish:'Final / 11', color:'#709dfa'}
+  ];
+  const content = screen.querySelector('.roomContent');
+  const dialog = screen.querySelector('dialog');
+  const nav = [...screen.querySelectorAll('[data-view]')];
+  const channels = games.map(game => game.channel);
+  let view = 'Home';
+  let filter = 'All';
+  let channel = '';
+  let opener;
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
   }
+  function section(title, style) {
+    const group = document.createElement('section');
+    group.append(element('h5',title));
+    const row = element('div','',style);
+    group.append(row);
+    content.append(group);
+    return row;
+  }
+  function selectView(next) {
+    view = next;
+    channel = '';
+    filter = 'All';
+    render();
+  }
+  function render() {
+    nav.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.view === view)));
+    content.replaceChildren();
+    const hero = screen.querySelector('.roomHero');
+    hero.querySelector('h4').textContent = channel || ({Home:'Game night',Sports:'Sports guide',Apps:'Network apps'})[view];
+    hero.querySelector('p').textContent = channel ? 'Games from this network.' : ({Home:'Pick a matchup to see where it aired.',Sports:'Browse championship games by sport.',Apps:'Choose a network to explore its games.'})[view];
+    if (view === 'Sports') {
+      const row = section('Sports','roomChips');
+      for (const label of ['All', ...games.map(g => g.sport)]) {
+        const chip = element('button',label);
+        chip.setAttribute('aria-pressed',String(label === filter));
+        chip.onclick = () => { filter = label; render(); content.querySelector('.roomChips [aria-pressed="true"]').focus(); };
+        row.append(chip);
+      }
+    }
+    if (view !== 'Apps' || channel) {
+      const row = section('Scoreboard','roomGames');
+      for (const game of games.filter(g => (!channel || g.channel === channel) && (filter === 'All' || filter === g.sport))) {
+        const card = element('button','','roomMatch');
+        card.style.setProperty('--team',game.color);
+        card.append(element('small',game.series));
+        game.teams.forEach((team,i) => {
+          const line = element('span',team,'roomTeam');
+          line.append(element('b',String(game.scores[i])));
+          card.append(line);
+        });
+        card.append(element('small',game.finish+' · '+game.channel,'roomFinal'));
+        card.addEventListener('click', () => {
+          opener = card;
+          dialog.querySelector('small').textContent = game.series;
+          dialog.querySelector('h4').textContent = game.teams.join(' vs. ');
+          dialog.querySelector('p').textContent = game.date+' · '+game.scores.join('–')+' · '+game.finish;
+          dialog.querySelector('.roomWatch').textContent = 'Watch this game on '+game.channel;
+          dialog.showModal();
+          dialog.querySelector('.roomWatch').focus();
+        });
+        row.append(card);
+      }
+    }
+    if (view === 'Home' || view === 'Apps') {
+      const row = section('Networks','roomNetworks');
+      for (const network of channels) {
+        const tile = element('button',network);
+        tile.setAttribute('aria-label',network+' games');
+        tile.onclick = () => {
+          view = 'Apps'; channel = network; filter = 'All'; render(); content.querySelector('.roomMatch').focus();
+        };
+        row.append(tile);
+      }
+    }
+  }
+  nav.forEach(button => button.onclick = () => selectView(button.dataset.view));
+  dialog.addEventListener('close', () => opener?.focus({preventScroll:true}));
+  screen.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !dialog.open && (channel || view !== 'Home')) {
+      event.preventDefault();
+      selectView(channel ? 'Apps' : 'Home');
+      nav.find(button => button.dataset.view === view).focus();
+      return;
+    }
+    if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
+    const current = event.target.closest('button');
+    if (!current) return;
+    event.preventDefault();
+    const vertical = ['ArrowUp','ArrowDown'].includes(event.key);
+    const sign = ['ArrowRight','ArrowDown'].includes(event.key) ? 1 : -1;
+    const center = node => {
+      const box = node.getBoundingClientRect();
+      return [box.x + box.width/2,box.y + box.height/2];
+    };
+    const [x,y] = center(current);
+    let next, best = Infinity;
+    for (const button of (dialog.open ? dialog : screen).querySelectorAll('button')) {
+      if (!button.getClientRects().length || button === current) continue;
+      const [cx,cy] = center(button);
+      const along = (vertical ? cy-y : cx-x)*sign;
+      const across = Math.abs(vertical ? cx-x : cy-y);
+      if (along < 3 || (!vertical && across > current.offsetHeight/2)) continue;
+      const cost = along + across*2;
+      if (cost < best) { best = cost; next = button; }
+    }
+    next?.focus();
+  });
+  render();
 }

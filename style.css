@@ -773,13 +773,6 @@ textarea { resize: vertical; }
 .gameRoom { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--line) }
 .gameRoom header { display:flex; align-items:center; gap:1rem; max-width:70ch }
 .gameRoom header img { width:64px; height:64px; border-radius:12px }
-.gameRoom figure { margin:1.25rem 0 0 }
-.gameRoom figcaption { font-weight:650 }
-.roomViews { display:flex; gap:.45rem; margin:.65rem 0 }
-.roomViews button { padding:.6rem 1rem; border:1px solid var(--line); border-radius:2rem; background:transparent; color:var(--ink); font:inherit; cursor:pointer }
-.roomViews button[aria-pressed=true] { background:var(--ink); color:white }
-.roomScreen { display:block; width:100%; height:auto; border:4px solid #182625; border-radius:12px }
-.roomScreen[hidden] { display:none }
 @media(max-width:700px) {
   #more-work { border-top:2px solid #849284; margin-top:2.5rem; padding-top:2rem }
 }
@@ -861,4 +854,41 @@ textarea { resize: vertical; }
   .careerLead .portraitFrame img { object-fit:cover; object-position:center top }
   .metric .metricTurn { min-height:60px }
   .metric .metricFront,.metric .metricBack { -webkit-backface-visibility:hidden }
+}
+
+.roomTV { margin-top:1.4rem; padding:clamp(15px,3vw,38px); overflow:hidden; isolation:isolate; border-radius:18px; color:#f4f9fa; background:radial-gradient(ellipse at 88% 0%,#15565d,transparent 55%),#08191f; font-family:system-ui,sans-serif; box-shadow:0 16px 44px #142b312b }
+.roomBar,.roomBar strong,.roomNav,.roomChips,.roomNetworks { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap }
+.roomBar { justify-content:space-between; padding-bottom:14px; border-bottom:1px solid #ffffff26 }
+.roomBar strong { letter-spacing:.08em; font-size:.95rem }
+.roomTV button { color:inherit; background:#18323b; border:1px solid #ffffff38; border-radius:9px; padding:.65rem 1rem; cursor:pointer; font:inherit }
+.roomTV button:focus-visible,.roomTV button:hover { outline:2px solid #dbfa58; outline-offset:2px; box-shadow:0 0 18px #d6fc5836 }
+.roomTV button[aria-pressed=true],.roomTV .roomWatch { color:#16221b; background:#dafa5c; font-weight:700 }
+.roomHero { position:relative; isolation:isolate; overflow:hidden; margin:1rem 0; padding:clamp(22px,4vw,56px); border-radius:10px; background:#103239 }
+.roomHero::before { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(95deg,#091c23 10%,#0a262bd4 43%,#13383a42),url('assets/sports.jpg') center 55%/cover }
+.roomTV small { font-size:.75rem; font-weight:700; letter-spacing:.045em }
+.roomHero small,.roomPrompt small { color:#def684 }
+.roomTV h4,.roomTV h5,.roomTV p { margin:0; color:inherit }
+.roomHero h4 { font:800 clamp(32px,5vw,72px)/1.05 system-ui; letter-spacing:-.045em; margin:.35rem 0 }
+.roomHero p,.roomPrompt p { color:#d1dee1 }
+.roomContent h5 { font:700 1rem/1.3 system-ui; margin:1.2rem 0 .65rem }
+.roomGames { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem }
+.roomTV .roomMatch { text-align:left; padding:clamp(12px,1.6vw,22px); border-top:3px solid var(--team); background:linear-gradient(130deg,#203c47,#10252e); min-width:0 }
+.roomTeam { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; font-weight:600 }
+.roomTeam b { font-size:1.4em; font-variant-numeric:tabular-nums }
+.roomMatch small { display:block; color:#c5d8dc; margin-bottom:.6rem }
+.roomMatch .roomFinal { margin:.6rem 0 0; color:var(--team) }
+.roomNetworks button { min-width:5rem; font-weight:800 }
+.roomHelp { font-size:.78rem; margin-top:1rem; color:#bdd1d4 }
+.roomPrompt { width:min(400px,88vw); box-sizing:border-box; padding:26px; border:1px solid #689296; border-radius:16px; color:#f4f9fa; background:#102c34; box-shadow:0 24px 90px #0008 }
+.roomPrompt::backdrop { background:#041419ae; backdrop-filter:blur(5px) }
+.roomPrompt h4 { margin:.5rem 0; font:750 1.8rem/1.1 system-ui }
+.roomPrompt p { margin-bottom:1rem }
+.roomPrompt button { margin:3px }
+@media(max-width:650px) { .roomGames { grid-template-columns:1fr } .roomNav button,.roomChips button { padding:.55rem .7rem } .roomHelp { display:none } }
+@media(prefers-reduced-motion:no-preference) {
+  .roomTV button { transition:transform .18s,box-shadow .18s,background-color .18s }
+  .roomTV button:focus-visible,.roomTV button:hover { transform:translateY(-2px) }
+  .roomContent section,.roomPrompt[open] { animation:roomReveal .32s cubic-bezier(.18,.8,.25,1) both }
+  .roomContent section:nth-child(2) { animation-delay:55ms }
+  @keyframes roomReveal { from { opacity:0; transform:translateY(10px) scale(.985) } to { opacity:1; transform:none } }
 }
