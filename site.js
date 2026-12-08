@@ -381,7 +381,7 @@ function drawCareer() {
     if (box.top < innerHeight * .55) active = chapter.id;
     if (!chapter.classList.contains('animatedChapter') || box.bottom < 0 || box.top > innerHeight) continue;
     const progress = Math.max(0, Math.min(1, (84 - box.top) / (innerHeight * .85)));
-    const stack = chapter.id === 'founder';
+    const stack = chapter.classList.contains('deckChapter');
     const travel = stack ? Math.max(0, (progress - .45) / .55) : progress;
     if (stack) {
       chapter.style.setProperty('--gather', Math.min(1, progress / .52));
@@ -446,8 +446,7 @@ if (chapters.length) {
 }
 
 
-const deck = document.querySelector('.productStack');
-if (deck) {
+for (const deck of document.querySelectorAll('.productStack')) {
   const chapter = deck.closest('.chapter');
   const cards = [...deck.querySelectorAll('figure')];
   const middle = cards[1];

@@ -327,17 +327,17 @@ textarea { resize: vertical; }
   .resultCards { grid-template-columns:1fr; }
 }
 
-#founder .chapterArt { background: transparent; }
+.deckChapter .chapterArt { background: transparent; }
 .productStack { gap: 4%; }
 .productStack figure { margin: 0; transform: none; }
 .productStack figure:nth-child(2), .productStack figure:last-child { transform: none; }
 @media(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
   .animatedChapter { min-height: 210vh; }
-  #founder.animatedChapter .productStack { --g: var(--gather, 0); display: grid; grid-template-columns: 1fr; justify-items:center; }
-  #founder.animatedChapter figure { grid-area:1/1; width:min(22vw, 355px, 40vh); aspect-ratio:1; border-radius:9%; }
-  #founder.animatedChapter figure:first-child { transform:translateX(calc(-115% + 86% * var(--g))) rotate(calc(-10deg * var(--g))); }
-  #founder.animatedChapter figure:nth-child(2) { z-index:2; transform:translateY(calc(-5% * var(--g))); }
-  #founder.animatedChapter figure:last-child { transform:translateX(calc(115% - 86% * var(--g))) rotate(calc(10deg * var(--g))); }
+  .deckChapter.animatedChapter .productStack { --g: var(--gather, 0); display: grid; grid-template-columns: 1fr; justify-items:center; }
+  .deckChapter.animatedChapter figure { grid-area:1/1; width:min(22vw, 355px, 40vh); aspect-ratio:1; border-radius:9%; }
+  .deckChapter.animatedChapter figure:first-child { transform:translateX(calc(-115% + 86% * var(--g))) rotate(calc(-10deg * var(--g))); }
+  .deckChapter.animatedChapter figure:nth-child(2) { z-index:2; transform:translateY(calc(-5% * var(--g))); }
+  .deckChapter.animatedChapter figure:last-child { transform:translateX(calc(115% - 86% * var(--g))) rotate(calc(10deg * var(--g))); }
 }
 .fluidPortrait { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; }
 .fluidEnabled .fluidPortrait { display:block; }
@@ -382,8 +382,8 @@ textarea { resize: vertical; }
   .skillGroup:first-of-type .metricTurn { min-height:76px; }
 }
 
-#founder .brandFace { display:block; position:relative; overflow:hidden; aspect-ratio:1; border:0; background:transparent; }
-#founder .brandFace img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; }
+.deckChapter .brandFace { display:block; position:relative; overflow:hidden; aspect-ratio:1; border:0; background:transparent; }
+.deckChapter .brandFace img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; }
 
 .nav nav a:hover { text-decoration:none; }
 .navWindow { position:relative; display:block; overflow:hidden; }
@@ -414,7 +414,7 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration:0s; }
 }
-#founder .brandFace { overflow:visible; background:transparent; box-shadow:none; container-type:inline-size }
+.deckChapter .brandFace { overflow:visible; background:transparent; box-shadow:none; container-type:inline-size }
 .projectFlip { position:absolute; inset:0; width:100%; border:0; border-radius:inherit; padding:0; background:transparent; color:inherit; cursor:pointer; perspective:900px; font:inherit }
 .turner,.projectFront,.projectBack { position:absolute; inset:0; border-radius:inherit }
 .turner { transform-style:preserve-3d; transform:rotateY(var(--turn,0deg)); transition:transform .64s cubic-bezier(.3,.04,.2,1) }
@@ -441,5 +441,17 @@ textarea { resize: vertical; }
   font:520 5.6cqw/1.2 system-ui;
 }
 .featureLine::before { content:""; flex:none; width:1.6cqw; height:1.6cqw; background:var(--accent); border-radius:50% }
-@media(max-width:650px){ #founder .productStack { flex-wrap:wrap; max-width:none; gap:12px } #founder .productStack figure { width:min(44%,200px) } }
+@media(max-width:650px){ .deckChapter .productStack { flex-wrap:wrap; max-width:none; gap:12px } .deckChapter .productStack figure { width:min(44%,200px) } }
 @media(prefers-reduced-motion:reduce){ .turner { transition:none } }
+
+#qualtrics .brandFace .projectFront { background:#e1eff6; color:#133851; padding:9%; gap:8cqw; text-align:left; align-content:center; justify-content:stretch }
+#qualtrics .projectFront strong { font:750 9cqw/1.05 system-ui; letter-spacing:-.04em }
+#qualtrics .qualtricsMark .projectFront { background:#fff }
+#qualtrics .qualtricsMark img { inset:0; margin:auto; width:79%; height:45%; object-fit:contain }
+#qualtrics .workflow .projectFront { background:#173b52; color:#eefaff }
+#qualtrics .projectBack { --surface:#18384e; --accent:#94daf5 }
+.surveySketch { display:grid; gap:2cqw; width:70%; padding:5%; background:white; border-top:3cqw solid #27769c; border-radius:2cqw; box-shadow:0 1cqw 3cqw #15384c24 }
+.surveySketch i { height:1.8cqw; width:75%; background:#a5c2d0 }
+.surveySketch i:last-child { width:30%; background:#25729b }
+.flowSketch { font:700 10cqw/1 monospace; letter-spacing:-.14em; color:#8fd8ed }
+@media(max-width:650px){ #qualtrics .chapterArt { height:auto; padding-block:1rem } }
