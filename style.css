@@ -248,6 +248,7 @@ textarea { resize: vertical; }
 
 .portraitReveal { display: block; position: relative; }
 .portraitReveal { background:transparent }
+.portraitReveal.brushing { background:transparent url("assets/portrait-spike.webp") center 44% / cover no-repeat }
 .portraitReveal.brushing > img { opacity:0 }
 
 /* Floating navigation keeps each destination reachable while the page moves. */
