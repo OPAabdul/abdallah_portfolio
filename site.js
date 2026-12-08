@@ -202,7 +202,7 @@ function installPortrait(frame) {
     const length = Math.hypot(dx, dy);
     if (length < .12) return;
     const ux = dx / length, uy = dy / length;
-    const radius = 8 + Math.min(7, length * .55);
+    const radius = 6 + Math.min(4, length * .26);
     const steps = Math.ceil(length / 2);
     for (let k = 1; k <= steps; k++) {
       const x = from.x + dx*k/steps, y = from.y + dy*k/steps;
@@ -212,7 +212,7 @@ function installPortrait(frame) {
           const weight = Math.max(0,1-rx*rx-ry*ry);
           if (!weight) continue;
           const i = j*n+h;
-          const curl = (ux*ry-uy*rx) * weight * 3.1;
+          const curl = (ux*ry-uy*rx) * weight * 1.75;
           vx[i] = vx[i]*.7 + weight*ux - curl*ry;
           vy[i] = vy[i]*.7 + weight*uy + curl*rx;
           ink[i] = Math.max(ink[i], weight * (1+.15*Math.sin(.33*h+.2*j)));
@@ -239,7 +239,7 @@ function installPortrait(frame) {
       nextX[i]=sample(vx,sx,sy)*drag;
       nextY[i]=sample(vy,sx,sy)*drag;
       const density=nextInk[i]=sample(ink,sx,sy)*fade;
-      const edge=Math.min(1,Math.max(0,(density-.18)/.055));
+      const edge=Math.min(1,Math.max(0,(density-.16)/.11));
       pixels.data[4*i+3]=Math.round(255*edge*edge*(3-2*edge));
     }
     [ink,nextInk]=[nextInk,ink]; [vx,nextX]=[nextX,vx]; [vy,nextY]=[nextY,vy];
@@ -249,28 +249,7 @@ function installPortrait(frame) {
     if (photo.naturalWidth) {
       const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
       const iw=photo.naturalWidth*scale;
-      const ih=photo.naturalHeight*scale;
-      const zoom=parseFloat(getComputedStyle(frame).getPropertyValue('--portrait-zoom')) || 1;
-      // Use the same top-center anchor as the base photograph.
-      ctx.fillStyle='rgba(114,125,119,.14)';
-      ctx.fillRect(0,0,w,h);
-      ctx.save();
-      ctx.translate(w/2,0);
-      ctx.scale(zoom*iw/157,zoom*ih/220);
-      ctx.translate(-78.5,0);
-      // Silhouette traced in the aligned racing photo's own coordinates.
-      ctx.beginPath();
-      ctx.moveTo(50,220);
-      ctx.lineTo(14,220); ctx.quadraticCurveTo(14,150,27,102);
-      ctx.quadraticCurveTo(30,84,60,77); ctx.lineTo(62,66);
-      ctx.quadraticCurveTo(51,58,56,45); ctx.lineTo(53,41);
-      ctx.quadraticCurveTo(58,21,78,21); ctx.quadraticCurveTo(94,21,99,40);
-      ctx.lineTo(96,47); ctx.quadraticCurveTo(99,61,88,69);
-      ctx.lineTo(90,77); ctx.quadraticCurveTo(123,83,129,102);
-      ctx.quadraticCurveTo(140,145,146,220); ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(photo,0,0,157,220);
-      ctx.restore();
+      ctx.drawImage(photo,(w-iw)/2,0,iw,photo.naturalHeight*scale);
       ctx.globalCompositeOperation='destination-in';
       ctx.drawImage(brush,0,0,w,h);
       ctx.globalCompositeOperation='source-over';
