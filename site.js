@@ -588,7 +588,7 @@ function drawPhoneChapter(chapter, top) {
     const spread = founder ? Math.min(cardWidth * .64, (artWidth - cardWidth) / 2) : Math.min(artWidth * .24, 95);
     const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    const parkedY = founder ? (slot === 0 ? -cardWidth * .08 : 0) : Math.abs(slot) * 12;
+    const parkedY = founder ? (slot === 0 ? -cardWidth * .04 : 0) : Math.abs(slot) * 12;
     card.style.setProperty('--card-y', ((1 - park) * lane + parkedY * park) + 'px');
     card.style.setProperty('--card-angle', (slot * park * 6) + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
