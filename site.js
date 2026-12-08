@@ -375,6 +375,7 @@ function installPortrait(frame) {
   artwork.src = new URL('assets/portrait-spike.webp', document.querySelector('script[src$="site.js"]').src).href;
   function scheduleDemo(elapsed=0) {
     clearTimeout(idleTimer);
+    if (!firstSweep && matchMedia("(pointer:coarse)").matches) return;
     if (visible && artReady && (motion.matches || (homepage && autoMotion.matches)) && !hovered) idleTimer=setTimeout(()=>{
       firstSweep=false;
       demoStart=performance.now(); demoPoint=null; pass=-1; angle=Math.random()*Math.PI*2;
@@ -418,6 +419,28 @@ function installPortrait(frame) {
 const chapters = [...document.querySelectorAll('.chapter')];
 const railLinks = [...document.querySelectorAll('.chapterRail a')];
 const allowChapters = matchMedia('(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)');
+const phoneMotion = matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
+const clampUnit = value => Math.max(0, Math.min(1, value));
+function drawPhoneChapter(chapter, top) {
+  const progress = clampUnit((innerHeight - top) / (innerHeight * .68));
+  const side = ['qualtrics','discover'].includes(chapter.id) ? 1 : -1;
+  const art = chapter.querySelector('.chapterArt');
+  const gather = clampUnit((progress - .53) / .36);
+  art.style.setProperty('--lift', -16 * gather + 'px');
+  const cards = art.querySelectorAll('figure,.companyMark');
+  cards.forEach((card, index) => {
+    const enter = clampUnit((progress - index * .115) / .32);
+    const slot = cards.length === 1 ? 0 : index - 1;
+    const offset = slot * (100 - 48 * gather);
+    card.style.setProperty('--card-x', 'calc(' + offset + '% + ' + (side * (1-enter)**2 * innerWidth) + 'px)');
+    card.style.setProperty('--card-angle', slot * gather * 7 + 'deg');
+  });
+  chapter.querySelectorAll('.resultCard').forEach(card => {
+    const enter = clampUnit((innerHeight - card.getBoundingClientRect().top) / Math.min(160, innerHeight * .25));
+    card.style.setProperty('--result-x', side * 70 * (1-enter)**2 + 'px');
+    card.style.setProperty('--result-opacity', .25 + .75 * enter);
+  });
+}
 function configureChapters() {
   for (const chapter of chapters) {
     const content = chapter.querySelector('.chapterCopy');
@@ -436,6 +459,7 @@ function drawCareer() {
   let active = '';
   for (const chapter of chapters) {
     const box = chapter.getBoundingClientRect();
+    if (phoneMotion.matches && box.top <= innerHeight && box.bottom >= 0) drawPhoneChapter(chapter, box.top);
     if (box.top < innerHeight * .55) active = chapter.id;
     if (!chapter.classList.contains('animatedChapter') || box.bottom < 0 || box.top > innerHeight) continue;
     const progress = Math.max(0, Math.min(1, (84 - box.top) / (innerHeight * .85)));
@@ -496,7 +520,7 @@ if (chapters.length) {
         (delta < 0 && (delta > last || first >= 0))) return;
     const interval = Math.min(32, Math.max(1, gap));
     const entry = delta > 0 ? Math.max(0, first) : Math.min(0, last);
-    const distance = Math.min(Math.abs(delta - entry) * .72, interval * innerHeight / 1100);
+    const distance = Math.min(Math.abs(delta - entry) * .88, interval * innerHeight / 760);
     event.preventDefault();
     const step = entry + Math.sign(delta) * distance;
     window.scrollBy({top: step, behavior: 'instant'});
@@ -529,6 +553,13 @@ for (const deck of document.querySelectorAll('.productStack')) {
   let pendingPoint = null;
 
   function selectCard(card) {
+    if (matchMedia('(max-width:760px)').matches) {
+      order.splice(order.indexOf(card),1);
+      order.push(card);
+      rankCards();
+      front=card;
+      return;
+    }
     if (!chapter.matches('.animatedChapter.deckReady') || !allowChapters.matches) return;
     if (drawing) { queued = card; return; }
     if (card === front) return;
@@ -594,8 +625,17 @@ function installSkillGallery(gallery) {
     'briefcase-business': '<label>Sample feature adoption <input type="range" min="0" max="3" value="1"></label><output></output>'
   };
   const tiles = new Map();
+  const phone = matchMedia('(max-width:650px)');
+  const panel = document.createElement('div');
+  panel.className = 'phoneSkillDetail';
+  panel.id = 'phone-skill-detail';
   let active;
   const close = tile => {
+    if (panel.isConnected) {
+      if (tile.demo) tile.wrap.append(tile.demo);
+      panel.remove();
+      tile.button.removeAttribute('aria-controls');
+    }
     clearTimeout(tile.timer);
     tile.wrap.classList.remove('engaged');
     tile.button.setAttribute('aria-expanded','false');
@@ -614,6 +654,26 @@ function installSkillGallery(gallery) {
     const account = ['intercept','briefcase-business','trending-up','life-buoy'];
     const chapter = founder.includes(tile.key) ? 'founder' : account.includes(tile.key) || tile.key === 'route' ? 'qualtrics' : null;
     if (chapter) document.querySelector('.chapterRail a[href="#'+chapter+'"]')?.classList.add('trace');
+    if (phone.matches) {
+      const siblings = [...tile.wrap.parentElement.querySelectorAll('.skillUnit')];
+      const rowEnd = siblings[Math.min(siblings.length-1, siblings.indexOf(tile.wrap) | 1)];
+      panel.replaceChildren();
+      const detail = document.createElement('p');
+      detail.textContent = tile.button.querySelector('.metricBack').firstChild.textContent;
+      panel.append(detail);
+      if (tile.demo) { panel.append(tile.demo); tile.demo.inert = false; }
+      for (const target of tile.connection?.targets || []) {
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.textContent = target.button.querySelector('strong').textContent;
+        link.onclick = () => { open(target); target.button.focus(); };
+        panel.append(link);
+      }
+      rowEnd.after(panel);
+      tile.button.setAttribute('aria-controls',panel.id);
+      tile.button.setAttribute('aria-expanded','true');
+      return;
+    }
     if (tile.connection) {
       tile.connection.play();
       tile.connection.svg.classList.add('visible');
@@ -673,11 +733,11 @@ function installSkillGallery(gallery) {
         tile.testTimer = setTimeout(() => { output.textContent = canRate({hasVouched:false}) ? 'Failed · Rating allowed.' : 'Passed · Rating blocked until the player vouches.'; },320);
       };
     }
-    wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(tile); });
+    wrap.addEventListener('pointerenter', e => { if (!phone.matches && e.pointerType === 'mouse') open(tile); });
     wrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && active === tile && !wrap.matches(':focus-within')) close(tile); });
-    wrap.addEventListener('focusin', () => open(tile));
-    wrap.addEventListener('focusout', e => { if (!wrap.contains(e.relatedTarget) && active === tile) close(tile); });
-    button.addEventListener('click', () => open(tile));
+    wrap.addEventListener('focusin', () => { if (!phone.matches) open(tile); });
+    wrap.addEventListener('focusout', e => { if (!phone.matches && !wrap.contains(e.relatedTarget) && active === tile) close(tile); });
+    button.addEventListener('click', () => phone.matches && active === tile ? close(tile) : open(tile));
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { button.focus(); close(tile); } });
   }
   for (const [key,others,label] of [
@@ -783,13 +843,14 @@ function installSkillGallery(gallery) {
     }
     tile.connection = {svg,targets,play};
     new ResizeObserver(() => {
-      if (active !== tile) return;
+      if (active !== tile || phone.matches) return;
       cancelAnimationFrame(frame);
       layout();
       paint(performance.now());
     }).observe(gallery);
   }
-  document.addEventListener('pointerdown',e => { if (active && !active.wrap.contains(e.target)) close(active); });
+  document.addEventListener('pointerdown',e => { if (active && !active.wrap.contains(e.target) && !panel.contains(e.target)) close(active); });
+  phone.addEventListener('change', () => { if (active) close(active); });
   const dot = gallery.querySelector('.skillDot span');
   dot.parentElement.onclick = () => {
     if (!motion.matches || dot.getAnimations().length) return;
@@ -837,7 +898,7 @@ function installScrollMenu() {
   let gathering;
   const ease = 'cubic-bezier(.37,.03,.22,1)';
   function sync() {
-    const next = intro.getBoundingClientRect().bottom <= 64;
+    const next = matchMedia('(max-width:650px)').matches || intro.getBoundingClientRect().bottom <= 64;
     if (next === folded) return;
     gathering?.remove();
     gathering = null;

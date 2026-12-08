@@ -626,3 +626,38 @@ textarea { resize: vertical; }
 @media(prefers-reduced-motion:reduce){ .navFolded .menuGroup nav a .navWindow { transition:none } }
 @media(min-width:651px){ .navFolded .menuGroup { position:fixed; right:max(16px,env(safe-area-inset-right)); top:16px } }
 @media(prefers-reduced-motion:reduce){ .navFolded .menuGroup nav, .navFolded .menuGroup nav a { transition:none } }
+
+@media(max-width:760px) {
+  .chapter { overflow-x:clip }
+  .chapter .chapterArt { order:0; }
+  .chapter .chapterCopy { order:1 }
+  .chapter .productStack { display:grid; grid-template-columns:1fr; justify-items:center; align-items:center; max-width:none; gap:0 }
+  .chapter .productStack figure.brandFace { grid-area:1/1; width:min(45%,170px); transform:translateX(var(--card-x,0px)) rotate(var(--card-angle,0deg)) }
+  .chapter .productStack figure:first-child { --card-x:-52% }
+  .chapter .productStack figure:last-child { --card-x:52% }
+  .chapter .chapterArt, #qualtrics .chapterArt { height:clamp(148px,47vw,210px); transform:translateY(var(--lift,0px)) }
+  .chapter .companyMark { transform:translateX(var(--card-x,0px)) }
+  .chapter .resultCards { grid-template-columns:1fr }
+  .chapter .resultCard { transform:translateX(var(--result-x,0px)); opacity:var(--result-opacity,1) }
+}
+@media(max-width:650px) {
+  .careerLead { display:grid; grid-template-columns:minmax(0,1fr) clamp(80px,24vw,140px); gap:12px 14px; align-items:center }
+  .careerLead .leadText { display:contents }
+  .careerLead :is(h1,.eyebrow,.actions) { grid-column:1/-1; margin:0 }
+  .careerLead .eyebrow { min-height:0; max-width:none }
+  .careerLead .dek { grid-column:1; grid-row:3; font-size:16px; line-height:1.48; margin:0 }
+  .careerLead .portraitFrame { position:relative; inset:auto; grid-column:2; grid-row:3; width:100%; height:auto; aspect-ratio:3/4 }
+  .skillGroup .skillList,.skillGroup:first-of-type .skillList { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .skillUnit .skillTile .metricTurn { transform:none; min-height:100px }
+  .skillTile .metricBack,.skillGallery .connection { display:none }
+  .phoneSkillDetail { grid-column:1/-1; padding:14px; background:#fffdf6; border-radius:10px }
+  .phoneSkillDetail p { margin:0; line-height:1.5 }
+  .phoneSkillDetail button { min-height:44px; padding-inline:12px }
+  .phoneSkillDetail .skillDemo { grid-template-rows:1fr; opacity:1 }
+  .navFolded .menuGroup { --row:46px }
+  .deskSteps .deskStep { display:none }
+  .deskSteps .deskStep.current,.deskSteps:not(:has(.current)) .deskStep:first-child { display:flex }
+  .deskSteps { counter-reset:unused; min-height:74px }
+  .deskStep.current::after { display:none }
+  .sportsDesk .gameReveal { margin-inline:auto; width:min(100%,360px) }
+}
