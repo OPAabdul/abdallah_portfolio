@@ -149,6 +149,11 @@ if ($('game')) {
     bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Analysis: Jeffery Simmons (No. 99) played his first game as a Bear on Monday night and recorded six tackles, added a sack and a pass deflection in Chicago’s 34–17 win in Seattle. Instant, verifiable impact on the front four.'],
     bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Bulls at Knicks — Final: NYK 135, CHI 105. Jaylin Sellers (No. 22) hit 4-of-7 from deep and finished with 14 points — a sudden hot-shooting cameo in a tough road loss.']
   };
+  const steps = [...document.querySelectorAll('.deskStep')];
+  const examples = {
+    bears: ['Chicago wins in Seattle, 34–17.', 'Jeffery Simmons records six tackles, a sack and a pass deflection.', 'His first game as a Bear becomes the story.', 'Pair his photo with “Simmons makes his mark” and six total tackles.'],
+    bulls: ['The Knicks beat Chicago, 135–105.', 'Jaylin Sellers scores 14 points and hits four of seven threes.', 'His shooting stands out in a tough road loss.', 'Pair his photo with “Sellers: 4-for-7 from deep” and 14 points.']
+  };
   let submission = 0;
   $('sports-form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -160,9 +165,22 @@ if ($('game')) {
     const split = result.querySelector('.publishedPost');
     const preview = new Image();
     preview.src = '../assets/'+graphic+'.webp';
-    $('game-status').textContent = 'Loading game summary…';
+    const notes = examples[select.value];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    $('game-status').textContent = 'Replaying the archived workflow…';
+    const playback = async () => {
+      for (let i=0; i<steps.length; i++) {
+        if (request !== submission) return;
+        steps.forEach((step,index) => {
+          step.classList.toggle('current',index === i);
+          step.classList.toggle('done',index < i);
+          if (index < notes.length) step.querySelector('p').textContent = notes[index];
+        });
+        if (!reduced.matches) await new Promise(resolve => setTimeout(resolve,i===3 ? 950 : 750));
+      }
+    };
     try {
-      await preview.decode();
+      await Promise.all([preview.decode(),playback()]);
     } catch {
       if (submission === request) $('game-status').textContent = 'The graphic could not load. Please try again.';
       return;

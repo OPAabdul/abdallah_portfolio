@@ -553,3 +553,22 @@ textarea { resize: vertical; }
 @media(max-width:800px){ .sportsDesk { grid-template-columns:minmax(0,1fr) } .publishedPost { max-width:450px; margin-inline:auto } }
 .sportsDesk .gameReveal { width:100%; max-width:370px; justify-self:center }
 @media(max-width:800px){ .sportsDesk:has(#game-result[inert]) { row-gap:0 } }
+
+.deskProcess { margin-top:1.6rem; padding-top:1.25rem; border-top:1px solid var(--line) }
+.deskSteps { list-style:none; padding:0; margin:1rem 0 0 }
+.deskStep { position:relative; display:grid; grid-template-columns:34px 1fr; gap:12px; padding-bottom:16px }
+.deskStep:last-child { padding-bottom:0 }
+.deskStep:not(:last-child)::before,.deskStep:not(:last-child)::after { content:''; position:absolute; left:16px; width:2px; top:28px; height:calc(100% - 22px); background:#c6cecb }
+.deskStep:not(:last-child)::after { background:#437e73; transform-origin:top; transform:scaleY(0); transition:transform .55s ease }
+.deskStep.done::after { transform:scaleY(1) }
+.deskIcon { z-index:1; display:grid; place-items:center; width:34px; height:34px; border:1px solid #b8c5bd; border-radius:10px; background:#f8f6ef; color:#52675e; transition:background .35s,color .35s,transform .35s }
+.deskIcon svg { width:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+.deskStep.current .deskIcon { background:#244d49; color:white; transform:scale(1.08) }
+.deskStep.done .deskIcon { background:#dbe8dc }
+.deskStep strong { display:block; font-size:15px }
+.deskStep p { color:var(--copy); font-size:14px; line-height:1.4; margin:.15em 0 0 }
+.deskStep:first-child.current svg path { transform-origin:12px 12px; animation:newsScan 2.8s linear infinite }
+.deskStep.current:not(:first-child) svg { animation:deskArrive .6s ease both }
+@keyframes newsScan { to { transform:rotate(360deg) } }
+@keyframes deskArrive { from { opacity:.4; transform:translateY(3px) } }
+@media(prefers-reduced-motion:reduce){ .deskStep *, .deskStep::after { animation:none!important; transition:none!important } }
