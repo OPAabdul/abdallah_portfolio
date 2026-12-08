@@ -714,6 +714,7 @@ textarea { resize: vertical; }
 @media(max-width:949px) and (prefers-reduced-motion:reduce) {
   #founder .productStack { grid-template-columns:1fr }
   #founder .productStack figure.brandFace { grid-area:1/1; width:min(45%,170px) }
+  #founder .productStack figure.brandFace:nth-child(2) { transform:translateY(-8%) }
   #founder .brandFace:first-child { transform:translateX(-64%) rotate(-6deg) }
   #founder .brandFace:last-child { transform:translateX(64%) rotate(6deg) }
 }

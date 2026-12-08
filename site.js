@@ -521,7 +521,9 @@ function installClipFlipHint(deck,card) {
   let visible = false;
   let timer;
   let preview;
-  let first = true;
+  const delays = [3,5,8,13,21,34,55];
+  let delayIndex = 0;
+  let dismissed = false;
   function stop() {
     clearTimeout(timer);
     preview?.cancel();
@@ -530,20 +532,20 @@ function installClipFlipHint(deck,card) {
   }
   function schedule() {
     stop();
-    if (!visible || !enabled.matches || document.hidden || deck.querySelector('[aria-pressed="true"]')) return;
+    if (dismissed || !visible || !enabled.matches || document.hidden || deck.querySelector('[aria-pressed="true"]')) return;
     timer = setTimeout(() => {
       if (getComputedStyle(card).visibility === 'hidden') { schedule(); return; }
-      first = false;
+      delayIndex = Math.min(delayIndex + 1, delays.length - 1);
       card.classList.add('hintInFront');
       const flipMs = 360;
-      const holdMs = 550;
+      const holdMs = 450;
       const duration = 2 * flipMs + holdMs;
       preview = turner.animate([
         {transform:'rotateY(0deg)',easing:'ease-in-out'},{transform:'rotateY(180deg)',offset:flipMs/duration},
         {transform:'rotateY(180deg)',offset:(flipMs+holdMs)/duration,easing:'ease-in-out'},{transform:'rotateY(0deg)'}
       ],{duration});
       preview.onfinish = schedule;
-    },first ? 3000 : 4000+Math.random()*2000);
+    },delays[delayIndex] * 1000);
   }
   new IntersectionObserver(([entry])=>{
     const nextVisible = entry.intersectionRatio >= .65;
@@ -551,6 +553,7 @@ function installClipFlipHint(deck,card) {
     visible = nextVisible;
     schedule();
   },{threshold:[0,.65]}).observe(card);
+  card.addEventListener('click', () => { dismissed = true; stop(); }, {once:true});
   deck.addEventListener('pointerdown',stop);
   deck.addEventListener('pointerup',schedule);
   deck.addEventListener('pointercancel',schedule);
@@ -585,7 +588,7 @@ function drawPhoneChapter(chapter, top) {
     const spread = founder ? Math.min(cardWidth * .64, (artWidth - cardWidth) / 2) : Math.min(artWidth * .24, 95);
     const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    const parkedY = founder ? 0 : Math.abs(slot) * 12;
+    const parkedY = founder ? (slot === 0 ? -cardWidth * .08 : 0) : Math.abs(slot) * 12;
     card.style.setProperty('--card-y', ((1 - park) * lane + parkedY * park) + 'px');
     card.style.setProperty('--card-angle', (slot * park * 6) + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
