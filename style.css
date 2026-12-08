@@ -227,3 +227,108 @@ textarea { resize: vertical; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.career-logo {
+  display: block;
+  width: min(100%, 70vw, 640px);
+  height: auto;
+  object-fit: contain;
+}
+/* Raster limits apply at the largest, centered point of the scroll sequence. */
+.career-logo[data-brand="volleyrank"] { max-width: 512px; }
+.career-logo[data-brand="312-report"] { max-width: 627px; }
+@media (min-resolution: 2.01dppx) {
+  .career-logo[data-brand="volleyrank"] { max-width: 341px; }
+  .career-logo[data-brand="312-report"] { max-width: 418px; }
+}
+
+.portraitReveal { display: block; position: relative; }
+.portraitReveal .racingLayer { position: absolute; inset: 0; height: 100%; pointer-events: none; opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .portraitReveal .racingLayer {
+    mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 35%), black 17%, transparent 44%);
+    transition: opacity 180ms ease;
+  }
+  .portraitReveal:hover .racingLayer { opacity: 1; }
+}
+.portraitReveal:focus-visible .racingLayer { opacity: 1; mask-image: none; }
+@media (prefers-reduced-motion: reduce) {
+  .portraitReveal .racingLayer { transition: none; mask-image: none; }
+}
+
+/* Floating navigation keeps each destination reachable while the page moves. */
+.header { background: transparent; border: 0; pointer-events: none; }
+.nav { min-height: 76px; }
+.nav .brand, .nav nav a { pointer-events: auto; background: #fffdf6f5; border: 1px solid var(--line); border-radius: 99px; box-shadow: 0 3px 14px #192c3d0c; }
+.nav .brand { padding: 4px 15px 4px 5px; }
+.nav .mark { border-radius: 50%; }
+.nav nav { align-self: center; align-items: center; gap: 6px; }
+.nav nav a { padding: 9px 15px; gap: 6px; transition: padding .2s, background .2s; }
+.nav nav [aria-current] { background: var(--ink); color: white; }
+.nav nav [aria-current]::after { display: none; }
+.nav nav a::before { font-size: 1.05em; }
+.nav nav a:nth-child(1)::before { content: '▤' / ''; }
+.nav nav a:nth-child(2)::before { content: '▦' / ''; }
+.nav nav a:nth-child(3)::before { content: '◎' / ''; }
+.compactNav .nav nav a { padding-block: 5px; }
+.compactNav .brand { transform: scale(.91); transform-origin: left; }
+.careerGrid { display: block; }
+.chapter { --accent: #e1e7d8; padding: 14px 0; scroll-margin-top: 6px; }
+#qualtrics { --accent: #d6e6f1; }
+#perficient { --accent: #f1e0da; }
+#discover { --accent: #f4e1c8; }
+.chapterStage { position: relative; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 4%; border-top: 1px solid var(--line); padding-block: 32px; }
+.chapter:nth-of-type(even) .chapterArt { order: 2; }
+.chapter:nth-of-type(even) .chapterStage { grid-template-columns: 1.2fr .8fr; }
+.chapterArt { display: grid; place-items: center; min-width: 0; height: clamp(210px,25vw,335px); border-radius: 18px; background: radial-gradient(ellipse at 25% 20%,#ffffffa6,transparent 70%),var(--accent); }
+.companyMark { width: 64%; height: 38%; object-fit: contain; }
+.productStack { display: flex; align-items: center; justify-content: center; width: 100%; }
+.productStack figure { margin: 0 -2%; width: 30%; aspect-ratio: .82; display: grid; align-content: center; justify-items: center; gap: 6%; border: 1px solid #ffffff80; border-radius: 12%; background: #fffdf5; box-shadow: 0 8px 20px #24342825; transform: rotate(-9deg); }
+.productStack figure:nth-child(2) { z-index: 1; transform: translateY(-8%); }
+.productStack figure:last-child { transform: rotate(9deg); background: #182d38; color: white; }
+.productStack img { width: 62%; border-radius: 20%; }
+.productStack b { font: 900 clamp(22px,3vw,48px)/1 sans-serif; letter-spacing: -.1em; }
+.productStack b span { color: #f4a737; }
+.productStack figcaption { font-size: clamp(10px,1vw,14px); font-weight: 650; }
+.resultCards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.resultCard { padding: clamp(13px,1.25vw,21px); background: #fffdf6; border: 1px solid var(--line); border-radius: 12px; }
+.resultCard h4 { font-size: 15px; margin-bottom: 4px; }
+.resultCard p { font-size: 14px; line-height: 1.48; color: var(--copy); }
+.skillsRail { margin-top: 36px; border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+.skillsRail h2 { grid-column: 1/-1; }
+.chapterRail { display:none; }
+.metrics details { position: relative; }
+.metrics summary { cursor: pointer; list-style: none; width: fit-content; }
+.metrics summary::-webkit-details-marker { display: none; }
+.metrics summary::after { content: '+' / ''; font: 14px var(--sans); vertical-align: top; color: var(--blue); margin-left: 4px; }
+.metrics details p { position: absolute; z-index: 5; bottom: 100%; left: -5px; width: min(220px,78vw); padding: 13px; border-radius: 9px; background: var(--ink); color: white; font: 14px/1.4 var(--sans); letter-spacing: normal; animation: metricLift .2s ease-out; }
+.metrics div:last-child details p { left:auto; right:0; }
+@keyframes metricLift { from { opacity: 0; transform: translateY(8px); } }
+@media(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .animatedChapter { min-height: 145vh; }
+  .animatedChapter .chapterStage { position: sticky; top: 84px; height: calc(100vh - 100px); }
+  .animatedChapter .chapterArt { transform: translateX(var(--shift,0px)) scale(var(--scale,1)); z-index: 1; }
+  .animatedChapter .chapterCopy { opacity: var(--show,1); transform: translateY(var(--rise,0px)); }
+}
+@media(min-width: 990px) {
+  .chapterRail { display:flex; position:fixed; top:43%; left:1vw; z-index:8; flex-direction:column; opacity:0; visibility:hidden; }
+  .inChapters .chapterRail, .chapterRail:focus-within { opacity:1; visibility:visible; }
+  .chapterRail a { position:relative; display:grid; place-items:center; width:24px; height:27px; }
+  .chapterRail a::before { content:''; width:5px; height:5px; border-radius:50%; background:#aaafa5; }
+  .chapterRail [aria-current]::before { height:17px; border-radius:5px; background:var(--blue); }
+  .chapterRail span { position:absolute; left:100%; white-space:nowrap; background:var(--paper); padding:2px 7px; opacity:0; pointer-events:none; }
+  .chapterRail a:is(:hover,:focus-visible) span { opacity:1; }
+}
+@media(max-width: 760px) {
+  .chapter .chapterStage { display:flex; flex-direction:column; align-items:stretch; gap:18px; }
+  .chapter:nth-of-type(even) .chapterArt { order:0; }
+  .chapterArt { height:190px; }
+  .productStack { max-width:330px; }
+  .skillsRail { display:block; }
+}
+@media(max-width:650px) {
+  .nav { gap:3px; padding-bottom:4px; align-items:stretch; }
+  .nav .brand { align-self:flex-start; padding:2px 9px 2px 3px; }
+  .nav nav { gap:3px; }
+  .nav nav a { padding:5px 7px; min-height:37px; font-size:clamp(10px,2.8vw,13px); }
+  .resultCards { grid-template-columns:1fr; }
+}

@@ -164,3 +164,63 @@ if ($('contactform')) $('contactform').onsubmit = (e) => {
   location.href = 'mailto:abdallahalishah@yahoo.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   $('form-status').textContent = 'Send the draft in your email app, or use the email address shown here.';
 };
+
+const portraitReveal = document.querySelector('.portraitReveal');
+portraitReveal?.addEventListener('pointermove', (event) => {
+  const frame = portraitReveal.getBoundingClientRect();
+  portraitReveal.style.setProperty('--reveal-x', (event.clientX - frame.left) + 'px');
+  portraitReveal.style.setProperty('--reveal-y', (event.clientY - frame.top) + 'px');
+});
+
+const chapters = [...document.querySelectorAll('.chapter')];
+const railLinks = [...document.querySelectorAll('.chapterRail a')];
+const allowChapters = matchMedia('(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)');
+function configureChapters() {
+  for (const chapter of chapters) {
+    const content = chapter.querySelector('.chapterCopy');
+    chapter.classList.toggle('animatedChapter', allowChapters.matches && content.offsetHeight < innerHeight - 180);
+  }
+}
+let lastScroll = scrollY;
+let pendingFrame = false;
+function drawCareer() {
+  pendingFrame = false;
+  if (scrollY !== lastScroll || scrollY < 30) {
+    document.body.classList.toggle('compactNav', scrollY > 60 && scrollY > lastScroll);
+    lastScroll = scrollY;
+  }
+  if (!chapters.length) return;
+  let active = '';
+  for (const chapter of chapters) {
+    const box = chapter.getBoundingClientRect();
+    if (box.top < innerHeight * .55) active = chapter.id;
+    if (!chapter.classList.contains('animatedChapter') || box.bottom < 0 || box.top > innerHeight) continue;
+    const progress = Math.max(0, Math.min(1, (84 - box.top) / (innerHeight * .32)));
+    const art = chapter.querySelector('.chapterArt');
+    const offset = (box.width - art.offsetWidth) / 2 * (art.offsetLeft > box.width / 2 ? -1 : 1);
+    chapter.style.setProperty('--shift', offset * (1 - progress) + 'px');
+    chapter.style.setProperty('--scale', 1.14 - .14 * progress);
+    chapter.style.setProperty('--show', Math.min(1, Math.max(0, (progress - .24) / .76)));
+    chapter.style.setProperty('--rise', 24 * (1 - progress) + 'px');
+  }
+  const skills = document.getElementById('skills').getBoundingClientRect();
+  if (skills.top < innerHeight * .65) active = 'skills';
+  document.body.classList.toggle('inChapters', Boolean(active) && skills.bottom > 60);
+  for (const link of railLinks) {
+    if (link.hash === '#' + active) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+function queueCareer() {
+  if (!pendingFrame) { pendingFrame = true; requestAnimationFrame(drawCareer); }
+}
+addEventListener('scroll', queueCareer, { passive:true });
+function layoutCareer() { configureChapters(); queueCareer(); }
+addEventListener('resize', layoutCareer);
+allowChapters.addEventListener('change', layoutCareer);
+layoutCareer();
+for (const detail of document.querySelectorAll('.metrics details')) {
+  detail.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') detail.open = true; });
+  detail.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') detail.open = false; });
+  detail.addEventListener('keydown', event => { if (event.key === 'Escape') detail.open = false; });
+}
