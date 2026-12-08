@@ -432,7 +432,9 @@ function drawPhoneChapter(chapter, top) {
   const cards = figures.length ? figures : [art];
   const side = ['qualtrics','discover'].includes(chapter.id) ? 1 : -1;
   const stride = Math.max(175, Math.min(innerHeight * .34, 310));
-  const phase = (Math.min(innerHeight * .46, 280) - top) / stride;
+  // Begin the entrance as soon as the artwork reaches the viewport.
+  const artInset = chapter.clientTop + art.offsetTop + parseFloat(getComputedStyle(chapter).paddingTop);
+  const phase = (innerHeight - top - artInset) / stride;
   const distance = innerWidth + 40;
   cards.forEach((card, index) => {
     const enter = smoothPhase((phase - index) / .43);
@@ -465,7 +467,7 @@ function configureChapters() {
     if (phoneMotion.matches) {
       const count = chapter.querySelectorAll('.productStack > figure').length || 1;
       const stride = Math.max(175, Math.min(innerHeight * .34, 310));
-      chapter.style.setProperty('--runway', stride * (count + .8) + 'px');
+      chapter.style.setProperty('--runway', Math.max(0, stride * (count + .8) - innerHeight + 180) + 'px');
     } else {
       chapter.style.removeProperty('--runway');
     }
@@ -516,6 +518,8 @@ function queueCareer() {
 addEventListener('scroll', queueCareer, { passive:true });
 function layoutCareer() { configureChapters(); queueCareer(); }
 addEventListener('resize', layoutCareer);
+addEventListener('pageshow', layoutCareer);
+document.fonts.ready.then(layoutCareer);
 allowChapters.addEventListener('change', layoutCareer);
 phoneMotion.addEventListener('change', layoutCareer);
 layoutCareer();
@@ -889,6 +893,14 @@ if (skillGallery) installSkillGallery(skillGallery);
 
 const backToTop = document.querySelector('.foot a[href="#main"]');
 if (backToTop) {
+  const label = document.createElement('span');
+  label.className = 'topLinkLabel';
+  backToTop.firstChild.replaceWith(label);
+  const compact = matchMedia('(max-width:650px)');
+  const setLabel = () => { label.textContent = compact.matches ? 'Top' : 'Back to top'; };
+  setLabel();
+  compact.addEventListener('change', setLabel);
+  backToTop.setAttribute('aria-label','Back to top');
   const syncTopLink = () => backToTop.toggleAttribute('inert', window.scrollY <= 1);
   syncTopLink();
   addEventListener('scroll', syncTopLink, {passive:true});
@@ -925,7 +937,10 @@ function installScrollMenu() {
   let gathering;
   const ease = 'cubic-bezier(.37,.03,.22,1)';
   function sync() {
-    const next = matchMedia('(max-width:650px)').matches || intro.getBoundingClientRect().bottom <= 64;
+    const mobile = matchMedia('(max-width:650px)').matches;
+    const pastIntro = intro.getBoundingClientRect().bottom <= 64;
+    bar.classList.toggle('brandRetracted', mobile ? scrollY > 1 : pastIntro);
+    const next = mobile || pastIntro;
     if (next === folded) return;
     gathering?.remove();
     gathering = null;

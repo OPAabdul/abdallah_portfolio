@@ -346,7 +346,7 @@ textarea { resize: vertical; }
   color: #58646a;
   font: 500 13px/1.2 var(--sans);
 }
-.foot a[href="#main"] span { font: 800 18px/1 var(--sans); -webkit-text-stroke: .5px currentColor; }
+.foot a[href="#main"] span[aria-hidden] { font: 800 18px/1 var(--sans); -webkit-text-stroke: .5px currentColor; }
 .foot a[href="#main"]:is(:hover,:focus-visible) { color: var(--ink); text-decoration: none; }
 .foot { padding-right: 132px; min-height: 80px; }
 @media print { .foot a[href="#main"] { display:none; } }
@@ -578,8 +578,8 @@ textarea { resize: vertical; }
 .nav .brand { overflow:hidden }
 .nav .brand > span:last-child { display:inline-block; white-space:nowrap; max-width:13em; opacity:1; transition:max-width .36s ease,opacity .25s ease,transform .36s ease }
 .nav.navFolded { flex-direction:row; align-items:center; justify-content:space-between }
-.navFolded .brand:not(:hover):not(:focus-visible) { gap:0; padding-right:4px }
-.navFolded .brand:not(:hover):not(:focus-visible) > span:last-child { max-width:0; opacity:0; transform:translateX(-10px) }
+.brandRetracted .brand:not(:hover):not(:focus-visible) { gap:0; padding-right:4px }
+.brandRetracted .brand:not(:hover):not(:focus-visible) > span:last-child { max-width:0; opacity:0; transform:translateX(-10px) }
 .navFolded .menuToggle { display:block; position:relative; z-index:1 }
 .navFolded .menuGroup nav { position:absolute; top:100%; right:0; width:max-content; max-width:calc(100vw - 28px); flex-direction:column; align-items:stretch; gap:4px; padding-top:6px; opacity:0; transform:translateY(-8px) scale(.96); transform-origin:top right; pointer-events:none; visibility:hidden; transition:opacity .22s,transform .28s ease,visibility 0s .28s }
 .navFolded .menuOpen nav { opacity:1; transform:none; visibility:visible; pointer-events:auto; transition-delay:0s }
@@ -690,3 +690,14 @@ textarea { resize: vertical; }
   #qualtrics .productStack figure.brandFace { width:100% }
   .chapter .resultCard,.chapter .companyMark { transform:none; opacity:1 }
 }
+
+@media(max-width:650px) {
+  .foot a[href="#main"] { min-width:44px; min-height:44px; padding:4px; gap:5px; font-size:13px; justify-content:center }
+  .nav.navFolded { align-items:center }
+  .nav.navFolded .brand { align-self:center; transition:gap .36s ease,padding .36s ease,transform .3s ease }
+}
+@media(max-width:650px) and (hover:none) {
+  .brandRetracted .brand:not(:focus-visible) { gap:0; padding-right:4px }
+  .brandRetracted .brand:not(:focus-visible) > span:last-child { max-width:0; opacity:0; transform:translateX(-10px) }
+}
+@media(prefers-reduced-motion:reduce) { .nav.navFolded .brand { transition:none } }
