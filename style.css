@@ -874,7 +874,3 @@ textarea { resize: vertical; }
   .metric .metricTurn { min-height:60px }
   .metric .metricFront,.metric .metricBack { -webkit-backface-visibility:hidden }
 }
-
-@media(max-width:949px) {
-  #founder .brandFace.hintInFront { z-index:6 !important }
-}

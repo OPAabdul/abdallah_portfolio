@@ -515,7 +515,7 @@ function smoothPhase(value) {
   return t * t * (3 - 2 * t);
 }
 
-function installClipFlipHint(deck,card) {
+function installClipFlipHint(deck,card,bringForward) {
   const enabled = matchMedia('(max-width:949px) and (prefers-reduced-motion:no-preference)');
   const turner = card.querySelector('.turner');
   let visible = false;
@@ -528,7 +528,6 @@ function installClipFlipHint(deck,card) {
     clearTimeout(timer);
     preview?.cancel();
     preview = null;
-    card.classList.remove('hintInFront');
   }
   function schedule() {
     stop();
@@ -536,7 +535,7 @@ function installClipFlipHint(deck,card) {
     timer = setTimeout(() => {
       if (getComputedStyle(card).visibility === 'hidden') { schedule(); return; }
       delayIndex = Math.min(delayIndex + 1, delays.length - 1);
-      card.classList.add('hintInFront');
+      bringForward(card);
       const flipMs = 360;
       const holdMs = 450;
       const duration = 2 * flipMs + holdMs;
@@ -553,7 +552,7 @@ function installClipFlipHint(deck,card) {
     visible = nextVisible;
     schedule();
   },{threshold:[0,.65]}).observe(card);
-  card.addEventListener('click', () => { dismissed = true; stop(); }, {once:true});
+  deck.addEventListener('click', () => { dismissed = true; stop(); }, {once:true});
   deck.addEventListener('pointerdown',stop);
   deck.addEventListener('pointerup',schedule);
   deck.addEventListener('pointercancel',schedule);
@@ -728,81 +727,36 @@ for (const deck of document.querySelectorAll('.productStack')) {
   const order = [cards[0], cards[2], middle];
   const rankCards = () => order.forEach((card,index) => { card.style.zIndex = String(index + 1); });
   rankCards();
-  if (chapter.id === 'founder') installClipFlipHint(deck,cards[0]);
-  let front = middle;
+  if (chapter.id === 'founder') installClipFlipHint(deck,cards[0],selectCard);
+  const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
   for (const card of cards) {
     const button = card.querySelector('button');
     let angle = 0;
     button.addEventListener('click', () => {
       selectCard(card);
-      angle += Math.random() < .5 ? 180 : -180;
+      angle += 180;
       const flipped = Math.abs(angle % 360) === 180;
       button.style.setProperty('--turn', angle + 'deg');
       button.setAttribute('aria-pressed', String(flipped));
       button.querySelector('.projectBack').setAttribute('aria-hidden', String(!flipped));
     });
   }
-  let drawing = null;
-  let queued = null;
-  let pendingPoint = null;
-
   function selectCard(card) {
-    if (matchMedia('(max-width:949px)').matches) {
-      order.splice(order.indexOf(card),1);
-      order.push(card);
-      rankCards();
-      front=card;
-      return;
-    }
-    if (!chapter.matches('.animatedChapter.deckReady') || !allowChapters.matches) return;
-    if (drawing) { queued = card; return; }
-    if (card === front) return;
+    if (order.at(-1) === card) return;
+    order.splice(order.indexOf(card), 1);
+    order.push(card);
+    rankCards();
+    if (reducedMotion.matches) return;
+
+    // Move the whole card while its inner turner handles the flip.
     const side = cards.indexOf(card) - 1;
-    let reach = side ? (side * 84) + '% -13%' : '0% -102%';
-    if (chapter.id === 'qualtrics' && side) reach = '0% 27%';
-    const lifted = {translate:reach, rotate:(side * 5)+'deg', scale:'1.04'};
-    const rest = {translate:'0% 0%', rotate:'0deg', scale:'1'};
-    const animation = card.animate([
-      {...rest, zIndex:card.style.zIndex, offset:0, easing:'cubic-bezier(.25,.05,.26,1)'},
-      {...lifted, zIndex:card.style.zIndex, offset:.45},
-      {...lifted, zIndex:'5', offset:.46, easing:'cubic-bezier(.22,.7,.22,1)'},
-      {...rest, zIndex:'5', offset:1}
-    ], {duration:640,fill:'both'});
-
-    drawing=animation;
-    animation.onfinish=()=>{
-      order.splice(order.indexOf(card),1);
-      order.push(card);
-      rankCards();
-      front=card;
-      drawing=null;
-      animation.cancel();
-      const hovered=pendingPoint && document.elementFromPoint(...pendingPoint)?.closest('figure');
-      pendingPoint=null;
-      const next=queued || (cards.includes(hovered) ? hovered : null);
-      queued=null;
-      if (next) selectCard(next);
-    };
+    card.getAnimations().forEach(animation => animation.cancel());
+    card.animate([
+      {translate:'0% 0%', scale:1},
+      {translate:(side * 14) + '% -10%', scale:1.05, offset:.42},
+      {translate:'0% 0%', scale:1}
+    ], {duration:640, easing:'cubic-bezier(.3,.04,.2,1)'});
   }
-  // Only hit-test the resting deck. This keeps the
-  // moving artwork from selecting a different card under a still pointer.
-  deck.addEventListener('pointermove', event=>{
-    if (event.pointerType==='touch' || !event.movementX && !event.movementY) return;
-    if (drawing) { pendingPoint=[event.clientX,event.clientY]; return; }
-    const card=event.target.closest('figure');
-    if (cards.includes(card)) selectCard(card);
-  });
-  deck.addEventListener('pointerleave',()=>{ pendingPoint=null; });
-  deck.addEventListener('focusin', event=>{
-    const card = event.target.closest('figure');
-    if (cards.includes(card)) selectCard(card);
-  });
-  new MutationObserver(()=>{
-    if (chapter.matches('.animatedChapter.deckReady')) return;
-    drawing?.cancel();
-    drawing=queued=pendingPoint=null;
-
-  }).observe(chapter,{attributes:true,attributeFilter:['class']});
 }
 
 function installSkillGallery(gallery) {
