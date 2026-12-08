@@ -146,13 +146,14 @@ async function refreshStreams() {
 if ($('streams')) setInterval(refreshStreams, 60000);
 if ($('game')) {
   const games = {
-    bears: ['6', 'Simmons makes his mark', 'Analysis: Jeffery Simmons (No. 99) played his first game as a Bear on Monday night and recorded six tackles, added a sack and a pass deflection in Chicago’s 34–17 win in Seattle. Instant, verifiable impact on the front four.'],
-    bulls: ['4 / 7', 'Sellers: 4-for-7 from deep', 'Bulls at Knicks — Final: NYK 135, CHI 105. Jaylin Sellers (No. 22) hit 4-of-7 from deep and finished with 14 points — a sudden hot-shooting cameo in a tough road loss.']
+    bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Analysis: Jeffery Simmons (No. 99) played his first game as a Bear on Monday night and recorded six tackles, added a sack and a pass deflection in Chicago’s 34–17 win in Seattle. Instant, verifiable impact on the front four.'],
+    bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Bulls at Knicks — Final: NYK 135, CHI 105. Jaylin Sellers (No. 22) hit 4-of-7 from deep and finished with 14 points — a sudden hot-shooting cameo in a tough road loss.']
   };
   function update() {
-    const [stat,headline,caption] = games[$('game').value];
-    $('stat').textContent = stat; $('headline').textContent = headline; $('social').textContent = caption;
-    $('poster').style.background = $('game').value === 'bears' ? '#18334a' : '#5a252c';
+    const [graphic,description,caption] = games[$('game').value];
+    $('poster').src = '../assets/'+graphic+'.webp';
+    $('poster').alt = description;
+    $('social').textContent = caption;
   }
   $('game').onchange = update; update();
 }
@@ -321,12 +322,20 @@ function installPortrait(frame) {
       ctx.clearRect(0,0,w,h);
     }
   }
+  const homepage = Boolean(frame.closest('.careerLead'));
+  const autoMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let firstSweep = homepage;
+  let artReady = false;
+  const artwork = new Image();
+  artwork.onload = () => { artReady=true; scheduleDemo(); };
+  artwork.src = new URL('assets/portrait-spike.webp', document.querySelector('script[src$="site.js"]').src).href;
   function scheduleDemo(elapsed=0) {
     clearTimeout(idleTimer);
-    if (visible && motion.matches && !hovered) idleTimer=setTimeout(()=>{
+    if (visible && artReady && (motion.matches || (homepage && autoMotion.matches)) && !hovered) idleTimer=setTimeout(()=>{
+      firstSweep=false;
       demoStart=performance.now(); demoPoint=null; pass=-1; angle=Math.random()*Math.PI*2;
       if (!raf) raf=requestAnimationFrame(draw);
-    },5000+Math.random()*5000-elapsed);
+    },firstSweep ? 0 : 5000+Math.random()*5000-elapsed);
   }
   function reset() {
     clearTimeout(idleTimer); cancelAnimationFrame(raf);
@@ -334,7 +343,7 @@ function installPortrait(frame) {
     ink.fill(0); vx.fill(0); vy.fill(0);
     ctx.clearRect(0,0,layer.width,layer.height);
     frame.classList.remove('brushing');
-    frame.classList.toggle('fluidEnabled',motion.matches);
+    frame.classList.toggle('fluidEnabled',motion.matches || (homepage && autoMotion.matches));
     bubbles.length=0; scheduleDemo();
   }
   new ResizeObserver(()=>{
@@ -345,6 +354,7 @@ function installPortrait(frame) {
   }).observe(frame);
   new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; reset(); }).observe(frame);
   motion.addEventListener('change',reset);
+  autoMotion.addEventListener('change',reset);
   function stopDemo(event) {
     if (event.pointerType==='touch') return;
     hovered=true; clearTimeout(idleTimer); demoStart=0; demoPoint=null;

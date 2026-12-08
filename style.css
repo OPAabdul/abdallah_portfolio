@@ -122,9 +122,8 @@ em { font-weight: 400; color: var(--blue); }
 .pipeline .done { color: var(--blue); font-weight: 650; }
 .streamrow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .streamrow small { display: block; color: var(--copy); }
-.scorePoster { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; align-items: start; gap: 12px; padding: 23px; color: white; border-radius: 5px; }
-.scorePoster strong { color: #ffbe5b; font: italic 700 66px/1 var(--serif); }
-.scorePoster b, .caption p:last-child { font-size: 21px; }
+.archiveGraphic { display:block; width:100%; max-height: min(72vh, 680px); object-fit:contain; }
+.caption p:last-child { font-size: 21px; }
 .caption p:last-child { font-family: var(--serif); }
 details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
 summary { font-size: 14px; font-weight: 650; }
