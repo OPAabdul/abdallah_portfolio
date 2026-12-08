@@ -851,3 +851,8 @@ textarea { resize: vertical; }
 #clip-download:focus-visible { outline:2px solid white }
 
 .agentDone { display:block; margin-top:8px; color:#bde8c9; font:650 .9rem monospace }
+
+.skillList.scenePlaying { isolation:isolate; overflow:clip }
+.scenePlaying .skillScene { background:transparent }
+.scenePlaying > .phoneSkillDetail { visibility:hidden }
+.skillGallery:has(.scenePlaying) .connection { visibility:hidden }

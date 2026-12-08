@@ -1228,10 +1228,54 @@ function playSkillScene(group, onFinish) {
     animate(scene.querySelector('small'),[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],300,1220);
     pulse('salesforce',1820);
   }
+  // Reserve every tile's layout while the story owns the stage. Fill both
+  // ends of the delayed animation so even tiles outside the overlay stay hidden.
+  const kind = group.dataset.scene;
+  const units = [...list.querySelectorAll(':scope > .skillUnit')];
+  const source = scene.querySelector('.accountFan,.agentTerminal,.buildPhone') || scene;
+  const origin = source.getBoundingClientRect();
+  const endTime = duration * pace;
+  list.classList.add('scenePlaying');
+  const reveals = units.map((unit,index) => {
+    const box = unit.getBoundingClientRect();
+    const centerX = box.left + box.width / 2;
+    const centerY = box.top + box.height / 2;
+    let x = origin.left + origin.width / 2 - centerX;
+    let y = origin.top + origin.height / 2 - centerY;
+    let scale = .18;
+    let delay = endTime - 480 + index * 95;
+    if (kind === 'recovery') {
+      delay = endTime * .77 + index * 150;
+      x += (index % 3 - 1) * origin.width * .18;
+    } else if (kind === 'agent') {
+      x += (index % 2 ? 1 : -1) * origin.width / 2;
+    } else if (kind === 'phone' && index < 3) {
+      // These three illustrated layers already fly to their exact skill icons.
+      x = y = 0;
+      scale = .92;
+      delay = (1810 + index * 90) * pace;
+    } else if (kind === 'phone') {
+      delay = 2110 * pace + (index - 3) * 125;
+    } else if (kind === 'circuit') {
+      x = 0;
+      y = -36;
+      scale = .96;
+      delay = endTime - 240 + index * 170;
+    }
+    unit.inert = true;
+    const reveal = animate(unit,[
+      {opacity:0,transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},
+      {opacity:1,transform:'none'}
+    ],650 / pace,delay / pace);
+    reveal.finished.then(() => { unit.inert = false; },() => {});
+    return reveal.finished;
+  });
   const finish = () => {
     if (stopSkillScene !== finish) return;
     stopSkillScene = null;
     animations.forEach(animation => animation.cancel());
+    units.forEach(unit => { unit.inert = false; });
+    list.classList.remove('scenePlaying');
     scene.remove();
     list.removeEventListener('focusin',finish);
     list.removeEventListener('pointerdown',finish);
@@ -1242,5 +1286,6 @@ function playSkillScene(group, onFinish) {
   list.addEventListener('focusin',finish);
   list.addEventListener('pointerdown',finish);
   motion.addEventListener('change',finish);
-  animate(scene,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.91},{opacity:0,transform:group.dataset.scene==='circuit'?'scale(.92)':'none'}],duration).finished.then(finish,finish);
+  animate(scene,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.91},{opacity:0,transform:group.dataset.scene==='circuit'?'scale(.92)':'none'}],duration);
+  Promise.all([...reveals, animations[animations.length-1].finished]).then(finish,finish);
 }
