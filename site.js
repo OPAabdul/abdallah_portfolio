@@ -421,28 +421,54 @@ const railLinks = [...document.querySelectorAll('.chapterRail a')];
 const allowChapters = matchMedia('(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)');
 const phoneMotion = matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
 const clampUnit = value => Math.max(0, Math.min(1, value));
+function smoothPhase(value) {
+  const t = clampUnit(value);
+  return t * t * (3 - 2 * t);
+}
+
 function drawPhoneChapter(chapter, top) {
-  const progress = clampUnit((innerHeight - top) / (innerHeight * .68));
-  const side = ['qualtrics','discover'].includes(chapter.id) ? 1 : -1;
   const art = chapter.querySelector('.chapterArt');
-  const gather = clampUnit((progress - .53) / .36);
-  art.style.setProperty('--lift', -16 * gather + 'px');
-  const cards = art.querySelectorAll('figure,.companyMark');
+  const figures = [...art.querySelectorAll('.productStack > figure')];
+  const cards = figures.length ? figures : [art];
+  const side = ['qualtrics','discover'].includes(chapter.id) ? 1 : -1;
+  const stride = Math.max(175, Math.min(innerHeight * .34, 310));
+  const phase = (Math.min(innerHeight * .46, 280) - top) / stride;
+  const distance = innerWidth + 40;
   cards.forEach((card, index) => {
-    const enter = clampUnit((progress - index * .115) / .32);
+    const enter = smoothPhase((phase - index) / .43);
+    const park = smoothPhase((phase - index - .59) / .41);
     const slot = cards.length === 1 ? 0 : index - 1;
-    const offset = slot * (100 - 48 * gather);
-    card.style.setProperty('--card-x', 'calc(' + offset + '% + ' + (side * (1-enter)**2 * innerWidth) + 'px)');
-    card.style.setProperty('--card-angle', slot * gather * 7 + 'deg');
+    const spread = Math.min(art.clientWidth * .24, 95);
+    const x = side * distance * (1 - enter) + slot * spread * park;
+    card.style.setProperty('--card-x', x + 'px');
+    card.style.setProperty('--card-y', ((1 - park) * 62 + Math.abs(slot) * park * 12) + 'px');
+    card.style.setProperty('--card-angle', slot * park * 6 + 'deg');
   });
-  chapter.querySelectorAll('.resultCard').forEach(card => {
-    const enter = clampUnit((innerHeight - card.getBoundingClientRect().top) / Math.min(160, innerHeight * .25));
-    card.style.setProperty('--result-x', side * 70 * (1-enter)**2 + 'px');
-    card.style.setProperty('--result-opacity', .25 + .75 * enter);
+  const start = cards.length - .48;
+  const arrive = smoothPhase((phase - start) / .45);
+  const settle = smoothPhase((phase - start - .55) / .48);
+  const heading = chapter.querySelector('.jobTop h3');
+  const role = chapter.querySelector('.roleName');
+  for (const label of [heading,role]) {
+    const center = (chapter.clientWidth - label.offsetWidth) / 2;
+    label.style.setProperty('--label-x', (-side * distance * (1-arrive) + center * (1-settle)) + 'px');
+  }
+  chapter.querySelector('.date').style.setProperty('--label-x', -side * distance * (1-settle) + 'px');
+  chapter.querySelectorAll('.resultCard').forEach((card,index) => {
+    const visible = (innerHeight - card.getBoundingClientRect().top) / Math.min(170,innerHeight * .25);
+    const enter = smoothPhase(Math.min(visible,(phase - start - .92 - index * .28) / .55));
+    card.style.setProperty('--result-x', -side * distance * (1-enter) + 'px');
   });
 }
 function configureChapters() {
   for (const chapter of chapters) {
+    if (phoneMotion.matches) {
+      const count = chapter.querySelectorAll('.productStack > figure').length || 1;
+      const stride = Math.max(175, Math.min(innerHeight * .34, 310));
+      chapter.style.setProperty('--runway', stride * (count + .8) + 'px');
+    } else {
+      chapter.style.removeProperty('--runway');
+    }
     const content = chapter.querySelector('.chapterCopy');
     chapter.classList.toggle('animatedChapter', allowChapters.matches && content.offsetHeight < innerHeight - 180);
   }
@@ -491,6 +517,7 @@ addEventListener('scroll', queueCareer, { passive:true });
 function layoutCareer() { configureChapters(); queueCareer(); }
 addEventListener('resize', layoutCareer);
 allowChapters.addEventListener('change', layoutCareer);
+phoneMotion.addEventListener('change', layoutCareer);
 layoutCareer();
 for (const metric of document.querySelectorAll('.metric')) {
   const reveal = open => metric.setAttribute('aria-expanded',String(open));

@@ -661,3 +661,32 @@ textarea { resize: vertical; }
   .deskStep.current::after { display:none }
   .sportsDesk .gameReveal { margin-inline:auto; width:min(100%,360px) }
 }
+
+@media(max-width:760px) {
+  body { overflow-x:clip }
+  .chapter { overflow:visible }
+  #qualtrics .productStack .qualtricsMark { width:min(62%,250px); aspect-ratio:1.48 }
+  #qualtrics .productStack :is(.feedback,.workflow) { width:min(37%,154px) }
+  #qualtrics .qualtricsMark .companyMark { transform:none }
+  #qualtrics .qualtricsMark .projectBack { padding:4%; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
+  #qualtrics .qualtricsMark .projectWell { min-height:0; padding:3% 5%; grid-template-rows:auto repeat(3,minmax(0,1fr)) }
+  #qualtrics .qualtricsMark .featureLine { line-height:1.15; font-size:clamp(10px,4.7cqw,12px); gap:2cqw }
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference) {
+  .chapter[style*="--runway"] { position:relative }
+  .chapter[style*="--runway"]::after { display:block; content:''; height:var(--runway) }
+  .chapter[style*="--runway"] .chapterStage { position:sticky; top:60px }
+  .chapter .productStack figure.brandFace,.chapter:not(.deckChapter) .chapterArt {
+    transform:translate(var(--card-x,0px),var(--card-y,0px)) rotate(var(--card-angle,0deg))
+  }
+  .chapter .roleName { width:fit-content; max-width:100% }
+  .chapter :is(.jobTop h3,.roleName,.date) { transform:translateX(var(--label-x,0px)) }
+  .chapter .resultCard { opacity:1 }
+}
+
+@media(max-width:760px) and (prefers-reduced-motion:reduce) {
+  .chapter .productStack figure.brandFace { transform:none; grid-area:auto; width:100% }
+  .chapter .productStack { grid-template-columns:1fr 1.4fr 1fr; gap:6px }
+  #qualtrics .productStack figure.brandFace { width:100% }
+  .chapter .resultCard,.chapter .companyMark { transform:none; opacity:1 }
+}
