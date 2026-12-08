@@ -947,11 +947,7 @@ function installSkillGallery(gallery) {
   }
   document.addEventListener('pointerdown',e => { if (active && !active.wrap.contains(e.target) && !panel.contains(e.target)) close(active); });
   phone.addEventListener('change', () => { if (active) close(active); });
-  const dot = gallery.querySelector('.skillDot span');
-  dot.parentElement.onclick = () => {
-    if (!motion.matches || dot.getAnimations().length) return;
-    dot.animate([{transform:'translate(0,0)'},{transform:'translate(22px,-16px)'},{transform:'translate(40px,14px)'},{transform:'translate(55px,-3px)'},{transform:'translate(66px,14px)'},{transform:'translate(34px,-13px)'},{transform:'translate(0,0)'}],{duration:1050,easing:'ease-in-out'});
-  };
+
 }
 const skillGallery = document.querySelector('.skillGallery');
 if (skillGallery) installSkillGallery(skillGallery);
@@ -1087,9 +1083,9 @@ function installSkillWalkthrough(gallery) {
   skip.type = 'button';
   skip.textContent = 'View all skills';
   bar.append(title,progress,skip);
-  const end = document.createElement('div');
-  end.className = 'tourExit';
-  gallery.append(end);
+  const advance = document.createElement('button');
+  advance.type = 'button';
+  bar.append(advance);
   const dialog = document.createElement('dialog');
   dialog.className = 'skillReplayDialog';
   const close = document.createElement('button');
@@ -1099,13 +1095,17 @@ function installSkillWalkthrough(gallery) {
   gallery.append(dialog);
   let active = -1;
   let scheduled = false;
-  const seen = new Set();
+  let locked = false;
+  let lastWheel = -Infinity;
+  let touchStart = null;
   let restore;
   let touring = !motion.matches;
   gallery.classList.toggle('touring',touring);
   function overview(scroll) {
     if (!touring) return;
     touring = false;
+    locked = false;
+    document.documentElement.classList.remove('skillsLocked');
     stopSkillScene?.();
     gallery.classList.remove('touring');
     groups.forEach(group => { group.inert = false; });
@@ -1119,28 +1119,77 @@ function installSkillWalkthrough(gallery) {
       group.querySelector('.skillList').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:400,delay:200+i*50,fill:'backwards'});
     });
   }
+  function show(index) {
+    if (index >= groups.length) { overview(true); return; }
+    stopSkillScene?.();
+    active = index;
+    groups.forEach((group,i) => {
+      group.classList.toggle('tourCurrent',i===index);
+      group.inert = i!==index;
+    });
+    progress.textContent = (index+1)+' of '+groups.length;
+    advance.textContent = 'Skip animation';
+    playSkillScene(groups[index],()=>{
+      advance.textContent = index===groups.length-1 ? 'Finish' : 'Next section';
+    });
+  }
+  function pin() {
+    locked = true;
+    document.documentElement.classList.add('skillsLocked');
+    window.scrollBy({top:gallery.getBoundingClientRect().top-76,behavior:'instant'});
+    lastWheel = performance.now();
+    show(Math.max(0,active));
+  }
   function sync() {
     scheduled = false;
-    if (!touring) return;
-    const line = Math.min(innerHeight*.5,innerHeight-100);
-    if (end.getBoundingClientRect().top <= line) { overview(true); return; }
-    let index = 0;
-    for (let i=1;i<groups.length;i++) if (groups[i].getBoundingClientRect().top <= line) index=i;
-    if (index !== active) {
-      stopSkillScene?.();
-      active = index;
-      groups.forEach((group,i) => {
-        group.classList.toggle('tourCurrent',i===index);
-        group.inert = i!==index;
-      });
-      progress.textContent = (index+1)+' of '+groups.length;
-    }
-    const rect = groups[index].getBoundingClientRect();
-    if (!seen.has(index) && rect.top < innerHeight*.65 && rect.bottom > line) {
-      seen.add(index);
-      playSkillScene(groups[index],()=>{});
-    }
+    if (!touring || locked) return;
+    const rect = gallery.getBoundingClientRect();
+    if (rect.top <= 85 && rect.bottom > 90) pin();
   }
+  function step(direction) {
+    if (direction < 0 && active <= 0) {
+      overview(false);
+      window.scrollBy({top:-innerHeight*.6,behavior:'instant'});
+    } else show(active+direction);
+  }
+  advance.onclick = () => {
+    if (!locked) pin();
+    else if (stopSkillScene) stopSkillScene();
+    else step(1);
+  };
+  window.addEventListener('wheel',event=>{
+    if (!locked || event.ctrlKey || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const now = performance.now();
+    const fresh = now-lastWheel > 200;
+    lastWheel=now;
+    if (fresh && event.deltaY) step(Math.sign(event.deltaY));
+  },{passive:false});
+  window.addEventListener('touchstart',event=>{
+    touchStart = locked && event.touches.length===1 ? event.touches[0].clientY : null;
+  },{passive:true});
+  window.addEventListener('touchend',event=>{
+    if (touchStart===null || !locked) return;
+    const delta=touchStart-event.changedTouches[0].clientY;
+    touchStart=null;
+    if (Math.abs(delta)>50) step(Math.sign(delta));
+  },{passive:true});
+  window.addEventListener('keydown',event=>{
+    if (!locked || event.target.matches('input,textarea,select')) return;
+    if (event.key==='Escape') overview(true);
+    else if (['ArrowDown','PageDown','ArrowUp','PageUp'].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) step(['ArrowUp','PageUp'].includes(event.key)?-1:1);
+    }
+  });
+  document.addEventListener('click',event=>{
+    const link = event.target.closest('a[href]');
+    if (locked && link && !gallery.contains(link)) overview(false);
+  });
+  window.addEventListener('pagehide',()=>{ if (locked) overview(false); });
+  groups[0].classList.add('tourCurrent');
+  progress.textContent='1 of '+groups.length;
+  advance.textContent='Play';
   function schedule() {
     if (touring && !scheduled) { scheduled=true; requestAnimationFrame(sync); }
   }
@@ -1152,7 +1201,7 @@ function installSkillWalkthrough(gallery) {
     reset();
   }
   function replay(group,button) {
-    if (touring) { playAgain(); return; }
+    if (touring) { if (!locked) pin(); else show(active); return; }
     if (restore) { playAgain(); return; }
     const placeholder = document.createElement('div');
     placeholder.style.height = group.getBoundingClientRect().height+'px';
