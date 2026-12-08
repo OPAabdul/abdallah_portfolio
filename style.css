@@ -446,8 +446,9 @@ textarea { resize: vertical; }
 
 #qualtrics .brandFace .projectFront { background:#e1eff6; color:#133851; padding:9%; gap:8cqw; text-align:left; align-content:center; justify-content:stretch }
 #qualtrics .projectFront strong { font:750 9cqw/1.05 system-ui; letter-spacing:-.04em }
-#qualtrics .qualtricsMark .projectFront { background:#fff }
-#qualtrics .qualtricsMark img { inset:0; margin:auto; width:79%; height:45%; object-fit:contain }
+#qualtrics .qualtricsMark { aspect-ratio:1.6; border-radius:18px; align-self:center }
+#qualtrics .qualtricsMark .projectFront { background:radial-gradient(ellipse at 25% 20%,#ffffffa6,transparent 70%),var(--accent); box-shadow:none }
+#qualtrics .qualtricsMark img { inset:0; margin:auto; width:64%; height:38%; object-fit:contain }
 #qualtrics .workflow .projectFront { background:#173b52; color:#eefaff }
 #qualtrics .projectBack { --surface:#18384e; --accent:#94daf5 }
 .surveySketch { display:grid; gap:2cqw; width:70%; padding:5%; background:white; border-top:3cqw solid #27769c; border-radius:2cqw; box-shadow:0 1cqw 3cqw #15384c24 }
@@ -455,3 +456,15 @@ textarea { resize: vertical; }
 .surveySketch i:last-child { width:30%; background:#25729b }
 .flowSketch { font:700 10cqw/1 monospace; letter-spacing:-.14em; color:#8fd8ed }
 @media(max-width:650px){ #qualtrics .chapterArt { height:auto; padding-block:1rem } }
+
+@media(min-width:950px) and (min-height:680px) and (prefers-reduced-motion:no-preference) {
+  #qualtrics.animatedChapter .qualtricsMark {
+    width:100%; max-width:calc(min(22vw,355px,40vh) + var(--g) * 280px);
+    height:clamp(210px,25vw,335px); transform:translateY(calc(-12% * var(--g)));
+  }
+  #qualtrics.animatedChapter figure:first-child { transform:translateX(calc(-115% + 55% * var(--g))) rotate(calc(-10deg * var(--g))) }
+  #qualtrics.animatedChapter figure:last-child { transform:translateX(calc(115% - 55% * var(--g))) rotate(calc(10deg * var(--g))) }
+}
+#qualtrics .qualtricsMark .projectWell { padding:4% 7% }
+#qualtrics .qualtricsMark .projectWell strong { font-size:clamp(12px,5cqw,22px); padding-bottom:1cqw }
+#qualtrics .qualtricsMark .featureLine { font-size:clamp(10px,4cqw,18px) }

@@ -396,7 +396,7 @@ function drawCareer() {
   }
   const skills = document.getElementById('skills').getBoundingClientRect();
   if (skills.top < innerHeight * .65) active = 'skills';
-  document.body.classList.toggle('inChapters', Boolean(active) && skills.bottom > 60);
+  document.body.classList.toggle('inChapters', skills.bottom > 60);
   for (const link of railLinks) {
     if (link.hash === '#' + active) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
