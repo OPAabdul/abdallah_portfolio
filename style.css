@@ -521,3 +521,7 @@ textarea { resize: vertical; }
 @media(prefers-reduced-motion:reduce) {
  .skillUnit *, .skillUnit, .skillDemo, .connection, .connection *, .chapterRail a::before { animation-duration:.01ms!important;transition-duration:.01ms!important }
 }
+
+.foot a[href="#main"] { transition:opacity .2s ease }
+.foot a[href="#main"][inert] { opacity:0; pointer-events:none }
+@media(prefers-reduced-motion:reduce){ .foot a[href="#main"] { transition:none } }

@@ -744,3 +744,15 @@ function installSkillGallery(gallery) {
 }
 const skillGallery = document.querySelector('.skillGallery');
 if (skillGallery) installSkillGallery(skillGallery);
+
+const backToTop = document.querySelector('.foot a[href="#main"]');
+if (backToTop) {
+  const syncTopLink = () => backToTop.toggleAttribute('inert', window.scrollY <= 1);
+  syncTopLink();
+  addEventListener('scroll', syncTopLink, {passive:true});
+  addEventListener('pageshow', syncTopLink);
+  backToTop.addEventListener('click', event => {
+    event.preventDefault();
+    window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+}
