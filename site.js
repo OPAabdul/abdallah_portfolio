@@ -141,6 +141,7 @@ if ($('run')) {
       step.classList.add('done');
     }
     sample.src = '../assets/sample-'+choice.value+'.mp4';
+    $('clip-transcript').textContent = choice.dataset.transcript;
     sample.poster = '../assets/sample-'+choice.value+'.jpg';
     output.hidden = false;
     if (!$('clip-panel').hidden && !motion.matches) sample.play().catch(() => {});
@@ -1098,13 +1099,22 @@ if (skillGallery && 'IntersectionObserver' in window) {
 // Scenes sit above the real controls and never intercept scrolling, taps, or focus.
 if (skillGallery && 'IntersectionObserver' in window) {
   const watch = new IntersectionObserver(entries => {
-    for (const {target: heading,isIntersecting} of entries) {
-      if (!isIntersecting) continue;
-      watch.unobserve(heading);
-      if (!motion.matches) playSkillScene(heading.parentElement);
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .8) continue;
+      const marker = entry.target;
+      const group = marker.closest('.skillGroup');
+      watch.unobserve(marker);
+      marker.remove();
+      if (!motion.matches) playSkillScene(group);
     }
-  }, {threshold:.85});
-  skillGallery.querySelectorAll('[data-scene] h3').forEach(heading => watch.observe(heading));
+  }, {threshold:.8});
+  skillGallery.querySelectorAll('[data-scene] .skillList').forEach(list => {
+    const marker = document.createElement('span');
+    marker.className = 'sceneTrigger';
+    marker.setAttribute('aria-hidden','true');
+    list.append(marker);
+    watch.observe(marker);
+  });
 }
 
 function playSkillScene(group) {
