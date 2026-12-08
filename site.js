@@ -686,6 +686,65 @@ for (const metric of document.querySelectorAll('.metric')) {
   metric.addEventListener('keydown', e => { if (e.key === 'Escape') reveal(false); });
 }
 
+// Catch a fast touch scroll once at each chapter entrance. A new gesture
+// immediately takes control, including while the entrance is playing.
+if (chapters.length) {
+  let tracking = false;
+  let previousY = 0;
+  let previousTime = 0;
+  let entranceFrame = 0;
+
+  function releaseEntrance() {
+    tracking = false;
+    cancelAnimationFrame(entranceFrame);
+    entranceFrame = 0;
+  }
+
+  addEventListener('touchstart', event => {
+    releaseEntrance();
+    tracking = phoneMotion.matches && event.touches.length === 1;
+    previousY = scrollY;
+    previousTime = performance.now();
+  }, {passive:true});
+  addEventListener('touchcancel', releaseEntrance, {passive:true});
+  addEventListener('keydown', releaseEntrance);
+  addEventListener('wheel', releaseEntrance, {passive:true});
+  addEventListener('click', releaseEntrance);
+  phoneMotion.addEventListener('change', releaseEntrance);
+
+  addEventListener('scroll', () => {
+    if (!tracking || !phoneMotion.matches || entranceFrame) return;
+    const now = performance.now();
+    const y = scrollY;
+    const delta = y - previousY;
+    const from = previousY;
+    const elapsed = Math.max(8, now - previousTime);
+    previousY = y;
+    previousTime = now;
+    if (Math.abs(delta) / elapsed < .85) return;
+
+    const forward = delta > 0;
+    for (const chapter of forward ? chapters : [...chapters].reverse()) {
+      const start = y + chapter.getBoundingClientRect().top - chapter.phoneStart;
+      const count = chapter.querySelectorAll('.productStack > figure').length || 1;
+      const entry = forward ? start : start + chapter.phoneStride * (count + .65);
+      if (forward ? from >= entry || y < entry : from <= entry || y > entry) continue;
+
+      const distance = chapter.phoneStride * .42 * Math.sign(delta);
+      tracking = false;
+      window.scrollTo({top:entry, behavior:'instant'});
+      function advance(time) {
+        const progress = Math.min(1, Math.max(0, (time - now) / 440));
+        const eased = 1 - (1 - progress) ** 2;
+        window.scrollTo({top:entry + distance * eased, behavior:'instant'});
+        entranceFrame = progress < 1 ? requestAnimationFrame(advance) : 0;
+      }
+      entranceFrame = requestAnimationFrame(advance);
+      break;
+    }
+  }, {passive:true});
+}
+
 // Limit wheel travel through the sticky chapters without queuing momentum.
 // Keyboard navigation, scrollbar dragging, pinch zoom and touch remain native.
 if (chapters.length) {
