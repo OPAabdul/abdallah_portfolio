@@ -91,15 +91,18 @@
 <p class="label">Portfolio demo</p>
 <h3>Inside the Chicago sports desk.</h3>
 <p>Choose a game to see the graphic and caption I published.</p>
-<label for="game">Choose a game</label>
-<select id="game">
+<form id="sports-form"><label for="game">Choose a game</label>
+<div class="gameControls"><span class="gameSelect"><select id="game" required>
+<option value="" selected disabled>Select a game</option>
 <option value="bears">Bears at Seahawks · Football</option>
-<option value="bulls">Bulls at Knicks · Basketball</option></select>
-<div class="demoSplit">
-<img class="archiveGraphic" id="poster" src="../assets/bears-seahawks.webp" alt="Simmons makes his mark: six total tackles in Seattle." width="1024" height="1536" loading="lazy">
+<option value="bulls">Bulls at Knicks · Basketball</option></select></span>
+<button class="btn" type="submit">Show game summary</button></div></form>
+<p id="game-status" role="status"></p>
+<div class="gameReveal" id="game-result" inert><div class="gameClip"><div class="demoSplit">
+<img class="archiveGraphic" id="poster" alt="" width="1024" height="1536">
 <div class="caption">
 <p class="label">Social caption</p>
-<p id="social"></p></div></div>
+<p id="social"></p></div></div></div></div>
 <details>
 <summary>How I built it</summary>
 <p>Team and game schedules drive the story queue. Each story keeps its angle, source references, slide copy, and platform captions together through publishing.</p></details></section>

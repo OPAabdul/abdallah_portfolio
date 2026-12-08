@@ -149,13 +149,39 @@ if ($('game')) {
     bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Analysis: Jeffery Simmons (No. 99) played his first game as a Bear on Monday night and recorded six tackles, added a sack and a pass deflection in Chicago’s 34–17 win in Seattle. Instant, verifiable impact on the front four.'],
     bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Bulls at Knicks — Final: NYK 135, CHI 105. Jaylin Sellers (No. 22) hit 4-of-7 from deep and finished with 14 points — a sudden hot-shooting cameo in a tough road loss.']
   };
-  function update() {
-    const [graphic,description,caption] = games[$('game').value];
-    $('poster').src = '../assets/'+graphic+'.webp';
+  let submission = 0;
+  $('sports-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const request = ++submission;
+    const select = $('game');
+    const gameLabel = select.selectedOptions[0].textContent;
+    const [graphic,description,caption] = games[select.value];
+    const result = $('game-result');
+    const split = result.querySelector('.demoSplit');
+    const preview = new Image();
+    preview.src = '../assets/'+graphic+'.webp';
+    $('game-status').textContent = 'Loading game summary…';
+    try {
+      await preview.decode();
+    } catch {
+      if (submission === request) $('game-status').textContent = 'The graphic could not load. Please try again.';
+      return;
+    }
+    if (request !== submission) return;
+    const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    split.getAnimations().forEach(animation => animation.cancel());
+    if (animate && !result.inert) {
+      try { await split.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}).finished; } catch { return; }
+    }
+    if (request !== submission) return;
+    split.getAnimations().forEach(animation => animation.cancel());
+    $('poster').src = preview.src;
     $('poster').alt = description;
     $('social').textContent = caption;
-  }
-  $('game').onchange = update; update();
+    result.inert = false;
+    $('game-status').textContent = gameLabel.split(' · ')[0]+' summary ready.';
+    if (animate) split.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
+  });
 }
 if ($('contactform')) $('contactform').onsubmit = (e) => {
   e.preventDefault();
