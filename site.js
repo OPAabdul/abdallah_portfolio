@@ -158,8 +158,8 @@ async function refreshStreams() {
 if ($('streams')) setInterval(refreshStreams, 60000);
 if ($('game')) {
   const games = {
-    bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Jeffery Simmons had six tackles and a sack in his Bears debut. Chicago beat Seattle 34–17.'],
-    bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Jaylin Sellers went 4-for-7 from three and scored 14 for Chicago in a 135–105 loss to New York.']
+    bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Six tackles. One sack. One loud Bears debut for Jeffery Simmons. Chicago takes Seattle, 34–17!'],
+    bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Jaylin Sellers caught fire at the Garden! Four triples on seven tries, 14 points in Chicago’s 135–105 loss.']
   };
   const steps = [...document.querySelectorAll('.deskStep')];
   const examples = {
