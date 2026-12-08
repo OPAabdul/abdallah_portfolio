@@ -523,8 +523,8 @@ textarea { resize: vertical; }
 .connectionCaption { display:block;margin-top:8px;color:#345f4a;font-weight:650 }
 .connection { pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .22s;overflow:visible }
 .connection.visible { opacity:.9 }
-.connection path { fill:none; stroke:#507b65; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
-.connection .arrowTip { stroke-width:2 }
+.connection path { fill:none; stroke:#507b65; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+.connection .arrowTip { fill:#507b65; stroke-width:.8 }
 .chapterRail a.trace::before { background:#316cb3;box-shadow:0 0 0 4px #477fb62b }
 .chapterRail a::before { transition:height .28s,background-color .28s,box-shadow .3s }
 .skillDot { position:relative; border:0; padding:0;background:transparent;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer }

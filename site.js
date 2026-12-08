@@ -633,7 +633,7 @@ function installSkillGallery(gallery) {
       const tip = document.createElementNS(ns,'path');
       path.setAttribute('class','arrowTrail');
       tip.setAttribute('class','arrowTip');
-      tip.setAttribute('d','M-6 -3.5 L0 0 L-6 3.5');
+      tip.setAttribute('d','M0 0 Q-4 -1.8 -12 -6 Q-13 -6.4 -12.5 -5 L-9 0 L-12.5 5 Q-13 6.4 -12 6 Q-4 1.8 0 0 Z');
       svg.append(path,tip);
       return {path,tip};
     });
@@ -648,11 +648,28 @@ function installSkillGallery(gallery) {
       let from = point(tile);
       for (const [i,leg] of legs.entries()) {
         const to = point(targets[i]);
-        const lane = Math.min(from.y,to.y)-14;
-        const d = 'M '+from.x+' '+from.y+' C '+from.x+' '+lane+' '+from.x+' '+lane+' '+(from.x+to.x)/2+' '+lane+
-          ' S '+to.x+' '+lane+' '+to.x+' '+to.y;
+        const sameRow = Math.abs(targets[i].wrap.getBoundingClientRect().top - (i ? targets[i-1] : tile).wrap.getBoundingClientRect().top) < 3;
+        const rowTop = item => item.wrap.getBoundingClientRect().top-area.top;
+        const entry = rowTop(targets[i])-3;
+        const exit = rowTop(i ? targets[i-1] : tile)-3;
+        let d;
+        if (sameRow) {
+          const dx = to.x-from.x;
+          d = `M ${from.x} ${from.y} C ${from.x} ${entry-3} ${from.x+dx*.25} ${entry+5} ${from.x+dx*.5} ${entry+2} S ${to.x} ${entry-8} ${to.x} ${to.y}`;
+        } else {
+          // Cross rows down the gallery's outer padding, then enter above the target row.
+          const gutter = Math.max(8,tile.wrap.closest('.skillList').getBoundingClientRect().left-area.left-13);
+          const sign = Math.sign(entry-exit);
+          d = `M ${from.x} ${from.y} Q ${from.x} ${exit} ${from.x-10} ${exit}
+            H ${gutter+10} Q ${gutter} ${exit} ${gutter} ${exit+10*sign}
+            V ${entry-10*sign} Q ${gutter} ${entry} ${gutter+10} ${entry}
+            C ${gutter+35} ${entry-3} ${to.x-34} ${entry+5} ${to.x-12} ${entry}
+            Q ${to.x} ${entry-2} ${to.x} ${to.y}`;
+        }
         leg.path.setAttribute('d',d);
         leg.length = leg.path.getTotalLength();
+        leg.start = i ? legs[i-1].start + legs[i-1].duration : 0;
+        leg.duration = Math.min(1450,Math.max(630,leg.length*2.1));
         leg.path.style.strokeDasharray = leg.length;
         // Later arrows fork from the preceding trail just before its tip.
         from = leg.path.getPointAtLength(Math.max(0,leg.length-13));
@@ -660,8 +677,8 @@ function installSkillGallery(gallery) {
     }
     function paint(now) {
       const elapsed = motion.matches ? now-started : Infinity;
-      legs.forEach(({path,tip,length},i) => {
-        const t = Math.max(0,Math.min(1,(elapsed-i*230)/230));
+      legs.forEach(({path,tip,length,start,duration}) => {
+        const t = Math.max(0,Math.min(1,(elapsed-start)/duration));
         const distance = length*t*t*(3-2*t);
         path.style.strokeDashoffset = length-distance;
         tip.style.opacity = t>0 ? 1 : 0;
@@ -670,7 +687,7 @@ function installSkillGallery(gallery) {
         const angle = Math.atan2(end.y-prev.y,end.x-prev.x)*180/Math.PI;
         tip.setAttribute('transform','translate('+end.x+' '+end.y+') rotate('+angle+')');
       });
-      if (active === tile && elapsed < legs.length*230) frame = requestAnimationFrame(paint);
+      if (active === tile && elapsed < legs.at(-1).start + legs.at(-1).duration) frame = requestAnimationFrame(paint);
     }
     function play() {
       cancelAnimationFrame(frame);
