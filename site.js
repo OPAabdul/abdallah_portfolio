@@ -417,20 +417,39 @@ for (const detail of document.querySelectorAll('.metrics details')) {
 // Keyboard navigation, scrollbar dragging, pinch zoom and touch remain native.
 if (chapters.length) {
   let previousWheel = 0;
+  let heldAt = null;
   addEventListener('wheel', event => {
     if (!allowChapters.matches || !event.cancelable || event.ctrlKey || event.shiftKey ||
         Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    const now = performance.now();
+    const gap = now - previousWheel;
+    previousWheel = now;
+    if (heldAt !== null && delta > 0 && gap < 170 && Math.abs(scrollY - heldAt) < 2) {
+      event.preventDefault();
+      return;
+    }
+    heldAt = null;
     const first = chapters[0].getBoundingClientRect().top - innerHeight * .75;
     const last = chapters[chapters.length - 1].getBoundingClientRect().bottom - 84;
     if ((delta > 0 && (delta < first || last <= 0)) ||
         (delta < 0 && (delta > last || first >= 0))) return;
-    const now = performance.now();
-    const interval = Math.min(32, Math.max(1, now - previousWheel));
-    previousWheel = now;
+    const interval = Math.min(32, Math.max(1, gap));
     const entry = delta > 0 ? Math.max(0, first) : Math.min(0, last);
     const distance = Math.min(Math.abs(delta - entry) * .72, interval * innerHeight / 1100);
     event.preventDefault();
-    window.scrollBy({top: entry + Math.sign(delta) * distance, behavior: 'instant'});
+    let step = entry + Math.sign(delta) * distance;
+    if (step > 0) {
+      for (const chapter of chapters) {
+        if (!chapter.classList.contains('animatedChapter')) continue;
+        const toStart = chapter.getBoundingClientRect().top - 84;
+        if (toStart > .5 && toStart <= step + .5) {
+          step = toStart;
+          heldAt = scrollY + step;
+          break;
+        }
+      }
+    }
+    window.scrollBy({top: step, behavior: 'instant'});
   }, {passive: false});
 }
