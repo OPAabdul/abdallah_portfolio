@@ -557,7 +557,7 @@ function installSkillGallery(gallery) {
     const chapter = founder.includes(tile.key) ? 'founder' : account.includes(tile.key) || tile.key === 'route' ? 'qualtrics' : null;
     if (chapter) document.querySelector('.chapterRail a[href="#'+chapter+'"]')?.classList.add('trace');
     if (tile.connection) {
-      tile.connection.draw();
+      tile.connection.play();
       tile.connection.svg.classList.add('visible');
       tile.connection.targets.forEach(target => target.wrap.classList.add('linked'));
     }
@@ -627,17 +627,64 @@ function installSkillGallery(gallery) {
     svg.setAttribute('class','connection');
     svg.setAttribute('aria-hidden','true');
     gallery.append(svg);
-    function draw() {
-      const area = gallery.getBoundingClientRect();
-      const point = t => {
-        const r = t.wrap.getBoundingClientRect();
-        return [r.left-area.left+10,r.top-area.top+4];
+    const ns = svg.namespaceURI;
+    const legs = targets.map(() => {
+      const path = document.createElementNS(ns,'path');
+      const tip = document.createElementNS(ns,'path');
+      path.setAttribute('class','arrowTrail');
+      tip.setAttribute('class','arrowTip');
+      tip.setAttribute('d','M-6 -3.5 L0 0 L-6 3.5');
+      svg.append(path,tip);
+      return {path,tip};
+    });
+    let frame = 0;
+    let started = 0;
+    function layout() {
+      const area = svg.getBoundingClientRect();
+      const point = item => {
+        const box = item.button.querySelector('.skillIcon').getBoundingClientRect();
+        return {x:box.left-area.left+box.width/2,y:box.top-area.top-5};
       };
-      const path = [tile,...targets].map(point);
-      svg.innerHTML='<polyline pathLength="1" points="'+path.map(p=>p.join(',')).join(' ')+'"/>';
+      let from = point(tile);
+      for (const [i,leg] of legs.entries()) {
+        const to = point(targets[i]);
+        const lane = Math.min(from.y,to.y)-14;
+        const d = 'M '+from.x+' '+from.y+' C '+from.x+' '+lane+' '+from.x+' '+lane+' '+(from.x+to.x)/2+' '+lane+
+          ' S '+to.x+' '+lane+' '+to.x+' '+to.y;
+        leg.path.setAttribute('d',d);
+        leg.length = leg.path.getTotalLength();
+        leg.path.style.strokeDasharray = leg.length;
+        // Later arrows fork from the preceding trail just before its tip.
+        from = leg.path.getPointAtLength(Math.max(0,leg.length-13));
+      }
     }
-    tile.connection = {svg,targets,draw};
-    new ResizeObserver(() => { if (active === tile) draw(); }).observe(gallery);
+    function paint(now) {
+      const elapsed = motion.matches ? now-started : Infinity;
+      legs.forEach(({path,tip,length},i) => {
+        const t = Math.max(0,Math.min(1,(elapsed-i*230)/230));
+        const distance = length*t*t*(3-2*t);
+        path.style.strokeDashoffset = length-distance;
+        tip.style.opacity = t>0 ? 1 : 0;
+        const end = path.getPointAtLength(distance);
+        const prev = path.getPointAtLength(Math.max(0,distance-1));
+        const angle = Math.atan2(end.y-prev.y,end.x-prev.x)*180/Math.PI;
+        tip.setAttribute('transform','translate('+end.x+' '+end.y+') rotate('+angle+')');
+      });
+      if (active === tile && elapsed < legs.length*230) frame = requestAnimationFrame(paint);
+    }
+    function play() {
+      cancelAnimationFrame(frame);
+      started = performance.now();
+      layout();
+      paint(started);
+    }
+    tile.connection = {svg,targets,play};
+    new ResizeObserver(() => {
+      if (active !== tile) return;
+      cancelAnimationFrame(frame);
+      layout();
+      paint(performance.now());
+    }).observe(gallery);
   }
   document.addEventListener('pointerdown',e => { if (active && !active.wrap.contains(e.target)) close(active); });
   const dot = gallery.querySelector('.skillDot span');

@@ -522,9 +522,9 @@ textarea { resize: vertical; }
 @keyframes vote { from { transform:scaleX(0) } }
 .connectionCaption { display:block;margin-top:8px;color:#345f4a;font-weight:650 }
 .connection { pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .22s;overflow:visible }
-.connection.visible { opacity:.62 }
-.connection polyline { fill:none;stroke:#64917a;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s ease }
-.connection.visible polyline { stroke-dashoffset:0 }
+.connection.visible { opacity:.9 }
+.connection path { fill:none; stroke:#507b65; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+.connection .arrowTip { stroke-width:2 }
 .chapterRail a.trace::before { background:#316cb3;box-shadow:0 0 0 4px #477fb62b }
 .chapterRail a::before { transition:height .28s,background-color .28s,box-shadow .3s }
 .skillDot { position:relative; border:0; padding:0;background:transparent;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer }
