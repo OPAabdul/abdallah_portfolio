@@ -216,7 +216,7 @@ if ($('game')) {
         const words = steps[i].textContent.trim().split(/\s+/).length;
         if (mobile || !reduced.matches) {
           const delay = mobile ? Math.max(3500, 850 + words * 270) : 900;
-          await new Promise(resolve => setTimeout(resolve, delay));
+          await new Promise(resolve => setTimeout(resolve, delay / 1.13));
         }
       }
     };
