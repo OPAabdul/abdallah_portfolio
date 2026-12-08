@@ -332,3 +332,16 @@ textarea { resize: vertical; }
   .nav nav a { padding:5px 7px; min-height:37px; font-size:clamp(10px,2.8vw,13px); }
   .resultCards { grid-template-columns:1fr; }
 }
+
+#founder .chapterArt { background: transparent; }
+.productStack { gap: 4%; }
+.productStack figure { margin: 0; transform: none; }
+.productStack figure:nth-child(2), .productStack figure:last-child { transform: none; }
+@media(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .animatedChapter { min-height: 210vh; }
+  #founder.animatedChapter .productStack { --g: var(--gather, 0); display: grid; grid-template-columns: 1fr; justify-items:center; }
+  #founder.animatedChapter figure { grid-area:1/1; width:clamp(155px,16vw,220px); }
+  #founder.animatedChapter figure:first-child { transform:translateX(calc(-115% + 86% * var(--g))) rotate(calc(-10deg * var(--g))); }
+  #founder.animatedChapter figure:nth-child(2) { z-index:2; transform:translateY(calc(-5% * var(--g))); }
+  #founder.animatedChapter figure:last-child { transform:translateX(calc(115% - 86% * var(--g))) rotate(calc(10deg * var(--g))); }
+}

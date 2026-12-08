@@ -195,12 +195,15 @@ function drawCareer() {
     const box = chapter.getBoundingClientRect();
     if (box.top < innerHeight * .55) active = chapter.id;
     if (!chapter.classList.contains('animatedChapter') || box.bottom < 0 || box.top > innerHeight) continue;
-    const progress = Math.max(0, Math.min(1, (84 - box.top) / (innerHeight * .32)));
+    const progress = Math.max(0, Math.min(1, (84 - box.top) / (innerHeight * .85)));
+    const stack = chapter.id === 'founder';
+    const travel = stack ? Math.max(0, (progress - .45) / .55) : progress;
+    if (stack) chapter.style.setProperty('--gather', Math.min(1, progress / .52));
     const art = chapter.querySelector('.chapterArt');
     const offset = (box.width - art.offsetWidth) / 2 * (art.offsetLeft > box.width / 2 ? -1 : 1);
-    chapter.style.setProperty('--shift', offset * (1 - progress) + 'px');
+    chapter.style.setProperty('--shift', offset * (1 - travel) + 'px');
     chapter.style.setProperty('--scale', 1.14 - .14 * progress);
-    chapter.style.setProperty('--show', Math.min(1, Math.max(0, (progress - .24) / .76)));
+    chapter.style.setProperty('--show', Math.min(1, Math.max(0, (travel - .12) / .88)));
     chapter.style.setProperty('--rise', 24 * (1 - progress) + 'px');
   }
   const skills = document.getElementById('skills').getBoundingClientRect();
@@ -223,4 +226,26 @@ for (const detail of document.querySelectorAll('.metrics details')) {
   detail.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') detail.open = true; });
   detail.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') detail.open = false; });
   detail.addEventListener('keydown', event => { if (event.key === 'Escape') detail.open = false; });
+}
+
+// Limit wheel travel through the sticky chapters without queuing momentum.
+// Keyboard navigation, scrollbar dragging, pinch zoom and touch remain native.
+if (chapters.length) {
+  let previousWheel = 0;
+  addEventListener('wheel', event => {
+    if (!allowChapters.matches || !event.cancelable || event.ctrlKey || event.shiftKey ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    const first = chapters[0].getBoundingClientRect().top - innerHeight * .75;
+    const last = chapters[chapters.length - 1].getBoundingClientRect().bottom - 84;
+    if ((delta > 0 && (delta < first || last <= 0)) ||
+        (delta < 0 && (delta > last || first >= 0))) return;
+    const now = performance.now();
+    const interval = Math.min(32, Math.max(1, now - previousWheel));
+    previousWheel = now;
+    const entry = delta > 0 ? Math.max(0, first) : Math.min(0, last);
+    const distance = Math.min(Math.abs(delta - entry) * .72, interval * innerHeight / 1100);
+    event.preventDefault();
+    window.scrollBy({top: entry + Math.sign(delta) * distance, behavior: 'instant'});
+  }, {passive: false});
 }
