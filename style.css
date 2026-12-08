@@ -366,6 +366,6 @@ textarea { resize: vertical; }
   font: 500 13px/1.2 var(--sans);
 }
 .foot a[href="#main"] span { font: 800 18px/1 var(--sans); -webkit-text-stroke: .5px currentColor; }
-.foot a[href="#main"]:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline; }
+.foot a[href="#main"]:is(:hover,:focus-visible) { color: var(--ink); text-decoration: none; }
 .foot { padding-right: 132px; min-height: 80px; }
 @media print { .foot a[href="#main"] { display:none; } }
