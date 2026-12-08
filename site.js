@@ -46,11 +46,12 @@ function mountFilm(frame) {
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, {threshold: .15}).observe(frame);
 }
 document.querySelectorAll('[data-film]').forEach(mountFilm);
-for (const trigger of document.querySelectorAll('button[aria-controls]')) {
+const demoToggles = document.querySelectorAll('button[data-demo-toggle]');
+for (const trigger of demoToggles) {
   trigger.addEventListener('click', () => {
     const panel = $(trigger.getAttribute('aria-controls'));
     const opening = panel.hidden;
-    for (const other of document.querySelectorAll('button[aria-controls]')) {
+    for (const other of demoToggles) {
       $(other.getAttribute('aria-controls')).hidden = true;
       other.setAttribute('aria-expanded', 'false');
       other.querySelector('span').textContent = '+';
