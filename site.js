@@ -140,9 +140,9 @@ if ($('run')) {
       if (run !== revision) return;
       step.classList.add('done');
     }
-    sample.src = '../assets/sample-'+choice.value+'.mp4';
-    $('clip-transcript').textContent = choice.dataset.transcript;
-    sample.poster = '../assets/sample-'+choice.value+'.jpg';
+    sample.src = '../assets/reel-'+choice.value+'.mp4';
+    $('clip-download').href = sample.src;
+    $('clip-download').download = 'ClipBot-'+choice.value+'.mp4';
     output.hidden = false;
     if (!$('clip-panel').hidden && !motion.matches) sample.play().catch(() => {});
     $('run-status').textContent = 'Clip ready to play.';

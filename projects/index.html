@@ -8,8 +8,8 @@
   <meta property="og:title" content="Projects &amp; Demos | Abdallah Alishah">
   <meta property="og:description" content="Explore VolleyRank, ClipBot, 312.REPORT, and selected interface work by Abdallah Alishah.">
   <title>Projects &amp; Demos | Abdallah Alishah</title>
-  <link rel="stylesheet" href="../style.css?v=silent-reels-17">
-  <script defer src="../site.js?v=silent-reels-17"></script>
+  <link rel="stylesheet" href="../style.css?v=full-reels-18">
+  <script defer src="../site.js?v=full-reels-18"></script>
 </head>
 <body data-page="projects">
   <a class="skip" href="#main">Skip to content</a>
@@ -71,7 +71,7 @@
 <p>A rolling two-minute capture gives ClipBot context before a chat spike. It transcribes the audio, scores candidate moments, and prepares a vertical edit for review. The pipeline reviewed 40,000+ candidates. We published 1,300+ clips from this workflow, reaching 200,000+ total views.</p>
 <fieldset class="clipPicker"><legend>Choose a clip</legend><div>
 <label class="clipChoice">
-  <input type="radio" name="clip" value="atm" data-transcript="What if we just put 200 more on black? Oh, no.">
+  <input type="radio" name="clip" value="atm">
   <span class="clipIdentity"><span class="clipAvatar" aria-hidden="true"><img src="../assets/avatar-theburntpeanut.png" width="36" height="36" alt=""></span><span><strong>TheBurntPeanut</strong><small>Twitch</small></span></span>
   <b class="clipTitle">200 more on black?</b>
   <span class="clipField"><small>Game</small>ROB RUN</span>
@@ -80,7 +80,7 @@
   <span class="clipScore" data-above-threshold="false">Score <b>55</b> out of 100<span class="clipSelected" aria-hidden="true">✓ Selected</span></span>
 </label>
 <label class="clipChoice">
-  <input type="radio" name="clip" value="apology" data-transcript="Apologize to him right now. You got apologize to him. You’re not taking this car until you apologize.">
+  <input type="radio" name="clip" value="apology">
   <span class="clipIdentity"><span class="clipAvatar" aria-hidden="true">NE</span><span><strong>NickEh30</strong><small>Twitch</small></span></span>
   <b class="clipTitle">Apologize first</b>
   <span class="clipField"><small>Game</small>Grand Theft Auto VI</span>
@@ -89,7 +89,7 @@
   <span class="clipScore" data-above-threshold="true">Score <b>64</b> out of 100<span class="clipSelected" aria-hidden="true">✓ Selected</span></span>
 </label>
 <label class="clipChoice">
-  <input type="radio" name="clip" value="surprise" data-transcript="To be honest with you, bro, it’s a surprise. And everyone is waiting for you to step through the door.">
+  <input type="radio" name="clip" value="surprise">
   <span class="clipIdentity"><span class="clipAvatar" aria-hidden="true">oP</span><span><strong>ohnePixel</strong><small>Twitch</small></span></span>
   <b class="clipTitle">The surprise party</b>
   <span class="clipField"><small>Game</small>Grand Theft Auto VI</span>
@@ -107,7 +107,7 @@
 <li>Transcribe audio</li>
 <li>Score clip</li>
 <li>Prepare captions</li></ol><span id="run-status" role="status"></span></div>
-<div class="clipOutput" hidden><video id="sample" muted controls playsinline preload="none" aria-label="Silent ClipBot excerpt with captions"></video><p class="clipTranscript"><strong>Transcript</strong> <span id="clip-transcript"></span></p></div></div>
+<div class="clipOutput" hidden><video id="sample" muted controls playsinline preload="metadata" aria-label="Full vertical ClipBot video"></video><a id="clip-download" download aria-label="Download selected clip" title="Download clip"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div></div>
 <h4>Stream monitor</h4>
 <p id="stream-status" aria-live="polite">Loading stream snapshot…</p>
 <div id="streams"></div>
