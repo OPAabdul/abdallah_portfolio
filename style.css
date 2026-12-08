@@ -802,3 +802,27 @@ textarea { resize: vertical; }
 .clipChoice:has(:focus-visible) { outline:2px solid #f6f3ff; outline-offset:4px }
 @media(hover:hover) and (pointer:fine) { .clipChoice:hover { transform:translateY(-3px) } }
 @media(prefers-reduced-motion:reduce) { .clipChoice,.clipSelected { transition:none } .clipChoice:hover { transform:none } }
+
+[data-scene] .skillList { position:relative }
+.skillScene { position:absolute; inset:0 0 auto; height:min(100%,230px); min-height:100px; z-index:3; pointer-events:none; display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--tint); perspective:640px }
+.agentTerminal { width:min(95%,540px); padding:18px; border-radius:9px; background:#172c3a; color:#bde8c9; box-shadow:0 8px 22px #13263526 }
+.agentTerminal code { display:inline-block; font:600 .93rem monospace }
+.agentJobs { display:flex; gap:10px; margin-top:12px }
+.agentJobs b { flex:1; display:flex; justify-content:space-between; padding:6px 10px; border:1px solid #72978a; border-radius:4px }
+.agentJobs i { color:#90e0a4 }
+.buildPhone { height:92%; aspect-ratio: .57; border:4px solid #223a48; border-radius:20px; background:#d6e3e8; box-shadow:5px 6px 0 #99afaf }
+.buildPhone i { display:block; width:30%; margin:6px auto; height:4px; background:#223a48; border-radius:4px }
+.buildLayer { position:absolute; display:flex; align-items:center; gap:6px; padding:4px 10px; background:#fffdf5; border:1px solid #afc2c6; border-radius:6px; font-size:12px; font-weight:700 }
+.buildLayer svg { width:22px; height:22px }
+.scene-circuit { gap:0; color:#204d49 }
+.scene-circuit b { background:#deebe2; border:1px solid #8eafa2; border-radius:9px; padding:10px }
+.scene-circuit small { display:block; color:#226744 }
+.scene-circuit svg { width:28%; height:58px; overflow:visible }
+.scene-circuit path { fill:none; stroke:#318c76; stroke-width:4; stroke-linecap:round; stroke-dasharray:1 }
+@media(max-width:650px) {
+ .agentJobs { flex-direction:column; gap:4px }
+ .scene-circuit { flex-direction:column }
+ .scene-circuit svg { flex:none; width:48px; height:38px; transform:rotate(90deg) }
+ .scene-circuit b { font-size:.83rem; padding:4px 12px }
+}
+@media(prefers-reduced-motion:reduce) { .skillScene { display:none } }

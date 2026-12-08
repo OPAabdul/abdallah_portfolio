@@ -1087,9 +1087,88 @@ if (skillGallery && 'IntersectionObserver' in window) {
     }
   }, {threshold:.16});
   skillGallery.querySelectorAll('.skillGroup').forEach((group, index) => {
+    if (group.dataset.scene) return;
     group.querySelectorAll('.skillUnit').forEach(unit => {
       unit.dataset.entrance = index % entrances.length;
       observer.observe(unit);
     });
   });
+}
+
+// Scenes sit above the real controls and never intercept scrolling, taps, or focus.
+if (skillGallery && 'IntersectionObserver' in window) {
+  const watch = new IntersectionObserver(entries => {
+    for (const {target: heading,isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      watch.unobserve(heading);
+      if (!motion.matches) playSkillScene(heading.parentElement);
+    }
+  }, {threshold:.85});
+  skillGallery.querySelectorAll('[data-scene] h3').forEach(heading => watch.observe(heading));
+}
+
+function playSkillScene(group) {
+  const list = group.querySelector('.skillList');
+  const scene = document.createElement('div');
+  scene.className = 'skillScene scene-' + group.dataset.scene;
+  scene.setAttribute('aria-hidden','true');
+  list.append(scene);
+  const animate = (el,frames,duration,delay=0) => el.animate(frames,{
+    duration,delay,easing:'cubic-bezier(.22,.68,.23,1)',fill:'both'
+  });
+  const pulse = (key,delay) => {
+    const marks = list.querySelector('[data-skill="'+key+'"] .skillMarks');
+    if (marks) animate(marks,[{scale:'.9'},{scale:'1.15',offset:.6},{scale:'1'}],390,delay);
+  };
+  let duration = 2200;
+  if (group.dataset.scene === 'agent') {
+    scene.innerHTML = '<div class="agentTerminal"><code>› Investigate a player report</code><div class="agentJobs"></div></div>';
+    const command = scene.querySelector('code');
+    animate(command,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],520);
+    ['Triage','Build','Test'].forEach((name,i) => {
+      const job = document.createElement('b');
+      job.innerHTML = '<span>'+name+'</span><i>✓</i>';
+      scene.querySelector('.agentJobs').append(job);
+      animate(job,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],350,480+i*190);
+      animate(job.lastChild,[{opacity:0},{opacity:1}],230,1000+i*220);
+      pulse(['claude','openai','clipboard-check'][i],1750+i*160);
+    });
+  } else if (group.dataset.scene === 'phone') {
+    scene.innerHTML = '<div class="buildPhone"><i></i></div>';
+    const phone = scene.firstChild;
+    animate(phone,[{opacity:0,transform:'translateY(70%) rotate(-10deg)'},{opacity:1,transform:'none',offset:.36},{opacity:1,offset:.73},{opacity:0,transform:'rotateY(-48deg) scale(.84)'}],1750);
+    const origin = scene.getBoundingClientRect();
+    ['flutter','dart','firebase'].forEach((key,i) => {
+      const target = list.querySelector('[data-skill="'+key+'"] .skillMarks');
+      const icon = target.querySelector('svg').cloneNode(true);
+      const layer = document.createElement('span');
+      layer.className = 'buildLayer';
+      layer.append(icon,document.createTextNode(['Flutter','Dart','Firebase'][i]));
+      scene.append(layer);
+      const end = target.getBoundingClientRect();
+      const x = end.left + end.width/2-origin.left-origin.width/2;
+      const y = end.top + end.height/2-origin.top-origin.height/2;
+      const row = (i-1)*36;
+      animate(layer,[{opacity:0,transform:'translate(70px,'+row+'px) rotateY(55deg)'},{opacity:1,transform:'translateY('+row+'px)',offset:.35},{opacity:1,transform:'translate('+((i-1)*32)+'px,'+row+'px) rotateY(-28deg)',offset:.67},{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.6)'}],1650,240+i*90);
+      pulse(key,1800+i*80);
+    });
+  } else {
+    scene.innerHTML = '<b>Qualtrics event</b><svg viewBox="0 0 200 64" preserveAspectRatio="none"><path d="M0 32 H56 Q65 32 65 23 V17 Q65 10 74 10 H126 Q135 10 135 19 V24 Q135 32 144 32 H200"/><path d="M49 32 H73 Q82 32 82 41 V47 Q82 54 91 54 H120"/></svg><b>Salesforce<small>✓ Case created</small></b>';
+    scene.querySelectorAll('path').forEach((path,i) => {
+      path.setAttribute('pathLength','1');
+      animate(path,[{strokeDashoffset:1},{strokeDashoffset:0}],i?600:1150,i?440:100);
+    });
+    animate(scene.querySelector('small'),[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],300,1220);
+    pulse('salesforce',1820);
+  }
+  const finish = () => {
+    scene.remove();
+    list.removeEventListener('focusin',finish);
+    list.removeEventListener('pointerdown',finish);
+    motion.removeEventListener('change',finish);
+  };
+  list.addEventListener('focusin',finish);
+  list.addEventListener('pointerdown',finish);
+  motion.addEventListener('change',finish);
+  animate(scene,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.76},{opacity:0,transform:group.dataset.scene==='circuit'?'scale(.92)':'none'}],duration).finished.then(finish,finish);
 }
