@@ -420,7 +420,7 @@ textarea { resize: vertical; }
 .turner { transform-style:preserve-3d; transform:rotateY(var(--turn,0deg)); transition:transform .64s cubic-bezier(.3,.04,.2,1) }
 .projectFront,.projectBack { overflow:hidden; backface-visibility:hidden; display:grid; place-content:center; box-shadow:0 6px 16px #24342826 }
 .projectFront { background:#fffdf5 }
-.brandFace:last-child .projectFront { background:#121920; color:#fffdf5 }
+.brandFace:last-child .projectFront { background:#182d38; color:#fffdf5 }
 .reportMark { font:900 27cqw/.88 system-ui; letter-spacing:-.08em; text-align:left }
 .reportMark span { display:block; margin-top:1.5cqw; font:800 9cqw/1 system-ui; letter-spacing:.05em; color:#ff575c }
 .projectBack {
