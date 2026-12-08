@@ -533,7 +533,7 @@ function installSkillGallery(gallery) {
   const demos = {
     intercept: '<span>Was this helpful?</span><div><button type="button">Yes</button> <button type="button">No</button></div><output aria-live="polite"></output>',
     'clipboard-check': '<span>Can a player rate before vouching?</span><button type="button">Run test</button><output aria-live="polite"></output>',
-    'briefcase-business': '<label>Sample maturity stage <input type="range" min="0" max="3" value="0"></label><output>0 · Starting out</output>'
+    'briefcase-business': '<label>Sample feature adoption <input type="range" min="0" max="3" value="1"></label><output></output>'
   };
   const tiles = new Map();
   let active;
@@ -592,9 +592,15 @@ function installSkillGallery(gallery) {
       tile.demo = demo;
       demo.inert = true;
       const output = demo.querySelector('output');
-      if (key === 'briefcase-business') demo.oninput = e => {
-        const stages = ['Starting out','Configured','In use','Embedded'];
-        output.textContent = e.target.value+' · '+stages[e.target.value];
+      if (key === 'briefcase-business') {
+        const stages = ['Baseline pending', 'New customer · Just purchased Qualtrics and starting to use its features.', 'Developing adoption · Has used Qualtrics for a while and is using more of the features relevant to its program.', 'Full adoption · Uses Qualtrics to its fullest extent for the goals of its program.'];
+        const slider = demo.querySelector('input');
+        const showStage = () => {
+          output.textContent = slider.value+' · '+stages[slider.value];
+          slider.setAttribute('aria-valuetext', output.textContent);
+        };
+        slider.addEventListener('input', showStage);
+        showStage();
       };
       if (key === 'intercept') demo.onclick = e => {
         if (!e.target.matches('button')) return;
