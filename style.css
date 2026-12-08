@@ -361,14 +361,11 @@ textarea { resize: vertical; }
   align-items: center;
   gap: .6rem;
   min-height: 44px;
-  padding: .55rem 1rem;
-  background: #fffdf6;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  color: var(--ink);
-  box-shadow: 0 3px 14px #192c3d14;
-  font: 650 14px/1.2 var(--sans);
+  padding: .5rem;
+  color: #58646a;
+  font: 500 13px/1.2 var(--sans);
 }
-.foot a[href="#main"]:is(:hover,:focus-visible) { background: var(--ink); color: white; text-decoration: none; }
+.foot a[href="#main"] span { font: 800 18px/1 var(--sans); -webkit-text-stroke: .5px currentColor; }
+.foot a[href="#main"]:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline; }
 .foot { padding-right: 132px; min-height: 80px; }
 @media print { .foot a[href="#main"] { display:none; } }
