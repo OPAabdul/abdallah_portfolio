@@ -165,39 +165,135 @@ if ($('contactform')) $('contactform').onsubmit = (e) => {
   $('form-status').textContent = 'Send the draft in your email app, or use the email address shown here.';
 };
 
-const portraitReveal = document.querySelector('.portraitReveal');
-if (portraitReveal) {
-  const hoverMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const trail = [];
-  let targetX = 0, targetY = 0, frameId = 0, lastTime = 0;
-  function paintReveal(time) {
-    frameId = 0;
-    const step = Math.min(48, time - lastTime || 16);
-    lastTime = time;
-    let x = targetX, y = targetY;
-    const masks = trail.map((point, index) => {
-      const follow = 1 - Math.exp(-step / (24 + index * 12));
-      point.x += (x - point.x) * follow;
-      point.y += (y - point.y) * follow;
-      x = point.x;
-      y = point.y;
-      const radius = 27 - index * 3.6;
-      return 'radial-gradient(ellipse ' + radius + '% ' + (radius * .96) + '% at ' + x + 'px ' + y + 'px, black 55%, rgba(0,0,0,.84) 71%, transparent 100%)';
-    });
-    portraitReveal.style.setProperty('--portrait-mask', masks.join(','));
-    if (Math.hypot(x - targetX, y - targetY) > .25) frameId = requestAnimationFrame(paintReveal);
+const portrait = document.querySelector('.portraitReveal');
+if (portrait) installPortrait(portrait);
+
+function installPortrait(frame) {
+  const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const photo = frame.querySelector('.racingLayer');
+  const layer = document.createElement('canvas');
+  const brush = document.createElement('canvas');
+  const ctx = layer.getContext('2d');
+  const mask = brush.getContext('2d');
+  if (!ctx || !mask) return;
+  layer.className = 'fluidPortrait';
+  layer.setAttribute('aria-hidden', 'true');
+  frame.append(layer);
+
+  const n = 112;
+  brush.width = brush.height = n;
+  const pixels = mask.createImageData(n, n);
+  const field = () => new Float32Array(n * n);
+  let ink = field(), vx = field(), vy = field();
+  let nextInk = field(), nextX = field(), nextY = field();
+  let pointer = null, raf = 0, previous = 0, lastStroke = 0;
+  let idleTimer = 0, demoStart = 0, demoPoint = null, visible = false;
+
+  function sample(a, x, y) {
+    x = Math.min(n - 1.001, Math.max(0, x));
+    y = Math.min(n - 1.001, Math.max(0, y));
+    const i = Math.floor(x) + Math.floor(y) * n;
+    const u = x % 1, v = y % 1;
+    return (a[i] * (1-u) + a[i+1] * u) * (1-v) +
+      (a[i+n] * (1-u) + a[i+n+1] * u) * v;
   }
-  portraitReveal.addEventListener('pointermove', event => {
-    if (!hoverMotion.matches || event.pointerType === 'touch') return;
-    const box = portraitReveal.getBoundingClientRect();
-    targetX = event.clientX - box.left;
-    targetY = event.clientY - box.top;
-    if (!trail.length) for (let i = 0; i < 5; i++) trail.push({x:targetX, y:targetY});
-    if (!frameId) frameId = requestAnimationFrame(paintReveal);
+  function stroke(from, to) {
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (length < .12) return;
+    const ux = dx / length, uy = dy / length;
+    const radius = 6 + Math.min(4, length * .26);
+    const steps = Math.ceil(length / 2);
+    for (let k = 1; k <= steps; k++) {
+      const x = from.x + dx*k/steps, y = from.y + dy*k/steps;
+      for (let j = Math.max(0, Math.floor(y-radius)); j <= Math.min(n-1,y+radius); j++) {
+        for (let h = Math.max(0, Math.floor(x-radius)); h <= Math.min(n-1,x+radius); h++) {
+          const rx = (h-x)/radius, ry = (j-y)/radius;
+          const weight = Math.max(0,1-rx*rx-ry*ry);
+          if (!weight) continue;
+          const i = j*n+h;
+          const curl = (ux*ry-uy*rx) * weight * 1.75;
+          vx[i] = vx[i]*.7 + weight*ux - curl*ry;
+          vy[i] = vy[i]*.7 + weight*uy + curl*rx;
+          ink[i] = Math.max(ink[i], weight * (1+.15*Math.sin(.33*h+.2*j)));
+        }
+      }
+    }
+    lastStroke = performance.now();
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
+  function draw(now) {
+    raf = 0;
+    if (demoStart) {
+      const t = Math.min(1,(now-demoStart)/2500);
+      const at = {x:n*(.5+.19*Math.sin(2*Math.PI*t)), y:n*(.15+.65*t)};
+      if (demoPoint) stroke(demoPoint,at);
+      demoPoint = at;
+      if (t === 1) { demoStart = 0; demoPoint = null; scheduleDemo(6500); }
+    }
+    const dt = Math.min(3, Math.max(.2,(now-previous)/16.67));
+    previous = now;
+    const fade = Math.pow(.98,dt), drag = Math.pow(.96,dt);
+    for (let y=0; y<n; y++) for (let x=0; x<n; x++) {
+      const i=y*n+x, sx=x-vx[i]*dt, sy=y-vy[i]*dt;
+      nextX[i]=sample(vx,sx,sy)*drag;
+      nextY[i]=sample(vy,sx,sy)*drag;
+      const density=nextInk[i]=sample(ink,sx,sy)*fade;
+      const edge=Math.min(1,Math.max(0,(density-.16)/.11));
+      pixels.data[4*i+3]=Math.round(255*edge*edge*(3-2*edge));
+    }
+    [ink,nextInk]=[nextInk,ink]; [vx,nextX]=[nextX,vx]; [vy,nextY]=[nextY,vy];
+    mask.putImageData(pixels,0,0);
+    const w=layer.width,h=layer.height;
+    ctx.clearRect(0,0,w,h);
+    if (photo.naturalWidth) {
+      const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
+      const iw=photo.naturalWidth*scale;
+      ctx.drawImage(photo,(w-iw)/2,0,iw,photo.naturalHeight*scale);
+      ctx.globalCompositeOperation='destination-in';
+      ctx.drawImage(brush,0,0,w,h);
+      ctx.globalCompositeOperation='source-over';
+    }
+    if (demoStart || now-lastStroke < 1900) {
+      if (!raf) raf=requestAnimationFrame(draw);
+    } else ctx.clearRect(0,0,w,h);
+  }
+  function scheduleDemo(delay) {
+    clearTimeout(idleTimer);
+    if (visible && motion.matches) idleTimer=setTimeout(()=>{
+      demoStart=performance.now(); demoPoint=null;
+      if (!raf) raf=requestAnimationFrame(draw);
+    },delay);
+  }
+  function reset() {
+    clearTimeout(idleTimer); cancelAnimationFrame(raf);
+    raf=demoStart=0; demoPoint=pointer=null;
+    ink.fill(0); vx.fill(0); vy.fill(0);
+    ctx.clearRect(0,0,layer.width,layer.height);
+    frame.classList.toggle('fluidEnabled',motion.matches);
+    scheduleDemo(2200);
+  }
+  new ResizeObserver(()=>{
+    const dpr=Math.min(devicePixelRatio,2);
+    layer.width=Math.max(1,Math.round(frame.clientWidth*dpr));
+    layer.height=Math.max(1,Math.round(frame.clientHeight*dpr));
+  }).observe(frame);
+  new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; reset(); }).observe(frame);
+  motion.addEventListener('change',reset);
+  frame.addEventListener('pointermove',event=>{
+    if (!motion.matches || event.pointerType==='touch') return;
+    demoStart=0; demoPoint=null;
+    const box=frame.getBoundingClientRect();
+    const at={x:(event.clientX-box.left)*n/box.width,y:(event.clientY-box.top)*n/box.height};
+    if (pointer) stroke(pointer,at);
+    frame.style.setProperty('--head-x', ((at.x/n-.5)*4)+'px');
+    frame.style.setProperty('--head-y', ((at.y/n-.5)*3)+'px');
+    pointer=at; scheduleDemo(2200);
   });
-  portraitReveal.addEventListener('pointerleave', () => {
-    cancelAnimationFrame(frameId);
-    frameId = lastTime = trail.length = 0;
+  frame.addEventListener('pointerleave',()=>{
+    pointer=null;
+    frame.style.removeProperty('--head-x');
+    frame.style.removeProperty('--head-y');
   });
 }
 
