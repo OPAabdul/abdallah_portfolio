@@ -598,3 +598,21 @@ textarea { resize: vertical; }
   .publishedPost #social { font-size:14px; line-height:1.42 }
 }
 @media(prefers-reduced-motion:reduce){ .nav .brand > span:last-child,.navFolded .menuGroup nav { transition:none } }
+
+.nav .gatheringLinks { position:fixed; margin:0; pointer-events:none; transform-origin:top right }
+.menuGroup > nav { transform-origin:top right }
+.navFolded .menuToggle { display:grid; place-items:center; width:44px; height:44px; padding:0 }
+.menuToggle .navGlyph { width:17px; height:18px; gap:3px }
+.menuToggle .navGlyph i { height:2px }
+.navFolded .menuGroup nav {
+  top:calc(100% - 1px); padding:5px; gap:0; min-width:186px;
+  background:#fffdf6; border:1px solid var(--line); border-radius:16px;
+  box-shadow:0 8px 24px #192c3d15;
+  transform:translate(4px,-4px) scale(.83,.91); clip-path:inset(0 0 100% 90% round 14px);
+  transition:clip-path .32s cubic-bezier(.22,.7,.22,1),transform .32s cubic-bezier(.22,.7,.22,1),opacity .22s,visibility 0s .32s;
+}
+.navFolded .menuOpen nav { clip-path:inset(0 round 14px); transform:none; transition-delay:0s }
+.navFolded .menuGroup nav a { border:0; box-shadow:none; background:transparent; border-radius:9px; color:var(--copy); transition:background-color .2s,color .2s }
+.navFolded .menuGroup nav a:is([aria-current],:hover,:focus-visible) { background:#ebeee7; color:var(--ink) }
+@media(min-width:651px){ .navFolded .menuGroup { position:fixed; right:max(16px,env(safe-area-inset-right)); top:16px } }
+@media(prefers-reduced-motion:reduce){ .navFolded .menuGroup nav, .navFolded .menuGroup nav a { transition:none } }

@@ -822,7 +822,8 @@ function installScrollMenu() {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'menuToggle';
-  toggle.textContent = '☰  Menu';
+  toggle.setAttribute('aria-label','Navigation menu');
+  toggle.append(links.querySelector('.navGlyph').cloneNode(true));
   links.id = 'page-navigation';
   toggle.setAttribute('aria-controls',links.id);
   group.append(toggle,links);
@@ -832,14 +833,41 @@ function installScrollMenu() {
     links.inert = folded && !open;
     toggle.setAttribute('aria-expanded',String(open));
   }
+  let ready = false;
+  let gathering;
+  const ease = 'cubic-bezier(.22,.7,.22,1)';
   function sync() {
     const next = intro.getBoundingClientRect().bottom <= 64;
     if (next === folded) return;
+    gathering?.remove();
+    gathering = null;
+    const animate = ready && matchMedia('(min-width:651px) and (prefers-reduced-motion:no-preference)').matches;
+    const origin = (folded ? toggle : links).getBoundingClientRect();
+    if (animate && next) {
+      gathering = links.cloneNode(true);
+      gathering.removeAttribute('id');
+      gathering.className = 'gatheringLinks';
+      gathering.inert = true;
+      gathering.setAttribute('aria-hidden','true');
+      Object.assign(gathering.style,{left:origin.left+'px',top:origin.top+'px',width:origin.width+'px',height:origin.height+'px'});
+      bar.append(gathering);
+    }
     folded = next;
     bar.classList.toggle('navFolded',folded);
     display(folded && links.contains(document.activeElement));
+    if (animate) {
+      const target = (folded ? toggle : links).getBoundingClientRect();
+      const wide = folded ? origin : target;
+      const icon = folded ? target : origin;
+      const tight = {transform:`translate(${icon.right-wide.right}px,${icon.top-wide.top}px) scale(${icon.width/wide.width},.92)`,opacity:0};
+      const full = {transform:'none',opacity:1};
+      const layer = gathering || links;
+      const movement = layer.animate(folded ? [full,tight] : [tight,full],{duration:360,easing:ease});
+      if (gathering) movement.onfinish = () => layer.remove();
+      if (folded) toggle.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1}],{duration:360,easing:ease});
+    }
   }
-  toggle.addEventListener('click',() => display(!group.classList.contains('menuOpen') || matchMedia('(hover:hover)').matches));
+  toggle.addEventListener('click',() => display(!group.classList.contains('menuOpen')));
   group.addEventListener('pointerenter',e => { if (folded && e.pointerType === 'mouse') display(true); });
   group.addEventListener('pointerleave',() => { if (!links.contains(document.activeElement)) display(false); });
   group.addEventListener('focusout',e => { if (!group.contains(e.relatedTarget)) display(false); });
@@ -849,5 +877,6 @@ function installScrollMenu() {
   addEventListener('resize',sync);
   addEventListener('pageshow',sync);
   sync();
+  ready = true;
 }
 installScrollMenu();
