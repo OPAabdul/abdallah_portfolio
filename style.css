@@ -463,8 +463,8 @@ textarea { resize: vertical; }
   #qualtrics.animatedChapter .qualtricsMark { width:100%; height:100%; transform:translateY(calc(-10% * var(--g))) }
   #qualtrics.animatedChapter .feedback, #qualtrics.animatedChapter .workflow { width:var(--wing) }
   #qualtrics.animatedChapter .productStack { container-type:inline-size }
-  #qualtrics.animatedChapter figure:first-child { transform:translateX(calc(-50cqw - 50% - 2vw + (68% + 2vw) * var(--g))) rotate(calc(-10deg * var(--g))) }
-  #qualtrics.animatedChapter figure:last-child { transform:translateX(calc(50cqw + 50% + 2vw - (68% + 2vw) * var(--g))) rotate(calc(10deg * var(--g))) }
+  #qualtrics.animatedChapter figure:first-child { transform:translateX(calc(-50cqw - 50% - 2vw + (110% + 2vw) * var(--g))) translateY(calc(min(11vh,100px) * var(--g))) rotate(calc(-5deg * var(--g))) }
+  #qualtrics.animatedChapter figure:last-child { transform:translateX(calc(50cqw + 50% + 2vw - (110% + 2vw) * var(--g))) translateY(calc(min(11vh,100px) * var(--g))) rotate(calc(5deg * var(--g))) }
 }
 #qualtrics .qualtricsMark .projectWell { padding:4% 7% }
 #qualtrics .qualtricsMark .projectWell strong { font-size:clamp(12px,5cqw,22px); padding-bottom:1cqw }

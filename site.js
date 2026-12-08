@@ -475,7 +475,8 @@ for (const deck of document.querySelectorAll('.productStack')) {
     if (drawing) { queued = card; return; }
     if (card === front) return;
     const side = cards.indexOf(card) - 1;
-    const reach = side ? (side * 84) + '% -13%' : '0% -102%';
+    let reach = side ? (side * 84) + '% -13%' : '0% -102%';
+    if (chapter.id === 'qualtrics' && side) reach = '0% 27%';
     const lifted = {translate:reach, rotate:(side * 5)+'deg', scale:'1.04'};
     const rest = {translate:'0% 0%', rotate:'0deg', scale:'1'};
     const animation = card.animate([
