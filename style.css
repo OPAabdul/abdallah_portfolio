@@ -873,3 +873,11 @@ textarea { resize: vertical; }
   .metric .metricTurn { min-height:60px }
   .metric .metricFront,.metric .metricBack { -webkit-backface-visibility:hidden }
 }
+
+@media(max-width:949px) {
+  #founder .chapterStage { padding-top:clamp(36px,10vw,48px) }
+  #founder .brandFace.hintInFront { z-index:6 !important }
+}
+@media(max-width:949px) and (prefers-reduced-motion:reduce) {
+  #founder .brandFace:nth-child(2) { transform:translateY(-27%) }
+}

@@ -515,6 +515,45 @@ function smoothPhase(value) {
   return t * t * (3 - 2 * t);
 }
 
+function installClipFlipHint(deck,card) {
+  const enabled = matchMedia('(max-width:949px) and (prefers-reduced-motion:no-preference)');
+  const turner = card.querySelector('.turner');
+  let visible = false;
+  let timer;
+  let preview;
+  let first = true;
+  function stop() {
+    clearTimeout(timer);
+    preview?.cancel();
+    preview = null;
+    card.classList.remove('hintInFront');
+  }
+  function schedule() {
+    stop();
+    if (!visible || !enabled.matches || document.hidden || deck.querySelector('[aria-pressed="true"]')) return;
+    timer = setTimeout(() => {
+      if (getComputedStyle(card).visibility === 'hidden') { schedule(); return; }
+      first = false;
+      card.classList.add('hintInFront');
+      preview = turner.animate([
+        {transform:'rotateY(0deg)'},{transform:'rotateY(180deg)',offset:.49},
+        {transform:'rotateY(180deg)',offset:.54},{transform:'rotateY(0deg)'}
+      ],{duration:640,easing:'ease-in-out'});
+      preview.onfinish = schedule;
+    },first ? 3000 : 4000+Math.random()*2000);
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.intersectionRatio >= .65;
+    schedule();
+  },{threshold:[0,.65]}).observe(card);
+  deck.addEventListener('pointerdown',stop);
+  deck.addEventListener('pointerup',schedule);
+  deck.addEventListener('pointercancel',schedule);
+  new MutationObserver(schedule).observe(deck,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+  document.addEventListener('visibilitychange',schedule);
+  enabled.addEventListener('change',schedule);
+}
+
 function drawPhoneChapter(chapter, top) {
   const art = chapter.querySelector('.chapterArt');
   const figures = [...art.querySelectorAll('.productStack > figure')];
@@ -541,7 +580,8 @@ function drawPhoneChapter(chapter, top) {
     const spread = founder ? Math.min(cardWidth * .42, (artWidth - cardWidth) / 2 - gap) : Math.min(artWidth * .24, 95);
     const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    card.style.setProperty('--card-y', ((1 - park) * lane + Math.abs(slot) * park * 12) + 'px');
+    const parkedY = founder && index === 1 ? -Math.min(44,cardWidth * .27) : Math.abs(slot) * 12;
+    card.style.setProperty('--card-y', ((1 - park) * lane + parkedY * park) + 'px');
     card.style.setProperty('--card-angle', (slot * park * 6) + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
 
@@ -680,6 +720,7 @@ for (const deck of document.querySelectorAll('.productStack')) {
   const order = [cards[0], cards[2], middle];
   const rankCards = () => order.forEach((card,index) => { card.style.zIndex = String(index + 1); });
   rankCards();
+  if (chapter.id === 'founder') installClipFlipHint(deck,cards[0]);
   let front = middle;
   for (const card of cards) {
     const button = card.querySelector('button');
