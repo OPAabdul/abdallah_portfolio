@@ -166,11 +166,40 @@ if ($('contactform')) $('contactform').onsubmit = (e) => {
 };
 
 const portraitReveal = document.querySelector('.portraitReveal');
-portraitReveal?.addEventListener('pointermove', (event) => {
-  const frame = portraitReveal.getBoundingClientRect();
-  portraitReveal.style.setProperty('--reveal-x', (event.clientX - frame.left) + 'px');
-  portraitReveal.style.setProperty('--reveal-y', (event.clientY - frame.top) + 'px');
-});
+if (portraitReveal) {
+  const hoverMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const trail = [];
+  let targetX = 0, targetY = 0, frameId = 0, lastTime = 0;
+  function paintReveal(time) {
+    frameId = 0;
+    const step = Math.min(48, time - lastTime || 16);
+    lastTime = time;
+    let x = targetX, y = targetY;
+    const masks = trail.map((point, index) => {
+      const follow = 1 - Math.exp(-step / (24 + index * 12));
+      point.x += (x - point.x) * follow;
+      point.y += (y - point.y) * follow;
+      x = point.x;
+      y = point.y;
+      const radius = 27 - index * 3.6;
+      return 'radial-gradient(ellipse ' + radius + '% ' + (radius * .96) + '% at ' + x + 'px ' + y + 'px, black 55%, rgba(0,0,0,.84) 71%, transparent 100%)';
+    });
+    portraitReveal.style.setProperty('--portrait-mask', masks.join(','));
+    if (Math.hypot(x - targetX, y - targetY) > .25) frameId = requestAnimationFrame(paintReveal);
+  }
+  portraitReveal.addEventListener('pointermove', event => {
+    if (!hoverMotion.matches || event.pointerType === 'touch') return;
+    const box = portraitReveal.getBoundingClientRect();
+    targetX = event.clientX - box.left;
+    targetY = event.clientY - box.top;
+    if (!trail.length) for (let i = 0; i < 5; i++) trail.push({x:targetX, y:targetY});
+    if (!frameId) frameId = requestAnimationFrame(paintReveal);
+  });
+  portraitReveal.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(frameId);
+    frameId = lastTime = trail.length = 0;
+  });
+}
 
 const chapters = [...document.querySelectorAll('.chapter')];
 const railLinks = [...document.querySelectorAll('.chapterRail a')];

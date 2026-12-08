@@ -245,7 +245,7 @@ textarea { resize: vertical; }
 .portraitReveal .racingLayer { position: absolute; inset: 0; height: 100%; pointer-events: none; opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
   .portraitReveal .racingLayer {
-    mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 35%), black 17%, transparent 44%);
+    mask-image: var(--portrait-mask, radial-gradient(circle at 50% 35%, black 15%, transparent 34%));
     transition: opacity 180ms ease;
   }
   .portraitReveal:hover .racingLayer { opacity: 1; }
@@ -340,7 +340,7 @@ textarea { resize: vertical; }
 @media(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
   .animatedChapter { min-height: 210vh; }
   #founder.animatedChapter .productStack { --g: var(--gather, 0); display: grid; grid-template-columns: 1fr; justify-items:center; }
-  #founder.animatedChapter figure { grid-area:1/1; width:clamp(155px,16vw,220px); }
+  #founder.animatedChapter figure { grid-area:1/1; width:min(22vw, 355px, 40vh); aspect-ratio:1; border-radius:9%; }
   #founder.animatedChapter figure:first-child { transform:translateX(calc(-115% + 86% * var(--g))) rotate(calc(-10deg * var(--g))); }
   #founder.animatedChapter figure:nth-child(2) { z-index:2; transform:translateY(calc(-5% * var(--g))); }
   #founder.animatedChapter figure:last-child { transform:translateX(calc(115% - 86% * var(--g))) rotate(calc(10deg * var(--g))); }
