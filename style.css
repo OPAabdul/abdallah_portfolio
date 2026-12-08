@@ -714,3 +714,15 @@ textarea { resize: vertical; }
 @media(max-width:949px) and (prefers-reduced-motion:no-preference) {
   #founder .productStack figure.brandFace { width:min(30%,170px) }
 }
+
+.chapter .employerArt { position:relative; background:transparent; container-type:inline-size }
+.employerFlip { --employer-surface:radial-gradient(ellipse at 25% 20%,#ffffffa6,transparent 70%),var(--accent) }
+.employerFlip :is(.projectFront,.projectBack) { background:var(--employer-surface); color:var(--ink); -webkit-backface-visibility:hidden }
+.employerFlip .projectFront { place-content:normal; place-items:center }
+.employerFlip .projectBack { padding:clamp(7px,3cqw,18px); grid-template:minmax(0,1fr)/minmax(0,1fr) }
+.employerFlip .projectWell { padding:2% 4%; box-shadow:inset 2px 3px 7px #192c3d27,inset -1px -1px 2px #fff9; background:linear-gradient(145deg,#192c3d08,transparent); grid-template-rows:auto repeat(3,1fr) }
+.employerFlip .projectWell strong { font:700 clamp(14px,4cqw,22px)/1.2 var(--sans); color:var(--ink); padding-bottom:3px }
+.employerFlip .featureLine { font:500 clamp(12px,3.2cqw,17px)/1.22 var(--sans); gap:8px }
+.employerFlip .featureLine::before { width:4px; height:4px; background:var(--ink) }
+@media(prefers-reduced-motion:no-preference){ .employerFlip .turner { transition-duration:.38s } }
+@media(max-width:949px){ .chapter .employerArt { height:clamp(186px,49vw,215px) } }

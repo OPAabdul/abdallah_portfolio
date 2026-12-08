@@ -576,6 +576,15 @@ if (chapters.length) {
 }
 
 
+for (const button of document.querySelectorAll('.employerFlip')) {
+  button.addEventListener('click', () => {
+    const flipped = button.getAttribute('aria-pressed') !== 'true';
+    button.style.setProperty('--turn', flipped ? '180deg' : '0deg');
+    button.setAttribute('aria-pressed', String(flipped));
+    button.querySelector('.projectBack').setAttribute('aria-hidden', String(!flipped));
+  });
+}
+
 for (const deck of document.querySelectorAll('.productStack')) {
   const chapter = deck.closest('.chapter');
   const cards = [...deck.querySelectorAll('figure')];
