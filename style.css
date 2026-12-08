@@ -270,10 +270,6 @@ textarea { resize: vertical; }
 .nav nav a { padding: 9px 15px; gap: 6px; transition: padding .2s, background .2s; }
 .nav nav [aria-current] { background: var(--ink); color: white; }
 .nav nav [aria-current]::after { display: none; }
-.nav nav a::before { font-size: 1.05em; }
-.nav nav a:nth-child(1)::before { content: '▤' / ''; }
-.nav nav a:nth-child(2)::before { content: '▦' / ''; }
-.nav nav a:nth-child(3)::before { content: '◎' / ''; }
 .compactNav .nav nav a { padding-block: 5px; }
 .compactNav .brand { transform: scale(.91); transform-origin: left; }
 .careerGrid { display: block; }
@@ -388,3 +384,19 @@ textarea { resize: vertical; }
 
 #founder .brandFace { display:block; position:relative; overflow:hidden; aspect-ratio:1; border:0; background:transparent; }
 #founder .brandFace img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; }
+
+.nav nav a:hover { text-decoration:none; }
+.navWindow { position:relative; display:block; overflow:hidden; }
+.navWord,.navEcho { display:block; transition:transform .42s cubic-bezier(.22,.7,.22,1), filter .34s ease, opacity .34s ease; }
+.navEcho { position:absolute; inset:0; transform:translateY(105%); filter:blur(3px); opacity:0; }
+.navGlyph { display:grid; align-content:center; justify-items:start; gap:2px; width:12px; height:14px; flex:none; }
+.navGlyph i { display:block; width:100%; height:1.5px; border-radius:2px; background:currentColor; transform-origin:left; transition:transform .38s cubic-bezier(.22,.7,.22,1); }
+.navGlyph i:nth-child(2) { width:75%; }
+.navGlyph i:last-child { width:50%; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .nav nav a:is(:hover,:focus-visible) .navWord { transform:translateY(-105%); filter:blur(3px); opacity:0; }
+  .nav nav a:is(:hover,:focus-visible) .navEcho { transform:none; filter:blur(0); opacity:1; }
+  .nav nav a:is(:hover,:focus-visible) .navGlyph i:first-child { transform:translateX(6px) rotate(36deg) scaleX(.58); }
+  .nav nav a:is(:hover,:focus-visible) .navGlyph i:nth-child(2) { transform:scaleX(1.36); }
+  .nav nav a:is(:hover,:focus-visible) .navGlyph i:last-child { transform:translateX(6px) rotate(-36deg) scaleX(1.16); }
+}
