@@ -181,8 +181,7 @@ function installPortrait(frame) {
   frame.append(layer);
 
   const n = 192;
-  brush.width = brush.height = n;
-  const pixels = mask.createImageData(n, n);
+
   const field = () => new Float32Array(n * n);
   let ink = field(), vx = field(), vy = field();
   let nextInk = field(), nextX = field(), nextY = field();
@@ -205,12 +204,18 @@ function installPortrait(frame) {
     if (length < .12) return;
     const ux = dx / length, uy = dy / length;
     const radius = 19 + Math.min(9, length * .4);
-    const steps = Math.ceil(length / 4);
+    const elapsed = Math.max(6, Math.min(40, performance.now()-lastStroke));
+    const lead = Math.min(n*.16, radius*.38 + length/elapsed*34);
+    const reach = length + lead;
+    const steps = Math.ceil(reach / 4);
     for (let k = 1; k <= steps; k++) {
-      const x = from.x + dx*k/steps, y = from.y + dy*k/steps;
+      const travel = reach*k/steps;
+      const x = from.x + ux*travel, y = from.y + uy*travel;
+      const tip = Math.max(0,(travel-length)/lead);
+      const width = radius*(1-.72*tip);
       for (let j = Math.max(0, Math.floor(y-radius)); j <= Math.min(n-1,y+radius); j++) {
         for (let h = Math.max(0, Math.floor(x-radius)); h <= Math.min(n-1,x+radius); h++) {
-          const rx = (h-x)/radius, ry = (j-y)/radius;
+          const rx = (h-x)/width, ry = (j-y)/width;
           const weight = Math.max(0,1-rx*rx-ry*ry);
           if (!weight) continue;
           const i = j*n+h;
@@ -253,12 +258,44 @@ function installPortrait(frame) {
       const i=y*n+x, sx=x-vx[i]*dt, sy=y-vy[i]*dt;
       nextX[i]=sample(vx,sx,sy)*drag;
       nextY[i]=sample(vy,sx,sy)*drag;
-      const density=nextInk[i]=sample(ink,sx,sy)*fade;
-      const edge=Math.min(1,Math.max(0,(density-.16)/.075));
-      pixels.data[4*i+3]=Math.round(255*edge*edge*(3-2*edge));
+      nextInk[i]=sample(ink,sx,sy)*fade;
     }
     [ink,nextInk]=[nextInk,ink]; [vx,nextX]=[nextX,vx]; [vy,nextY]=[nextY,vy];
-    mask.putImageData(pixels,0,0);
+    // Interpolate contour crossings in simulation coordinates, then rasterize
+    // the continuous outline directly at the display canvas resolution.
+    mask.setTransform(brush.width/(n-1),0,0,brush.height/(n-1),0,0);
+    mask.clearRect(0,0,n,n);
+    mask.beginPath();
+    const cutoff=.19;
+    for (let y=0;y<n-1;y++) {
+      let run=-1;
+      for (let x=0;x<n-1;x++) {
+        const i=y*n+x, a=ink[i], b=ink[i+1], c=ink[i+n+1], d=ink[i+n];
+        if (Math.min(a,b,c,d)>=cutoff) {
+          if (run<0) run=x;
+          continue;
+        }
+        if (run>=0) { mask.rect(run,y,x-run,1); run=-1; }
+        if (Math.max(a,b,c,d)<cutoff) continue;
+        const values=[a,b,c,d], xs=[x,x+1,x+1,x], ys=[y,y,y+1,y+1];
+        let started=false;
+        function vertex(px,py) {
+          if (started) mask.lineTo(px,py);
+          else { mask.moveTo(px,py); started=true; }
+        }
+        for (let k=0;k<4;k++) {
+          const j=(k+1)%4;
+          if (values[k]>=cutoff) vertex(xs[k],ys[k]);
+          if ((values[k]>=cutoff)!==(values[j]>=cutoff)) {
+            const t=(cutoff-values[k])/(values[j]-values[k]);
+            vertex(xs[k]+t*(xs[j]-xs[k]),ys[k]+t*(ys[j]-ys[k]));
+          }
+        }
+        mask.closePath();
+      }
+      if (run>=0) mask.rect(run,y,n-1-run,1);
+    }
+    mask.fill();
     for (let i=bubbles.length-1;i>=0;i--) {
       const b=bubbles[i],age=now-b.born;
       if (age>=1500) { bubbles.splice(i,1); continue; }
@@ -297,9 +334,10 @@ function installPortrait(frame) {
     bubbles.length=0; scheduleDemo();
   }
   new ResizeObserver(()=>{
-    const dpr=Math.min(devicePixelRatio,2);
+    const dpr=devicePixelRatio*1.025;
     layer.width=Math.max(1,Math.round(frame.clientWidth*dpr));
     layer.height=Math.max(1,Math.round(frame.clientHeight*dpr));
+    brush.width=layer.width; brush.height=layer.height;
   }).observe(frame);
   new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; reset(); }).observe(frame);
   motion.addEventListener('change',reset);
