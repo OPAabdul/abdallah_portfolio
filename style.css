@@ -400,3 +400,31 @@ textarea { resize: vertical; }
   .nav nav a:is(:hover,:focus-visible) .navGlyph i:nth-child(2) { transform:scaleX(1.36); }
   .nav nav a:is(:hover,:focus-visible) .navGlyph i:last-child { transform:translateX(6px) rotate(-36deg) scaleX(1.16); }
 }
+
+/* Same-origin navigation keeps the header anchored while the page changes. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .header { view-transition-name: portfolio-header; }
+  ::view-transition-old(root) { animation: page-exit 150ms ease-in both; }
+  ::view-transition-new(root) { animation: page-enter 300ms cubic-bezier(.2,.7,.25,1) both; }
+  ::view-transition-group(portfolio-header) { animation-duration: 220ms; }
+  @keyframes page-exit { to { opacity:0; transform:translateY(-5px); } }
+  @keyframes page-enter { from { opacity:0; transform:translateY(9px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration:0s; }
+}
+#founder .brandFace { overflow:visible; background:transparent; box-shadow:none; container-type:inline-size }
+.projectFlip { position:absolute; inset:0; width:100%; border:0; border-radius:inherit; padding:0; background:transparent; color:inherit; cursor:pointer; perspective:900px; font:inherit }
+.turner,.projectFront,.projectBack { position:absolute; inset:0; border-radius:inherit }
+.turner { transform-style:preserve-3d; transform:rotateY(var(--turn,0deg)); transition:transform .64s cubic-bezier(.3,.04,.2,1) }
+.projectFront,.projectBack { overflow:hidden; backface-visibility:hidden; display:grid; place-content:center; box-shadow:0 6px 16px #24342826 }
+.projectFront { background:#fffdf5 }
+.brandFace:last-child .projectFront { background:#121920; color:white; font:800 13cqw/1 system-ui }
+.projectBack { transform:rotateY(180deg); background:#172f37; color:#fffaf0; text-align:left; padding:10%; gap:4cqw; font:500 7cqw/1.25 system-ui }
+.projectBack strong { font:700 10cqw/1 Georgia; color:#9ae2b6 }
+.brandFace:nth-child(2) .projectBack { background:#112986 }
+.brandFace:nth-child(2) .projectBack strong { color:#ffd063 }
+.brandFace:last-child .projectBack { background:#202629 }
+@media(max-width:650px){ #founder .productStack { flex-wrap:wrap; max-width:none; gap:12px } #founder .productStack figure { width:min(44%,200px) } }
+@media(prefers-reduced-motion:reduce){ .turner { transition:none } }

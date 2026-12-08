@@ -451,7 +451,22 @@ if (deck) {
   const chapter = deck.closest('.chapter');
   const cards = [...deck.querySelectorAll('figure')];
   const middle = cards[1];
+  const order = [cards[0], cards[2], middle];
+  const rankCards = () => order.forEach((card,index) => { card.style.zIndex = String(index + 1); });
+  rankCards();
   let front = middle;
+  for (const card of cards) {
+    const button = card.querySelector('button');
+    let angle = 0;
+    button.addEventListener('click', () => {
+      selectCard(card);
+      angle += Math.random() < .5 ? 180 : -180;
+      const flipped = Math.abs(angle % 360) === 180;
+      button.style.setProperty('--turn', angle + 'deg');
+      button.setAttribute('aria-pressed', String(flipped));
+      button.querySelector('.projectBack').setAttribute('aria-hidden', String(!flipped));
+    });
+  }
   let drawing = null;
   let queued = null;
   let pendingPoint = null;
@@ -465,16 +480,17 @@ if (deck) {
     const lifted = {translate:reach, rotate:(side * 5)+'deg', scale:'1.04'};
     const rest = {translate:'0% 0%', rotate:'0deg', scale:'1'};
     const animation = card.animate([
-      {...rest, zIndex:'3', offset:0, easing:'cubic-bezier(.25,.05,.26,1)'},
-      {...lifted, zIndex:'3', offset:.45},
+      {...rest, zIndex:card.style.zIndex, offset:0, easing:'cubic-bezier(.25,.05,.26,1)'},
+      {...lifted, zIndex:card.style.zIndex, offset:.45},
       {...lifted, zIndex:'5', offset:.46, easing:'cubic-bezier(.22,.7,.22,1)'},
       {...rest, zIndex:'5', offset:1}
     ], {duration:640,fill:'both'});
-    front.style.zIndex='4';
+
     drawing=animation;
     animation.onfinish=()=>{
-      front.style.zIndex='';
-      card.style.zIndex='4';
+      order.splice(order.indexOf(card),1);
+      order.push(card);
+      rankCards();
       front=card;
       drawing=null;
       animation.cancel();
@@ -495,13 +511,13 @@ if (deck) {
   });
   deck.addEventListener('pointerleave',()=>{ pendingPoint=null; });
   deck.addEventListener('focusin', event=>{
-    if (cards.includes(event.target)) selectCard(event.target);
+    const card = event.target.closest('figure');
+    if (cards.includes(card)) selectCard(card);
   });
   new MutationObserver(()=>{
     if (chapter.matches('.animatedChapter.deckReady')) return;
     drawing?.cancel();
     drawing=queued=pendingPoint=null;
-    for (const card of cards) card.style.zIndex='';
-    front=middle;
+
   }).observe(chapter,{attributes:true,attributeFilter:['class']});
 }
