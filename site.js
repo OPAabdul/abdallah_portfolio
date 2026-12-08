@@ -652,6 +652,7 @@ function installSkillGallery(gallery) {
         return {x:box.left-area.left+box.width/2,y:box.top-area.top-5};
       };
       let from = point(tile);
+      let start = 0;
       for (const [i,leg] of legs.entries()) {
         const to = point(targets[i]);
         const sameRow = Math.abs(targets[i].wrap.getBoundingClientRect().top - (i ? targets[i-1] : tile).wrap.getBoundingClientRect().top) < 3;
@@ -674,11 +675,32 @@ function installSkillGallery(gallery) {
         }
         leg.path.setAttribute('d',d);
         leg.length = leg.path.getTotalLength();
-        leg.start = i ? legs[i-1].start + legs[i-1].duration : 0;
+        leg.start = start;
         leg.duration = Math.min(1450,Math.max(630,leg.length*2.1));
         leg.path.style.strokeDasharray = leg.length;
-        // Later arrows fork from the preceding trail just before its tip.
-        from = leg.path.getPointAtLength(Math.max(0,leg.length-13));
+        if (i + 1 < targets.length) {
+          const next = point(targets[i+1]);
+          const nextRow = Math.abs(rowTop(targets[i+1])-rowTop(targets[i])) >= 3;
+          const aim = nextRow ? {x:tile.wrap.closest('.skillList').getBoundingClientRect().left-area.left-13,y:entry} : next;
+          let best = Infinity;
+          // Sample in animation time so the branch starts exactly as the trunk arrives.
+          for (let step=3; step<=14; step++) {
+            const t = step/20;
+            const distance = leg.length*t*t*(3-2*t);
+            const candidate = leg.path.getPointAtLength(distance);
+            const ahead = leg.path.getPointAtLength(distance+2);
+            const dx = aim.x-candidate.x, dy = aim.y-candidate.y;
+            const tx = ahead.x-candidate.x, ty = ahead.y-candidate.y;
+            const gap = Math.hypot(dx,dy);
+            const alignment = (tx*dx+ty*dy)/Math.max(.001,Math.hypot(tx,ty)*gap);
+            const cost = gap + 45*(1-alignment);
+            if (cost < best) {
+              best = cost;
+              from = candidate;
+              start = leg.start+t*leg.duration;
+            }
+          }
+        }
       }
     }
     function paint(now) {
@@ -693,7 +715,7 @@ function installSkillGallery(gallery) {
         const angle = Math.atan2(end.y-prev.y,end.x-prev.x)*180/Math.PI;
         tip.setAttribute('transform','translate('+end.x+' '+end.y+') rotate('+angle+')');
       });
-      if (active === tile && elapsed < legs.at(-1).start + legs.at(-1).duration) frame = requestAnimationFrame(paint);
+      if (active === tile && legs.some(leg => elapsed < leg.start + leg.duration)) frame = requestAnimationFrame(paint);
     }
     function play() {
       cancelAnimationFrame(frame);
