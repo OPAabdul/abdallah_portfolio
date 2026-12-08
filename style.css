@@ -877,7 +877,7 @@ textarea { resize: vertical; }
 html.skillsLocked,html.skillsLocked body { overflow:hidden; overscroll-behavior:none }
 .touring .skillGroup { display:none; min-height:0; opacity:1 }
 .touring .skillGroup.tourCurrent { display:block }
-.skillGallery.touring { min-height:min(78svh,740px); box-sizing:border-box }
+.skillGallery.touring { min-height:100svh; box-sizing:border-box }
 .touring .tourBar { position:static; flex-wrap:wrap; gap:4px 12px }
 .touring .tourBar button:last-child { border:1px solid var(--line); border-radius:18px; padding:0 12px }
 @media(max-width:650px) { .touring .tourBar h2 { width:100% } .touring .tourBar span { margin-right:auto } }
