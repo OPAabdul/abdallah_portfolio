@@ -744,7 +744,7 @@ textarea { resize: vertical; }
   .publishedPost figcaption { padding:12px 14px }
   .aboutLead { padding-block:24px; gap:16px }
   .aboutLead .portraitFrame { width:min(100%,290px); justify-self:center }
-  .aboutLead .portraitFrame img { aspect-ratio:4/3; object-position:center 28% }
+  .aboutLead .portraitFrame img { aspect-ratio:2571/3600; object-fit:contain; object-position:center top }
   .contact { gap:16px; padding-block:28px }
   .clients { grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)) }
   .homier { align-items:flex-start; gap:14px }
@@ -762,3 +762,5 @@ textarea { resize: vertical; }
 .clipChoice:has(:checked),.clipChoice:focus-within { outline:2px solid #356453; outline-offset:1px }
 .clipOutput[hidden] { display:none }
 @media(max-width:650px) { .clipChoice {font-size:.78rem} .clipChoice small {font-size:.73rem} }
+
+@media(max-width:650px) { .aboutLead .fluidEnabled > img, .aboutLead .fluidEnabled .fluidPortrait { transform:none } }
