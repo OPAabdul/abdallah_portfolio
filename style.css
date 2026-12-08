@@ -849,3 +849,5 @@ textarea { resize: vertical; }
 .clipOutput video { width:100%; height:100%; max-height:none; object-fit:contain }
 #clip-download { display:grid; place-items:center; position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; color:white; background:#132130d9 }
 #clip-download:focus-visible { outline:2px solid white }
+
+.agentDone { display:block; margin-top:8px; color:#bde8c9; font:650 .9rem monospace }

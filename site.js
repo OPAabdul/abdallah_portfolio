@@ -1096,19 +1096,32 @@ if (skillGallery && 'IntersectionObserver' in window) {
   });
 }
 
-const runningSkillScenes = new WeakMap();
+let stopSkillScene;
 
 // Scenes sit above the real controls and never intercept scrolling, taps, or focus.
 if (skillGallery && 'IntersectionObserver' in window) {
+  const visible = new Set();
+  function playNext() {
+    if (stopSkillScene || motion.matches) return;
+    const marker = [...visible].find(element => {
+      const box = element.getBoundingClientRect();
+      return Math.min(innerHeight,box.bottom) - Math.max(0,box.top) >= box.height * .79;
+    });
+    if (marker) start(marker);
+  }
+  function start(marker, group = marker.closest('.skillGroup')) {
+    visible.delete(marker);
+    watch.unobserve(marker);
+    marker.remove();
+    stopSkillScene?.();
+    playSkillScene(group, () => requestAnimationFrame(playNext));
+  }
   const watch = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.intersectionRatio < .8) continue;
-      const marker = entry.target;
-      const group = marker.closest('.skillGroup');
-      watch.unobserve(marker);
-      marker.remove();
-      if (!motion.matches) playSkillScene(group);
+      if (entry.intersectionRatio >= .8) visible.add(entry.target);
+      else visible.delete(entry.target);
     }
+    playNext();
   }, {threshold:.8});
   skillGallery.querySelectorAll('[data-scene] .skillList').forEach(list => {
     const marker = document.createElement('span');
@@ -1125,21 +1138,16 @@ if (skillGallery && 'IntersectionObserver' in window) {
     replay.textContent = '↻ Replay';
     replay.setAttribute('aria-label','Replay '+heading.textContent+' animation');
     header.append(heading,replay);
-    replay.onclick = () => {
-      watch.unobserve(marker);
-      marker.remove();
-      playSkillScene(group);
-    };
+    replay.onclick = () => start(marker,group);
     list.append(marker);
     watch.observe(marker);
   });
 }
 
-function playSkillScene(group) {
-  runningSkillScenes.get(group)?.();
+function playSkillScene(group, onFinish) {
   if (motion.matches) return;
   const animations = [];
-  const pace = group.dataset.scene === 'recovery' ? 3 : 4;
+  const pace = group.dataset.scene === 'recovery' ? 2.5 : 3.3;
 
   const list = group.querySelector('.skillList');
   const scene = document.createElement('div');
@@ -1178,17 +1186,20 @@ function playSkillScene(group) {
     animate(scene.querySelector('.healthTab b:last-child'),[{opacity:0},{opacity:1}],340,2300);
     pulse('briefcase-business',3820);
   } else if (group.dataset.scene === 'agent') {
-    scene.innerHTML = '<div class="agentTerminal"><code>› Investigate a player report</code><div class="agentJobs"></div></div>';
-    const command = scene.querySelector('code');
-    animate(command,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],520);
+    // Timings here are real milliseconds so each word gets its own beat.
+    duration = 5100 / pace;
+    scene.innerHTML = '<div class="agentTerminal"><code>› Investigate a player report</code><div class="agentJobs"></div><strong class="agentDone">Done ✓</strong></div>';
+    animate(scene.querySelector('code'),[{opacity:0},{opacity:1}],180 / pace);
     ['Triage','Build','Test'].forEach((name,i) => {
+      const beat = 1170 + i * 900;
       const job = document.createElement('b');
       job.innerHTML = '<span>'+name+'</span><i>✓</i>';
       scene.querySelector('.agentJobs').append(job);
-      animate(job,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],350,480+i*190);
-      animate(job.lastChild,[{opacity:0},{opacity:1}],230,1000+i*220);
-      pulse(['claude','openai','clipboard-check'][i],1750+i*160);
+      animate(job,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],210 / pace,beat / pace);
+      animate(job.lastChild,[{opacity:0},{opacity:1}],150 / pace,(beat+540) / pace);
+      pulse(['claude','openai','clipboard-check'][i],beat / pace);
     });
+    animate(scene.querySelector('.agentDone'),[{opacity:0},{opacity:1}],160 / pace,3880 / pace);
   } else if (group.dataset.scene === 'phone') {
     scene.innerHTML = '<div class="buildPhone"><i></i></div>';
     const phone = scene.firstChild;
@@ -1218,15 +1229,16 @@ function playSkillScene(group) {
     pulse('salesforce',1820);
   }
   const finish = () => {
-    if (runningSkillScenes.get(group) !== finish) return;
-    runningSkillScenes.delete(group);
+    if (stopSkillScene !== finish) return;
+    stopSkillScene = null;
     animations.forEach(animation => animation.cancel());
     scene.remove();
     list.removeEventListener('focusin',finish);
     list.removeEventListener('pointerdown',finish);
     motion.removeEventListener('change',finish);
+    onFinish();
   };
-  runningSkillScenes.set(group,finish);
+  stopSkillScene = finish;
   list.addEventListener('focusin',finish);
   list.addEventListener('pointerdown',finish);
   motion.addEventListener('change',finish);
