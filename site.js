@@ -170,7 +170,7 @@ if (portrait) installPortrait(portrait);
 
 function installPortrait(frame) {
   const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const photo = frame.querySelector('.racingLayer');
+  const photo = frame.querySelector('img');
   const layer = document.createElement('canvas');
   const brush = document.createElement('canvas');
   const ctx = layer.getContext('2d');
@@ -309,14 +309,17 @@ function installPortrait(frame) {
       const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
       const iw=photo.naturalWidth*scale;
       ctx.drawImage(photo,(w-iw)/2,0,iw,photo.naturalHeight*scale);
-      ctx.globalCompositeOperation='destination-in';
+      frame.classList.add('brushing');
+      ctx.globalCompositeOperation='destination-out';
       ctx.drawImage(brush,0,0,w,h);
-      // Detached droplets share the stroke's mask, so each reveals the aligned photo.
       ctx.globalCompositeOperation='source-over';
     }
     if (demoStart || now-lastStroke < 2700) {
       if (!raf) raf=requestAnimationFrame(draw);
-    } else ctx.clearRect(0,0,w,h);
+    } else {
+      frame.classList.remove('brushing');
+      ctx.clearRect(0,0,w,h);
+    }
   }
   function scheduleDemo(elapsed=0) {
     clearTimeout(idleTimer);
@@ -330,6 +333,7 @@ function installPortrait(frame) {
     raf=demoStart=0; demoPoint=pointer=null;
     ink.fill(0); vx.fill(0); vy.fill(0);
     ctx.clearRect(0,0,layer.width,layer.height);
+    frame.classList.remove('brushing');
     frame.classList.toggle('fluidEnabled',motion.matches);
     bubbles.length=0; scheduleDemo();
   }
