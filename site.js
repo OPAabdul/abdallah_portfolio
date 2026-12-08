@@ -745,30 +745,31 @@ if (chapters.length) {
   }, {passive:true});
 }
 
-// Limit wheel travel through the sticky chapters without queuing momentum.
-// Keyboard navigation, scrollbar dragging, pinch zoom and touch remain native.
+// Momentarily catch an incoming wheel gesture at the sticky stage, then
+// let the browser handle the rest of that chapter at native scroll speed.
 if (chapters.length) {
-  let previousWheel = 0;
+  let pauseUntil = 0;
+  let direction = 0;
   addEventListener('wheel', event => {
     if (!allowChapters.matches || !event.cancelable || event.ctrlKey || event.shiftKey ||
         Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    const sign = Math.sign(delta);
     const now = performance.now();
-    const gap = now - previousWheel;
-    previousWheel = now;
-    const first = chapters[0].getBoundingClientRect().top - innerHeight * .75;
-    const last = chapters[chapters.length - 1].getBoundingClientRect().bottom - 84;
-    if ((delta > 0 && (delta < first || last <= 0)) ||
-        (delta < 0 && (delta > last || first >= 0))) return;
-    const interval = Math.min(32, Math.max(1, gap));
-    const entry = delta > 0 ? Math.max(0, first) : Math.min(0, last);
-    const distance = Math.min(Math.abs(delta - entry) * .88, interval * innerHeight / 760);
-    event.preventDefault();
-    const step = entry + Math.sign(delta) * distance;
-    window.scrollBy({top: step, behavior: 'instant'});
-  }, {passive: false});
+    if (sign === direction && now < pauseUntil) { event.preventDefault(); return; }
+    pauseUntil = 0;
+    direction = sign;
+    for (const chapter of sign > 0 ? chapters : [...chapters].reverse()) {
+      const box = chapter.getBoundingClientRect();
+      const distance = sign > 0 ? box.top - 84 : box.bottom - innerHeight;
+      if (sign * distance <= 1 || Math.abs(distance) > Math.abs(delta)) continue;
+      event.preventDefault();
+      window.scrollBy({top:distance, behavior:'instant'});
+      pauseUntil = now + 160;
+      break;
+    }
+  }, {passive:false});
 }
-
 
 for (const button of document.querySelectorAll('.employerFlip')) {
   button.addEventListener('click', () => {

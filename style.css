@@ -881,8 +881,15 @@ textarea { resize: vertical; }
   .roomActions { gap:8px; padding:10px 12px 12px }
   .roomActions button { font-size:.88rem; padding:.45rem .7rem }
 }
-@media (min-width:1100px) {
-  .gameRoom { width:min(94vw,1536px); margin-inline:calc((100% - min(94vw,1536px))/2) }
+.roomSubtitle { display:block; margin:.2rem 0 .6rem; color:var(--copy); font:600 .85rem/1.4 system-ui }
+@media (min-width:950px) {
+  .gameRoom { display:grid; grid-template-columns:minmax(0,1fr) min(37vw,690px); align-items:center; gap:clamp(24px,4vw,64px) }
+  .gameRoom header { align-items:flex-start }
+  .gameRoom .roomTV { margin:0; min-width:0 }
+  .roomPrompt { width:min(32vw,540px) }
+  .roomDetailArt { width:min(100%,calc(var(--art-ratio) * min(8vw,144px))) }
+  .roomActions { padding:14px 18px; gap:10px }
+  .roomActions h4 { font-size:1.15rem }
 }
 /* Reuse the Sports artwork at its native relative size on every launcher screen. */
 .roomGlass::before { content:""; position:absolute; inset:0; pointer-events:none; background:url('assets/game-room-sports.webp') left top/100% 100% no-repeat; mask-image:linear-gradient(to right,#000 24%,transparent 29%),linear-gradient(to bottom,#000 8.2%,transparent 10%); mask-composite:intersect; -webkit-mask-image:linear-gradient(to right,#000 24%,transparent 29%),linear-gradient(to bottom,#000 8.2%,transparent 10%); -webkit-mask-composite:source-in }
