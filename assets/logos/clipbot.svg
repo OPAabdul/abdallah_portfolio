@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
   <title id="title">ClipBot</title>
-  <rect width="256" height="256" rx="54" fill="#182d38"/>
+  <rect width="256" height="256" rx="0" fill="#182d38"/>
+  <text x="128" y="58" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="39" letter-spacing="-2" fill="#f9f5e9">CLIP<tspan fill="#93dcab">BOT</tspan></text>
+  <g transform="translate(-15 10) scale(1.12)">
   <path d="M56 82V64h42m60 0h42v18m0 92v18h-42m-60 0H56v-18" stroke="#93dcab" stroke-width="9" stroke-linecap="round" fill="none"/>
   <rect x="69" y="90" width="118" height="77" rx="22" fill="#f9f5e9"/>
   <path d="M101 119v17" stroke="#182d38" stroke-width="11" stroke-linecap="round"/>
   <path d="m133 114 24 14-24 14z" fill="#182d38"/>
+  </g>
 </svg>
