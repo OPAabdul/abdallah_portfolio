@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="707" height="990" viewBox="0 0 707 990">
+<title>Sunlit maple volleyball court with a blue and cream volleyball</title>
+<defs>
+ <linearGradient id="maple" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f5d798"/><stop offset=".55" stop-color="#dfac72"/><stop offset="1" stop-color="#be8356"/></linearGradient>
+ <pattern id="planks" width="86" height="346" patternUnits="userSpaceOnUse" patternTransform="rotate(27)">
+ <path fill="#fff0cc" opacity=".14" d="M0 0h41v346H0z"/><path fill="none" stroke="#825e40" opacity=".32" d="M1 0v346M42 0v346M0 91h42m0 138h44"/>
+ <path fill="none" stroke="#9b704a" opacity=".24" d="M13 7c-8 87 9 148 0 235m18-112c-9 62 3 104-4 189m32-304c12 102-9 166 3 230m10-84c-7 64 4 118-1 165"/>
+ </pattern>
+ <pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16v16" fill="none" stroke="#283c42" stroke-width="2"/></pattern>
+ <clipPath id="ball"><circle cx="0" cy="0" r="80"/></clipPath>
+ <radialGradient id="round" cx=".32" cy=".22" r=".84"><stop stop-color="white" stop-opacity=".28"/><stop offset=".65" stop-color="#213447" stop-opacity="0"/><stop offset="1" stop-color="#213447" stop-opacity=".38"/></radialGradient>
+</defs>
+<rect width="707" height="990" fill="url(#maple)"/><rect width="707" height="990" fill="url(#planks)"/>
+<g transform="translate(270 410) rotate(27)" fill="none" stroke="#fff1cd" stroke-width="8">
+ <rect x="-320" y="-818" width="640" height="1280"/><path d="M-320-178h640M-320 35h640m-640-426h640"/>
+</g>
+<g fill="#fff0b6" opacity=".24" transform="rotate(27 350 450)"><path d="M-400 530H990v54H-400zm0 73H990v54H-400zm0 73H990v54H-400z"/></g>
+<g transform="translate(5 32) rotate(27) skewX(20)"><rect x="-180" y="0" width="1080" height="76" fill="url(#mesh)"/><path d="M-180 0H900" stroke="#fff5d9" stroke-width="11"/><path d="M-180 76H900" stroke="#344953" stroke-width="3"/></g>
+<ellipse cx="479" cy="433" rx="80" ry="26" transform="rotate(22 479 433)" fill="#805d44" opacity=".33"/>
+<g transform="translate(452 354) rotate(-18)"><circle r="80" fill="#faf0cf"/>
+<g clip-path="url(#ball)" fill="#234b79" stroke="#1c3954" stroke-width="1.3">
+<path id="panel" d="M0 0Q42-33 33-94L58-80Q70-27 9 8ZM14 13Q73-18 70-69L87-52Q88-3 22 20Z"/>
+<use href="#panel" transform="rotate(120)"/><use href="#panel" transform="rotate(240)"/>
+</g><circle r="80" fill="url(#round)" stroke="#273f4c" stroke-width="2"/></g>
+</svg>
