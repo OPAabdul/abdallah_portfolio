@@ -410,7 +410,7 @@ function layoutCareer() { configureChapters(); queueCareer(); }
 addEventListener('resize', layoutCareer);
 allowChapters.addEventListener('change', layoutCareer);
 layoutCareer();
-for (const metric of document.querySelectorAll('.metric, .skillTile')) {
+for (const metric of document.querySelectorAll('.metric')) {
   const reveal = open => metric.setAttribute('aria-expanded',String(open));
   metric.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') reveal(true); });
   metric.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') reveal(false); });
@@ -521,3 +521,130 @@ for (const deck of document.querySelectorAll('.productStack')) {
 
   }).observe(chapter,{attributes:true,attributeFilter:['class']});
 }
+
+function installSkillGallery(gallery) {
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const cues = {
+    route: '<i></i><i></i><i>✓</i>',
+    database: '<i>3</i><i>1</i><i>2</i>',
+    'clipboard-check': '<i></i><i></i><i></i>',
+    'briefcase-business': '<i></i>'
+  };
+  const demos = {
+    intercept: '<span>Was this helpful?</span><div><button type="button">Yes</button> <button type="button">No</button></div><output aria-live="polite"></output>',
+    'clipboard-check': '<span>Can a player rate before vouching?</span><button type="button">Run test</button><output aria-live="polite"></output>',
+    'briefcase-business': '<label>Sample maturity stage <input type="range" min="0" max="3" value="0"></label><output>0 · Starting out</output>'
+  };
+  const tiles = new Map();
+  let active;
+  const close = tile => {
+    clearTimeout(tile.timer);
+    tile.wrap.classList.remove('engaged');
+    tile.button.setAttribute('aria-expanded','false');
+    if (tile.demo) tile.demo.inert = true;
+    for (const other of tiles.values()) other.wrap.classList.remove('linked');
+    gallery.querySelectorAll('.connection').forEach(line => line.classList.remove('visible'));
+    document.querySelectorAll('.chapterRail .trace').forEach(link => link.classList.remove('trace'));
+    if (active === tile) active = null;
+  };
+  function open(tile) {
+    if (active === tile) return;
+    if (active) close(active);
+    active = tile;
+    tile.wrap.classList.add('engaged');
+    const founder = ['flutter','dart','firebase','clipboard-check','openai','claude','map','audio-lines','flask-conical'];
+    const account = ['intercept','briefcase-business','trending-up','life-buoy'];
+    const chapter = founder.includes(tile.key) ? 'founder' : account.includes(tile.key) || tile.key === 'route' ? 'qualtrics' : null;
+    if (chapter) document.querySelector('.chapterRail a[href="#'+chapter+'"]')?.classList.add('trace');
+    if (tile.connection) {
+      tile.connection.draw();
+      tile.connection.svg.classList.add('visible');
+      tile.connection.targets.forEach(target => target.wrap.classList.add('linked'));
+    }
+    tile.timer = setTimeout(() => {
+      tile.button.setAttribute('aria-expanded','true');
+      if (tile.demo) tile.demo.inert = false;
+    }, motion.matches ? 340 : 0);
+  }
+  for (const button of gallery.querySelectorAll('.skillTile')) {
+    const note = button.querySelector('.metricBack');
+    const key = note.id.slice('skill-note-'.length);
+    const wrap = document.createElement('div');
+    wrap.className = 'skillUnit';
+    wrap.dataset.skill = key;
+    button.before(wrap);
+    wrap.append(button);
+    const tile = {key,wrap,button};
+    tiles.set(key,tile);
+    if (cues[key]) button.querySelector('.skillMarks').insertAdjacentHTML('beforeend','<span aria-hidden="true" class="skillCue">'+cues[key]+'</span>');
+    if (key === 'flutter') {
+      const icon = button.querySelector('.skillIcon');
+      const twin = icon.cloneNode(true);
+      icon.classList.add('flutterTop');
+      twin.classList.add('flutterBottom');
+      icon.after(twin);
+    }
+    if (demos[key]) {
+      const demo = document.createElement('div');
+      demo.className = 'skillDemo';
+      demo.innerHTML = '<div class="demoInner">'+demos[key]+'</div>';
+      wrap.append(demo);
+      tile.demo = demo;
+      demo.inert = true;
+      const output = demo.querySelector('output');
+      if (key === 'briefcase-business') demo.oninput = e => {
+        const stages = ['Starting out','Configured','In use','Embedded'];
+        output.textContent = e.target.value+' · '+stages[e.target.value];
+      };
+      if (key === 'intercept') demo.onclick = e => {
+        if (!e.target.matches('button')) return;
+        output.textContent = 'Sample response: '+e.target.textContent+' · 1 of 1. I built 10+ intercept projects with 10M+ impressions.';
+        output.classList.add('voted');
+      };
+      if (key === 'clipboard-check') demo.onclick = e => {
+        if (!e.target.matches('button')) return;
+        const canRate = player => player.hasVouched;
+        output.textContent = 'Checking a sample player…';
+        clearTimeout(tile.testTimer);
+        tile.testTimer = setTimeout(() => { output.textContent = canRate({hasVouched:false}) ? 'Failed · Rating allowed.' : 'Passed · Rating blocked until the player vouches.'; },320);
+      };
+    }
+    wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(tile); });
+    wrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && active === tile && !wrap.matches(':focus-within')) close(tile); });
+    wrap.addEventListener('focusin', () => open(tile));
+    wrap.addEventListener('focusout', e => { if (!wrap.contains(e.relatedTarget) && active === tile) close(tile); });
+    button.addEventListener('click', () => open(tile));
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { button.focus(); close(tile); } });
+  }
+  for (const [key,others,label] of [
+    ['flutter',['dart','firebase'],'Used together in VolleyRank'],
+    ['route',['javascript'],'APIs and scripts at Qualtrics']
+  ]) {
+    const tile = tiles.get(key);
+    const targets = others.map(id => tiles.get(id));
+    tile.button.querySelector('.metricBack').insertAdjacentHTML('beforeend','<small class="connectionCaption">'+label+'</small>');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','connection');
+    svg.setAttribute('aria-hidden','true');
+    gallery.append(svg);
+    function draw() {
+      const area = gallery.getBoundingClientRect();
+      const point = t => {
+        const r = t.wrap.getBoundingClientRect();
+        return [r.left-area.left+10,r.top-area.top+4];
+      };
+      const path = [tile,...targets].map(point);
+      svg.innerHTML='<polyline pathLength="1" points="'+path.map(p=>p.join(',')).join(' ')+'"/>';
+    }
+    tile.connection = {svg,targets,draw};
+    new ResizeObserver(() => { if (active === tile) draw(); }).observe(gallery);
+  }
+  document.addEventListener('pointerdown',e => { if (active && !active.wrap.contains(e.target)) close(active); });
+  const dot = gallery.querySelector('.skillDot span');
+  dot.parentElement.onclick = () => {
+    if (!motion.matches || dot.getAnimations().length) return;
+    dot.animate([{transform:'translate(0,0)'},{transform:'translate(22px,-16px)'},{transform:'translate(40px,14px)'},{transform:'translate(55px,-3px)'},{transform:'translate(66px,14px)'},{transform:'translate(34px,-13px)'},{transform:'translate(0,0)'}],{duration:1050,easing:'ease-in-out'});
+  };
+}
+const skillGallery = document.querySelector('.skillGallery');
+if (skillGallery) installSkillGallery(skillGallery);

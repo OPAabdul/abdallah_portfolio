@@ -484,3 +484,52 @@ textarea { resize: vertical; }
 #qualtrics .brandFace .projectBack {
   box-shadow: 0 8px 20px #24342830, 0 2px 5px #24342812;
 }
+
+.skillGallery { position:relative }
+.skillUnit { min-width:0; align-self:start; position:relative; border-radius:10px; transition:background-color .3s }
+.skillUnit.linked { background:#c9dace66 }
+.skillUnit .skillTile { width:100% }
+.skillUnit .metricTurn { transition:transform .48s cubic-bezier(.22,.65,.3,1) }
+.skillUnit .skillMarks { position:relative }
+.flutterTop { clip-path:inset(0 0 50% 0) }
+.flutterBottom { position:absolute; left:0; top:0; clip-path:inset(50% 0 0 0) }
+.engaged .flutterTop { animation:flutter-shift .34s ease-in-out }
+.engaged .flutterBottom { animation:flutter-shift .34s ease-in-out reverse }
+@keyframes flutter-shift { 40% { transform:translate(-4px,-2px) } 70% { transform:translate(2px,1px) } }
+.skillCue { display:inline-flex; gap:4px; align-items:center; opacity:0; transition:opacity .16s }
+.engaged .skillCue { opacity:1 }
+.skillCue i { display:grid; place-items:center; background:#8aa497; color:#17342a; width:9px; height:9px; border-radius:50%; font:700 9px/1 system-ui }
+.engaged .skillCue i { animation:node-glow .32s ease both }
+.engaged .skillCue i:nth-child(2) { animation-delay:.06s }
+.engaged .skillCue i:nth-child(3) { animation-delay:.12s }
+@keyframes node-glow { from { opacity:.2; transform:scale(.65) } to { opacity:1; background:#74c89b } }
+[data-skill=clipboard-check].engaged i:last-child { animation:test-retry .43s ease both }
+@keyframes test-retry { 40% { background:#bc7358 } 100% { background:#74c89b } }
+[data-skill=database] .skillCue i { background:transparent; font-size:12px }
+[data-skill=database].engaged i:first-child { transform:translateX(26px); animation:none; transition:transform .33s ease }
+[data-skill=database].engaged i:not(:first-child) { transform:translateX(-13px); animation:none; transition:transform .33s ease }
+[data-skill=briefcase-business] .skillCue { width:26px; height:14px; border-radius:20px 20px 0 0; background:linear-gradient(90deg,#d78b76,#ebd993,#86b399); justify-content:center; align-items:end }
+[data-skill=briefcase-business].engaged .skillCue i { width:2px;height:12px;background:#203035;transform-origin:bottom;animation:needle .34s ease both }
+@keyframes needle { from { transform:rotate(-60deg) } to { transform:rotate(55deg) } }
+.skillDemo { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .35s ease,opacity .25s ease }
+.skillUnit:has([aria-expanded=true]) .skillDemo { grid-template-rows:1fr; opacity:1 }
+.demoInner { overflow:hidden; min-height:0; font:500 13px/1.45 var(--sans); color:var(--ink) }
+.demoInner > * { display:block; margin:5px 8px }
+.demoInner button { border:1px solid #9baea2; background:#fffdf6; color:inherit; padding:4px 10px; border-radius:20px; cursor:pointer }
+.demoInner input { display:block; width:95%; accent-color:#327452 }
+.demoInner output { color:#355345 }
+.voted::before { content:'';display:block;height:4px;background:#609476;transform-origin:left;animation:vote .34s ease }
+@keyframes vote { from { transform:scaleX(0) } }
+.connectionCaption { display:block;margin-top:8px;color:#345f4a;font-weight:650 }
+.connection { pointer-events:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .22s;overflow:visible }
+.connection.visible { opacity:.62 }
+.connection polyline { fill:none;stroke:#64917a;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s ease }
+.connection.visible polyline { stroke-dashoffset:0 }
+.chapterRail a.trace::before { background:#316cb3;box-shadow:0 0 0 4px #477fb62b }
+.chapterRail a::before { transition:height .28s,background-color .28s,box-shadow .3s }
+.skillDot { position:relative; border:0; padding:0;background:transparent;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer }
+.skillDot span { position:absolute;width:.12em;height:.12em;left:50%;margin-left:-.06em;top:.13em;border-radius:50%;background:currentColor }
+.skillDot:is(:hover,:focus-visible) span { background:repeating-linear-gradient(35deg,#264c7e 0 2px,#faf0cc 2px 4px) }
+@media(prefers-reduced-motion:reduce) {
+ .skillUnit *, .skillUnit, .skillDemo, .connection, .connection *, .chapterRail a::before { animation-duration:.01ms!important;transition-duration:.01ms!important }
+}
