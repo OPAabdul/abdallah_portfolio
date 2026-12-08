@@ -858,3 +858,18 @@ textarea { resize: vertical; }
 .skillGallery:has(.scenePlaying) .connection { visibility:hidden }
 .skillGallery { scroll-margin-top:78px }
 .folderSkill { position:absolute; pointer-events:none; z-index:2 }
+.portraitToggle { display:none }
+@media (max-width:650px),(hover:none),(pointer:coarse) {
+  .portraitReveal { touch-action:pan-y pinch-zoom }
+  .portraitReveal::after { content:''; position:absolute; inset:0; pointer-events:none; background:var(--paper,#f8f6ef) url("assets/portrait-spike.webp") center/contain no-repeat; clip-path:inset(0 var(--portrait-cover,100%) 0 0) }
+  .portraitToggle { display:block; justify-self:center; min-height:44px; border:0; background:transparent; color:#254c81; font:650 .9rem var(--sans); cursor:pointer }
+}
+@media(max-width:650px) {
+  .careerLead { grid-template-columns:minmax(0,1fr) }
+  .careerLead .dek,.careerLead .actions,.careerLead .portraitFrame,.careerLead .portraitToggle { grid-column:1; grid-row:auto }
+  .careerLead .portraitFrame,.aboutLead .portraitFrame { width:min(100%,330px); aspect-ratio:2571/3600; justify-self:center; border-radius:48px 7px 7px }
+  .careerLead .portraitFrame img,.aboutLead .portraitFrame img { width:100%; height:100%; object-fit:contain }
+  .careerLead .portraitToggle,.aboutLead .portraitToggle { margin-top:-8px }
+  .metric .metricTurn { min-height:60px }
+  .metric .metricFront,.metric .metricBack { -webkit-backface-visibility:hidden }
+}

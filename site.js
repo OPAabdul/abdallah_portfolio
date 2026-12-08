@@ -252,7 +252,49 @@ if ($('contactform')) $('contactform').onsubmit = (e) => {
 };
 
 const portrait = document.querySelector('.portraitReveal');
-if (portrait) installPortrait(portrait);
+if (portrait) {
+  installPortrait(portrait);
+  installTouchPortrait(portrait);
+}
+
+function installTouchPortrait(frame) {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = 'portraitToggle';
+  frame.after(control);
+  let fraction = 0;
+  let start = null;
+  let suppressClick = false;
+  function reveal(value) {
+    fraction = Math.max(0,Math.min(1,value));
+    frame.style.setProperty('--portrait-cover',(100-fraction*100)+'%');
+    control.textContent = fraction > .5 ? 'Show portrait' : 'Reveal artwork';
+    control.setAttribute('aria-pressed',String(fraction > .5));
+  }
+  reveal(0);
+  control.onclick = () => reveal(fraction > .5 ? 0 : 1);
+  frame.addEventListener('pointerdown',e=>{
+    if (e.pointerType === 'mouse') return;
+    suppressClick = false;
+    start = {x:e.clientX,y:e.clientY,initial:fraction,drag:false};
+  });
+  frame.addEventListener('pointermove',e=>{
+    if (!start) return;
+    const dx=e.clientX-start.x, dy=e.clientY-start.y;
+    if (!start.drag && Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)) { start=null; return; }
+    if (!start.drag && Math.abs(dx)<8) return;
+    start.drag=true;
+    frame.setPointerCapture(e.pointerId);
+    const delta=dx/frame.clientWidth;
+    reveal(start.initial === 0 ? Math.abs(delta) : start.initial === 1 ? 1-Math.abs(delta) : start.initial+delta);
+  });
+  frame.addEventListener('pointerup',()=>{
+    if (start?.drag) { suppressClick=true; reveal(fraction>.35 ? 1 : 0); }
+    start=null;
+  });
+  frame.addEventListener('pointercancel',()=>{ if(start?.drag) reveal(start.initial); start=null; });
+  frame.addEventListener('click',e=>{ if(suppressClick) { e.preventDefault(); suppressClick=false; } });
+}
 
 function installPortrait(frame) {
   const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -581,10 +623,11 @@ phoneMotion.addEventListener('change', layoutCareer);
 layoutCareer();
 for (const metric of document.querySelectorAll('.metric')) {
   const reveal = open => metric.setAttribute('aria-expanded',String(open));
-  metric.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') reveal(true); });
-  metric.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') reveal(false); });
-  metric.addEventListener('click', e => {
-    if (e.pointerType !== 'mouse') reveal(metric.getAttribute('aria-expanded') !== 'true');
+  const hover = matchMedia('(min-width:651px) and (hover:hover) and (pointer:fine)');
+  metric.addEventListener('pointerenter',e=>{ if (hover.matches && e.pointerType==='mouse') reveal(true); });
+  metric.addEventListener('pointerleave',e=>{ if (hover.matches && e.pointerType==='mouse') reveal(false); });
+  metric.addEventListener('click',e=>{
+    if (!hover.matches || e.detail===0 || e.pointerType!=='mouse') reveal(metric.getAttribute('aria-expanded')!=='true');
   });
   metric.addEventListener('blur', () => reveal(false));
   metric.addEventListener('keydown', e => { if (e.key === 'Escape') reveal(false); });
