@@ -183,12 +183,12 @@ if ($('streams')) setInterval(refreshStreams, 60000);
 if ($('game')) {
   const games = {
     bears: ['bears-seahawks.webp', 'Simmons makes his mark: six total tackles in Seattle.', 'Six tackles. One sack. One loud Bears debut for Jeffery Simmons. Chicago takes Seattle, 34–17!'],
-    bulls: ['bulls-garden.svg', 'Chicago 124, New York 123. Zach LaVine scored 31 points.', 'LaVine drops 31. Chicago escapes the Garden with a 124–123 win!']
+    cubs: ['cubs-wild-card.webp', 'Cubs lose the Wild Card. San Diego wins Game 2, 4–1, and sweeps the series 2–0.', 'One run in an elimination game. The Cubs fell 4–1 in San Diego, and just like that, October was over. Two games. Two losses. A long winter waiting for another chance.']
   };
   const steps = [...document.querySelectorAll('.deskStep')];
   const examples = {
     bears: ['Chicago wins in Seattle, 34–17.', 'Jeffery Simmons records six tackles, a sack and a pass deflection.', 'His first game as a Bear becomes the story.', 'Pair his photo with “Simmons makes his mark” and six total tackles.'],
-    bulls: ['Chicago wins at Madison Square Garden, 124–123.', 'The box score gives Zach LaVine 31 points.', 'Lead with LaVine’s scoring in a one-point road win.', 'Set his 31 points above the final score in Bulls red.']
+    cubs: ['San Diego takes Game 2, 4–1.', 'Chicago scores once as the Padres finish a two-game sweep.', 'The Cubs are out before they can bring the series home.', 'Lead with “Cubs lose the Wild Card” and put the score and sweep beneath it.']
   };
   let submission = 0;
   $('sports-form').addEventListener('submit', async event => {
@@ -1413,4 +1413,17 @@ function playSkillScene(group, onFinish) {
   motion.addEventListener('change',finish);
   animate(scene,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.91},{opacity:0,transform:group.dataset.scene==='circuit'?'scale(.92)':'none'}],duration);
   Promise.all([...reveals, animations[animations.length-1].finished]).then(finish,finish);
+}
+
+for (const views of document.querySelectorAll('.roomViews')) {
+  const buttons = [...views.querySelectorAll('button')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const view of buttons) {
+        const selected = view === button;
+        view.setAttribute('aria-pressed', String(selected));
+        document.getElementById(view.getAttribute('aria-controls')).hidden = !selected;
+      }
+    });
+  }
 }

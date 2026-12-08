@@ -138,9 +138,6 @@ details p { margin-top: 8px; }
 .study span { color: white; font: 23px/1.1 var(--serif); }
 .client h3 { margin-top: 12px; font: 650 16px/1.45 var(--sans); letter-spacing: -.012em; }
 .client p { margin-top: .35rem; color: var(--copy); font-size: 14px; }
-.homier { display: flex; align-items: center; gap: 22px; margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
-.homier img { max-width: 25%; height: auto; border-radius: 6px; }
-.homier p { color: var(--copy); }
 .case { padding-block: 32px 55px; }
 .caseHead { max-width: 780px; margin: 28px 0; }
 .caseHead h1 { margin: .45rem 0; }
@@ -751,7 +748,6 @@ textarea { resize: vertical; }
   .aboutLead .portraitFrame img { aspect-ratio:2571/3600; object-fit:contain; object-position:center top }
   .contact { gap:16px; padding-block:28px }
   .clients { grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)) }
-  .homier { align-items:flex-start; gap:14px }
 }
 @media(prefers-reduced-motion:reduce){ .navFolded .menuGroup { transition:none } }
 
@@ -774,26 +770,18 @@ textarea { resize: vertical; }
 @media(max-width:700px) { .clipPicker > div { grid-template-columns:minmax(0,1fr) } .clipChoice { gap:8px } }
 @media(max-width:650px) { .aboutLead .fluidEnabled > img, .aboutLead .fluidEnabled .fluidPortrait { transform:none } }
 
-.homier { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr); gap:clamp(14px,2vw,32px) }
-.homier > img { width:clamp(65px,7vw,115px); max-width:100% }
-.tvPreview { margin:0; min-width:0; container-type:inline-size }
-.tvScreen { aspect-ratio:16/9; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; padding:4%; border:5px solid #202721; border-radius:10px; background:linear-gradient(150deg,#264642,#152b32 68%,#142126); color:#faf8ef; font:500 clamp(8px,2.3cqw,15px)/1.35 system-ui,sans-serif }
-.tvToolbar { display:flex; justify-content:space-between; align-items:center }
-.tvToolbar b { font-size:1.55em }
-.tvBody { display:grid; grid-template-columns:2.2fr 1fr; gap:3% }
-.tvColumns { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:4px }
-.tvColumns > div,.tvSide > div { background:#ffffff12; border-radius:4px; padding:.5em }
-.tvColumns span,.tvSide strong,.tvSide b { display:block }
-.tvColumns span { margin-top:.45em; padding:.35em; background:#10262c; border-radius:3px }
-.tvColumns .tvLive { box-shadow:inset 0 0 0 1px #ec716d }
-.tvSide { display:grid; gap:.4em }
-.tvSide strong { font-size:1.65em }
-.tvFoot { align-self:center; color:#c9d9d2 }
-.tvPreview figcaption { margin-top:7px; color:var(--copy); font-size:.78rem }
+.gameRoom { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--line) }
+.gameRoom header { display:flex; align-items:center; gap:1rem; max-width:70ch }
+.gameRoom header img { width:64px; height:64px; border-radius:12px }
+.gameRoom figure { margin:1.25rem 0 0 }
+.gameRoom figcaption { font-weight:650 }
+.roomViews { display:flex; gap:.45rem; margin:.65rem 0 }
+.roomViews button { padding:.6rem 1rem; border:1px solid var(--line); border-radius:2rem; background:transparent; color:var(--ink); font:inherit; cursor:pointer }
+.roomViews button[aria-pressed=true] { background:var(--ink); color:white }
+.roomScreen { display:block; width:100%; height:auto; border:4px solid #182625; border-radius:12px }
+.roomScreen[hidden] { display:none }
 @media(max-width:700px) {
   #more-work { border-top:2px solid #849284; margin-top:2.5rem; padding-top:2rem }
-  .homier { grid-template-columns:auto minmax(0,1fr); align-items:start }
-  .tvPreview { grid-column:1/-1 }
 }
 
 .clipChoice { transition:transform .26s ease,border-color .25s ease,box-shadow .25s ease }

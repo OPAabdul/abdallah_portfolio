@@ -123,7 +123,7 @@
 <div class="gameControls"><span class="gameSelect"><select id="game" required>
 <option value="" selected disabled>Select a game</option>
 <option value="bears">Bears at Seahawks · Football</option>
-<option value="bulls">Bulls at Knicks · Basketball</option></select></span>
+<option value="cubs">Cubs at Padres · Baseball</option></select></span>
 <button class="btn" type="submit">Create game summary</button></div></form>
 <p id="game-status" role="status"></p>
 <section class="deskProcess" aria-labelledby="process-title"><h4 id="process-title">How a story becomes a post</h4><ol class="deskSteps"><li class="deskStep current"><span class="deskIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m12 12 5-5"/></svg></span><div><strong>Watch for news</strong><p>Wait for a Chicago sports headline or a final score.</p></div></li>
@@ -178,22 +178,14 @@
           <p>Customers can browse garment care, alterations, and laundry from the homepage and see where to take their items.</p>
         </article>
       </div>
-      <article class="homier">
-        <img src="../assets/homier.png" width="115" height="65" loading="lazy" alt="">
-        <div>
-          <h3>Homier</h3>
-          <p>I built a Fire TV home screen for my living room. Three sports columns put live games side by side, with favorite and recently opened apps a few remote clicks away.</p>
-        </div>
-        <figure class="tvPreview">
-          <div class="tvScreen" role="img" aria-label="Example Homier dashboard with three sports columns and Chicago weather and daily news on the right">
-            <div class="tvToolbar"><b>Homier</b><span>Chicago · 7:30 PM</span></div>
-            <div class="tvBody"><div class="tvSports"><b>Live &amp; upcoming sports</b><div class="tvColumns">
-              <div><strong>NBA</strong><span class="tvLive">LIVE · Q3<br>Bulls · Knicks</span><span>8:00 PM<br>Celtics · Heat</span></div>
-              <div><strong>NFL</strong><span>Sunday<br>Bears · Lions</span><span>Sunday<br>Packers · Vikings</span></div>
-              <div><strong>NHL</strong><span class="tvLive">LIVE · P2<br>Hawks · Blues</span><span>9:00 PM<br>Kings · Sharks</span></div>
-            </div></div><div class="tvSide"><div><b>Chicago</b><strong>42°</strong>Partly cloudy</div><div><b>Daily news</b>US &amp; Canada</div></div></div>
-            <div class="tvFoot">Apps ↓</div>
-          </div><figcaption>Fire TV dashboard · Sample data</figcaption>
+      <article class="gameRoom" id="game-room">
+        <header><img src="../assets/game-room-mark.webp" alt="" width="72" height="72" loading="lazy"><div><h3>Game Room</h3><p>I built a Fire TV launcher for my living room. From the couch, I can check live scores, see which games start next, and open a streaming app with the remote.</p></div></header>
+        <figure>
+          <figcaption>Fire TV screen preview</figcaption>
+          <div class="roomViews" role="group" aria-label="Preview screen"><button type="button" aria-controls="room-home" aria-pressed="true">Home</button><button type="button" aria-controls="room-sports" aria-pressed="false">Sports</button><button type="button" aria-controls="room-apps" aria-pressed="false">Apps</button></div>
+          <img class="roomScreen" id="room-home" src="../assets/game-room-home.webp" alt="Game Room Home with live scores, upcoming games, and streaming apps." loading="lazy" >
+          <img class="roomScreen" id="room-sports" src="../assets/game-room-sports.webp" alt="Sports screen with sport filters and upcoming matchups." loading="lazy" hidden>
+          <img class="roomScreen" id="room-apps" src="../assets/game-room-apps.webp" alt="Apps screen with a grid of streaming apps." loading="lazy" hidden>
         </figure>
       </article>
     </section>
