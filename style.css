@@ -75,6 +75,10 @@ em { font-weight: 400; color: var(--blue); }
 .skillsRail > div:last-child { padding-bottom: 0; }
 .skillsRail h3, .panel h4 { font: 650 16px/1.45 var(--sans); letter-spacing: -.012em; }
 .skillsRail p { color: var(--copy); font-size: 14px; margin-top: .35rem; }
+.skillsRail ul { margin: .45rem 0 0; padding-left: 1.1rem; color: var(--copy); font-size: 14px; }
+.skillsRail li + li { margin-top: .42rem; }
+.skillsRail li::marker { color: #667a6b; }
+.skillsRail li strong, .job li strong { color: var(--ink); font-weight: 650; }
 .pageHead { padding: clamp(35px, 4.4vw, 66px) 0 clamp(22px, 2.8vw, 42px); }
 .pageHead h1 { margin-top: .55rem; }
 .featured { display: grid; grid-template-columns: 40% 60%; background: #e9eade; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -120,30 +124,19 @@ em { font-weight: 400; color: var(--blue); }
 details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
 summary { font-size: 14px; font-weight: 650; }
 details p { margin-top: 8px; }
-.moreWork {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 2fr);
-  gap: clamp(24px, 6vw, 84px);
-  margin-top: clamp(42px, 5.3vw, 80px);
-  padding-block: clamp(32px, 4vw, 60px) clamp(44px, 5vw, 76px);
-  border-top: 1px solid var(--line);
-}
-.moreIntro p { max-width: 27ch; margin-top: .75rem; color: var(--copy); }
-.workIndex > h3 { font: 650 16px/1.45 var(--sans); color: var(--blue); }
-.clientList { margin-top: .7rem; }
-.clientList > div {
-  display: grid;
-  grid-template-columns: minmax(8rem, .65fr) minmax(0, 1.75fr);
-  gap: 1.5rem;
-  align-items: baseline;
-  padding-block: 1rem;
-  border-top: 1px solid var(--line);
-}
-.clientList dt { font: 400 clamp(21px, 1.65vw, 26px)/1.22 var(--serif); letter-spacing: -.035em; }
-.clientList dd, .homier p { color: var(--copy); font-size: 15px; line-height: 1.55; }
-.homier { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); margin-top: 1rem; padding: clamp(16px, 2vw, 26px); background: var(--tint); border-radius: 6px; }
-.homier img { width: clamp(72px, 8vw, 106px); height: auto; border-radius: 4px; }
-.homier h3 { font-size: 24px; margin-bottom: .25rem; }
+.moreIntro { margin-bottom: 1.6rem; }
+.moreIntro p { margin-top: .7rem; color: var(--copy); }
+.clients { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.study { position: relative; isolation: isolate; display: flex; align-items: end; height: 155px; padding: 16px; overflow: hidden; border-radius: 5px; }
+.study img, .study::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.study img { z-index: -2; object-fit: cover; }
+.study::after { content: ''; z-index: -1; background: linear-gradient(transparent, #101c25b0); }
+.study span { color: white; font: 23px/1.1 var(--serif); }
+.client h3 { margin-top: 12px; font: 650 16px/1.45 var(--sans); letter-spacing: -.012em; }
+.client p { margin-top: .35rem; color: var(--copy); font-size: 14px; }
+.homier { display: flex; align-items: center; gap: 22px; margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
+.homier img { max-width: 25%; height: auto; border-radius: 6px; }
+.homier p { color: var(--copy); }
 .case { padding-block: 32px 55px; }
 .caseHead { max-width: 780px; margin: 28px 0; }
 .caseHead h1 { margin: .45rem 0; }
@@ -182,6 +175,7 @@ textarea { resize: vertical; }
   .careerLead, .aboutLead { gap: 30px; grid-template-columns: minmax(0, 1fr) 25%; }
   .careerLead h1, .aboutLead h1 { font-size: clamp(45px, 6vw, 58px); }
   .portraitFrame img { height: 255px; }
+  .clients { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .featureArt { min-height: 300px; }
 }
 @media (max-width: 650px) {
@@ -217,10 +211,9 @@ textarea { resize: vertical; }
   .wideFilm { aspect-ratio: 16/9; }
   .streamrow { grid-template-columns: 1fr auto; }
   .streamrow span:nth-child(2) { grid-column: 1/-1; grid-row: 2; }
-  .moreWork { grid-template-columns: minmax(0, 1fr); }
-  .moreIntro p { max-width: 40ch; }
-  .clientList > div { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
-  .homier { align-items: flex-start; }
+  .clients { gap: 23px 14px; }
+  .study { height: 115px; padding: 10px; }
+  .study span { font-size: 20px; }
   .aboutLead { grid-template-columns: 1fr; gap: 20px; }
   .aboutLead .portraitFrame { width: min(60%,230px); border-radius: 50px 5px 5px; }
   .aboutLead .portraitFrame img { height: auto; aspect-ratio: 1.1; }
