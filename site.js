@@ -437,30 +437,37 @@ function drawPhoneChapter(chapter, top) {
   // Only the untransformed article controls playback, including on reverse scroll.
   const phase = (chapter.phoneStart - top) / stride;
   const distance = chapter.querySelector('.chapterStage').clientWidth + 24;
+  const founder = chapter.id === 'founder';
+  const artWidth = art.clientWidth;
+  const cardWidth = cards[0].offsetWidth;
+  const gap = Math.min(14, artWidth * .035);
+  const lane = founder ? cardWidth + gap : Math.min(190, chapter.phoneHeight * .24);
+  const heading = chapter.querySelector('.jobTop h3');
+  const role = chapter.querySelector('.roleName');
+  const centers = [heading,role].map(label => (chapter.clientWidth - label.offsetWidth) / 2);
+  const results = [...chapter.querySelectorAll('.resultCard')];
+  const resultTops = results.map(card => card.getBoundingClientRect().top);
   cards.forEach((card, index) => {
     const enter = smoothPhase((phase - index) / .36);
     const park = smoothPhase((phase - index - .58) / .42);
     const slot = cards.length === 1 ? 0 : index - 1;
-    const spread = Math.min(art.clientWidth * .24, 95);
-    const x = side * distance * (1 - enter) + slot * spread * park;
+    const spread = founder ? cardWidth + gap : Math.min(artWidth * .24, 95);
+    const x = side * distance * (1 - enter) + slot * spread * (founder ? 1 : park);
     card.style.setProperty('--card-x', x + 'px');
-    card.style.setProperty('--card-y', ((1 - park) * Math.min(190, chapter.phoneHeight * .24) + Math.abs(slot) * park * 12) + 'px');
-    card.style.setProperty('--card-angle', slot * park * 6 + 'deg');
+    card.style.setProperty('--card-y', ((1 - park) * lane + (founder ? 0 : Math.abs(slot) * park * 12)) + 'px');
+    card.style.setProperty('--card-angle', (founder ? 0 : slot * park * 6) + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
 
   });
-  const start = cards.length - .48;
+  const start = cards.length - (founder ? .18 : .48);
   const arrive = smoothPhase((phase - start) / .45);
   const settle = smoothPhase((phase - start - .55) / .48);
-  const heading = chapter.querySelector('.jobTop h3');
-  const role = chapter.querySelector('.roleName');
-  for (const label of [heading,role]) {
-    const center = (chapter.clientWidth - label.offsetWidth) / 2;
-    label.style.setProperty('--label-x', (-side * distance * (1-arrive) + center * (1-settle)) + 'px');
-  }
+  [heading,role].forEach((label,index) => {
+    label.style.setProperty('--label-x', (-side * distance * (1-arrive) + centers[index] * (1-settle)) + 'px');
+  });
   chapter.querySelector('.date').style.setProperty('--label-x', -side * distance * (1-settle) + 'px');
-  chapter.querySelectorAll('.resultCard').forEach((card,index) => {
-    const visible = (chapter.phoneHeight - card.getBoundingClientRect().top) / Math.min(170,chapter.phoneHeight * .25);
+  results.forEach((card,index) => {
+    const visible = (chapter.phoneHeight - resultTops[index]) / Math.min(170,chapter.phoneHeight * .25);
     const enter = smoothPhase(Math.min(visible,(phase - start - .92 - index * .28) / .55));
     card.style.setProperty('--result-x', -side * distance * (1-enter) + 'px');
   });
