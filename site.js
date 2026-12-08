@@ -1144,7 +1144,7 @@ function installSkillWalkthrough(gallery) {
     scheduled = false;
     if (!touring || locked) return;
     const rect = gallery.getBoundingClientRect();
-    if (rect.top <= 85 && rect.bottom > 90) pin();
+    if (rect.top <= Math.min(200,innerHeight * .32) && rect.bottom > 90) pin();
   }
   function step(direction) {
     if (direction < 0 && active <= 0) {
