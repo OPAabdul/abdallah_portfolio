@@ -860,7 +860,7 @@ textarea { resize: vertical; }
 .folderSkill { position:absolute; pointer-events:none; z-index:2 }
 @media (max-width:650px),(hover:none),(pointer:coarse) {
   .portraitReveal,.portraitReveal img { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
-  .portraitReveal { touch-action:pan-y pinch-zoom }
+  .portraitReveal { touch-action:none }
   .portraitReveal img { pointer-events:none }
 }
 @media(max-width:650px) {
