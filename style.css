@@ -420,11 +420,26 @@ textarea { resize: vertical; }
 .turner { transform-style:preserve-3d; transform:rotateY(var(--turn,0deg)); transition:transform .64s cubic-bezier(.3,.04,.2,1) }
 .projectFront,.projectBack { overflow:hidden; backface-visibility:hidden; display:grid; place-content:center; box-shadow:0 6px 16px #24342826 }
 .projectFront { background:#fffdf5 }
-.brandFace:last-child .projectFront { background:#121920; color:white; font:800 13cqw/1 system-ui }
-.projectBack { transform:rotateY(180deg); background:#172f37; color:#fffaf0; text-align:left; padding:10%; gap:4cqw; font:500 7cqw/1.25 system-ui }
-.projectBack strong { font:700 10cqw/1 Georgia; color:#9ae2b6 }
-.brandFace:nth-child(2) .projectBack { background:#112986 }
-.brandFace:nth-child(2) .projectBack strong { color:#ffd063 }
-.brandFace:last-child .projectBack { background:#202629 }
+.brandFace:last-child .projectFront { background:#121920; color:#fffdf5 }
+.reportMark { font:900 27cqw/.88 system-ui; letter-spacing:-.08em; text-align:left }
+.reportMark span { display:block; margin-top:1.5cqw; font:800 9cqw/1 system-ui; letter-spacing:.05em; color:#ff575c }
+.projectBack {
+  --surface:#193841; --accent:#9ae2b6;
+  transform:rotateY(180deg); background:var(--surface); color:#fffaf0;
+  padding:5%; place-content:stretch; text-align:left;
+}
+.brandFace:nth-child(2) .projectBack { --surface:#182f87; --accent:#ffd063 }
+.brandFace:last-child .projectBack { --surface:#202a34; --accent:#ff8487 }
+.projectWell {
+  display:grid; grid-template-rows:auto repeat(3,1fr); padding:7%; border-radius:7%;
+  background:linear-gradient(145deg,#0003,transparent 65%);
+  box-shadow:inset 2px 4px 8px #0008,inset -1px -1px 2px #ffffff40,0 1px 0 #ffffff24;
+}
+.projectWell strong { font:750 7cqw/1.2 system-ui; color:var(--accent); padding-bottom:3cqw }
+.featureLine {
+  border-top:1px solid #ffffff30; display:flex; align-items:center; gap:3cqw;
+  font:520 5.6cqw/1.2 system-ui;
+}
+.featureLine::before { content:""; flex:none; width:1.6cqw; height:1.6cqw; background:var(--accent); border-radius:50% }
 @media(max-width:650px){ #founder .productStack { flex-wrap:wrap; max-width:none; gap:12px } #founder .productStack figure { width:min(44%,200px) } }
 @media(prefers-reduced-motion:reduce){ .turner { transition:none } }
