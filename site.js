@@ -383,7 +383,10 @@ function drawCareer() {
     const progress = Math.max(0, Math.min(1, (84 - box.top) / (innerHeight * .85)));
     const stack = chapter.id === 'founder';
     const travel = stack ? Math.max(0, (progress - .45) / .55) : progress;
-    if (stack) chapter.style.setProperty('--gather', Math.min(1, progress / .52));
+    if (stack) {
+      chapter.style.setProperty('--gather', Math.min(1, progress / .52));
+      chapter.classList.toggle('deckReady', progress >= .52);
+    }
     const art = chapter.querySelector('.chapterArt');
     const offset = (box.width - art.offsetWidth) / 2 * (art.offsetLeft > box.width / 2 ? -1 : 1);
     chapter.style.setProperty('--shift', offset * (1 - travel) + 'px');
@@ -440,4 +443,71 @@ if (chapters.length) {
     const step = entry + Math.sign(delta) * distance;
     window.scrollBy({top: step, behavior: 'instant'});
   }, {passive: false});
+}
+
+
+const deck = document.querySelector('.productStack');
+if (deck) {
+  const chapter = deck.closest('.chapter');
+  const cards = [...deck.querySelectorAll('figure')];
+  const middle = cards[1];
+  const animations = new Map();
+  let selected = middle;
+
+  function selectCard(card) {
+    if (card === selected) return;
+    animations.get(selected)?.reverse();
+    selected = card;
+    if (card === middle) return;
+    const existing = animations.get(card);
+    if (existing) {
+      existing.playbackRate = 1;
+      existing.play();
+      return;
+    }
+    const side = card === cards[0] ? -1 : 1;
+    const pose = (x, y, angle, scale, zIndex, offset, easing) => ({
+      translate: (side*x)+'% '+y+'%', rotate:(side*angle)+'deg',
+      scale:String(scale), zIndex:String(zIndex), offset, easing
+    });
+    const frames = [
+      pose(0,0,0,1,0,0,'cubic-bezier(.25,.05,.26,1)'),
+      pose(79,-13,5,1.04,0,.44,'linear'),
+      pose(79,-13,5,1.04,4,.45,'cubic-bezier(.22,.7,.22,1)'),
+      pose(-23,-6,-9,1.025,4,1,'linear')
+    ];
+    const animation = card.animate(frames,{duration:640,fill:'both'});
+    animations.set(card,animation);
+    animation.onfinish = () => {
+      if (animation.playbackRate < 0) {
+        animation.cancel();
+        animations.delete(card);
+      }
+    };
+  }
+  function interactive() {
+    return chapter.matches('.animatedChapter.deckReady') && allowChapters.matches;
+  }
+  // Use the stationary middle card as the hit area reference. A drawn card
+  // can then travel under the pointer without triggering a different draw.
+  deck.addEventListener('pointermove', event => {
+    if (!interactive() || event.pointerType === 'touch') return;
+    const box = middle.getBoundingClientRect();
+    const x = (event.clientX-box.left)/box.width;
+    selectCard(x < .06 ? cards[0] : x > .94 ? cards[2] : middle);
+  });
+  deck.addEventListener('pointerleave', () => selectCard(middle));
+  deck.addEventListener('focusin', event => {
+    if (interactive() && cards.includes(event.target)) selectCard(event.target);
+  });
+  deck.addEventListener('focusout', event => {
+    if (!deck.contains(event.relatedTarget)) selectCard(middle);
+  });
+  new MutationObserver(() => {
+    if (!interactive()) {
+      for (const animation of animations.values()) animation.cancel();
+      animations.clear();
+      selected = middle;
+    }
+  }).observe(chapter,{attributes:true,attributeFilter:['class']});
 }
