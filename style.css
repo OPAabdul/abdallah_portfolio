@@ -726,3 +726,27 @@ textarea { resize: vertical; }
 .employerFlip .featureLine::before { width:4px; height:4px; background:var(--ink) }
 @media(prefers-reduced-motion:no-preference){ .employerFlip .turner { transition-duration:.38s } }
 @media(max-width:949px){ .chapter .employerArt { height:clamp(186px,49vw,215px) } }
+
+@media(max-width:650px) {
+  .navFolded .menuGroup { transition:transform .34s cubic-bezier(.22,.68,.25,1),opacity .26s ease }
+  .navFolded.menuAway .menuGroup:not(.menuOpen):not(:has(:focus-visible)) { transform:translateX(calc(100% + 8vw)); opacity:0; pointer-events:none }
+  .header { overflow:visible }
+  .navFolded .menuGroup { position:fixed; right:max(4.5%,env(safe-area-inset-right)); top:16px }
+  #work .pageHead,.caseHead { padding-block:24px }
+  .projects > article,.demoSplit > *, .contact > *, .ratingDemo > * { min-width:0 }
+  .projects .panel { margin:16px 0 0; padding:16px; scroll-margin-top:58px }
+  .projectInfo .inklink,.contact > div > a { display:inline-flex; align-items:center; min-height:44px }
+  .contact > div > a { display:flex; width:fit-content; margin:0; overflow-wrap:anywhere }
+  .gameControls,.contact .formrow { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
+  .gameControls select,.contact :is(input,select,textarea),.ratingDemo :is(input,select) { width:100%; min-width:0; font-size:16px; min-height:44px }
+  .gameControls .btn,.contact .btn { width:100%; min-height:44px; justify-content:center }
+  .deskStep.current,.streamrow { overflow-wrap:anywhere }
+  .publishedPost figcaption { padding:12px 14px }
+  .aboutLead { padding-block:24px; gap:16px }
+  .aboutLead .portraitFrame { width:min(100%,290px); justify-self:center }
+  .aboutLead .portraitFrame img { aspect-ratio:4/3; object-position:center 28% }
+  .contact { gap:16px; padding-block:28px }
+  .clients { grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)) }
+  .homier { align-items:flex-start; gap:14px }
+}
+@media(prefers-reduced-motion:reduce){ .navFolded .menuGroup { transition:none } }

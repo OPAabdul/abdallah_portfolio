@@ -47,7 +47,17 @@ function mountFilm(frame) {
 }
 document.querySelectorAll('[data-film]').forEach(mountFilm);
 const demoToggles = document.querySelectorAll('button[data-demo-toggle]');
+const mobileLayout = matchMedia('(max-width:650px)');
 for (const trigger of demoToggles) {
+  const demo = $(trigger.getAttribute('aria-controls'));
+  const home = document.createComment('Demo position on desktop');
+  demo.before(home);
+  const positionDemo = () => {
+    if (mobileLayout.matches) trigger.closest('article').append(demo);
+    else home.after(demo);
+  };
+  positionDemo();
+  mobileLayout.addEventListener('change', positionDemo);
   trigger.addEventListener('click', () => {
     const panel = $(trigger.getAttribute('aria-controls'));
     const opening = panel.hidden;
@@ -148,8 +158,8 @@ async function refreshStreams() {
 if ($('streams')) setInterval(refreshStreams, 60000);
 if ($('game')) {
   const games = {
-    bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Analysis: Jeffery Simmons (No. 99) played his first game as a Bear on Monday night and recorded six tackles, added a sack and a pass deflection in Chicago’s 34–17 win in Seattle. Instant, verifiable impact on the front four.'],
-    bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Bulls at Knicks — Final: NYK 135, CHI 105. Jaylin Sellers (No. 22) hit 4-of-7 from deep and finished with 14 points — a sudden hot-shooting cameo in a tough road loss.']
+    bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Jeffery Simmons had six tackles and a sack in his Bears debut. Chicago beat Seattle 34–17.'],
+    bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Jaylin Sellers went 4-for-7 from three and scored 14 for Chicago in a 135–105 loss to New York.']
   };
   const steps = [...document.querySelectorAll('.deskStep')];
   const examples = {
@@ -962,8 +972,18 @@ function installScrollMenu() {
   let ready = false;
   let gathering;
   const ease = 'cubic-bezier(.37,.03,.22,1)';
+  let scrollAnchor = Math.max(0,scrollY);
   function sync() {
-    const mobile = matchMedia('(max-width:650px)').matches;
+    const mobile = mobileLayout.matches;
+    const y = Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight - innerHeight));
+    const delta = y - scrollAnchor;
+    if (!mobile || y < 50 || group.classList.contains('menuOpen')) {
+      bar.classList.remove('menuAway');
+      scrollAnchor = y;
+    } else if (Math.abs(delta) >= 10) {
+      bar.classList.toggle('menuAway',delta > 0);
+      scrollAnchor = y;
+    }
     const pastIntro = intro.getBoundingClientRect().bottom <= 64;
     bar.classList.toggle('brandRetracted', mobile ? scrollY > 1 : pastIntro);
     const next = mobile || pastIntro;
@@ -1011,9 +1031,9 @@ function installScrollMenu() {
     }
   }
   toggle.addEventListener('click',() => display(!group.classList.contains('menuOpen')));
-  group.addEventListener('pointerenter',e => { if (folded && e.pointerType === 'mouse') display(true); });
-  group.addEventListener('pointerleave',() => { if (!links.contains(document.activeElement)) display(false); });
-  group.addEventListener('focusout',e => { if (!group.contains(e.relatedTarget)) display(false); });
+  group.addEventListener('pointerenter',e => { if (folded && !mobileLayout.matches && e.pointerType === 'mouse') display(true); });
+  group.addEventListener('pointerleave',e => { if (e.pointerType === 'mouse' && !mobileLayout.matches && !links.contains(document.activeElement)) display(false); });
+  group.addEventListener('focusout',e => { if (e.relatedTarget && !group.contains(e.relatedTarget)) display(false); });
   group.addEventListener('keydown',e => { if (folded && e.key === 'Escape') { toggle.focus(); display(false); } });
   document.addEventListener('pointerdown',e => { if (folded && !group.contains(e.target)) display(false); });
   addEventListener('scroll',sync,{passive:true});
