@@ -1096,6 +1096,8 @@ if (skillGallery && 'IntersectionObserver' in window) {
   });
 }
 
+const runningSkillScenes = new WeakMap();
+
 // Scenes sit above the real controls and never intercept scrolling, taps, or focus.
 if (skillGallery && 'IntersectionObserver' in window) {
   const watch = new IntersectionObserver(entries => {
@@ -1112,25 +1114,51 @@ if (skillGallery && 'IntersectionObserver' in window) {
     const marker = document.createElement('span');
     marker.className = 'sceneTrigger';
     marker.setAttribute('aria-hidden','true');
+    const group = list.closest('.skillGroup');
+    const heading = group.querySelector('h3');
+    const header = document.createElement('div');
+    header.className = 'sceneHeader';
+    heading.before(header);
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'sceneReplay';
+    replay.textContent = '↻ Replay';
+    replay.setAttribute('aria-label','Replay '+heading.textContent+' animation');
+    header.append(heading,replay);
+    replay.onclick = () => {
+      watch.unobserve(marker);
+      marker.remove();
+      playSkillScene(group);
+    };
     list.append(marker);
     watch.observe(marker);
   });
 }
 
 function playSkillScene(group) {
+  runningSkillScenes.get(group)?.();
+  if (motion.matches) return;
+  const animations = [];
+  const pace = group.dataset.scene === 'recovery' ? 3 : 4;
+
   const list = group.querySelector('.skillList');
   const scene = document.createElement('div');
   scene.className = 'skillScene scene-' + group.dataset.scene;
   scene.setAttribute('aria-hidden','true');
   list.append(scene);
-  const animate = (el,frames,duration,delay=0) => el.animate(frames,{
-    duration,delay,easing:'cubic-bezier(.22,.68,.23,1)',fill:'both'
-  });
+  const animate = (el,frames,duration,delay=0) => {
+    const animation = el.animate(frames,{
+      duration: duration * pace, delay: delay * pace,
+      easing: frames.length > 2 ? 'linear' : 'ease-in-out', fill:'both'
+    });
+    animations.push(animation);
+    return animation;
+  };
   const pulse = (key,delay) => {
     const marks = list.querySelector('[data-skill="'+key+'"] .skillMarks');
     if (marks) animate(marks,[{scale:'.9'},{scale:'1.15',offset:.6},{scale:'1'}],390,delay);
   };
-  let duration = 2200;
+  let duration = 2750;
   if (group.dataset.scene === 'recovery') {
     duration = 4300;
     scene.innerHTML = '<div class="accountFan"><div class="accountFile spare"></div><div class="accountFile spare"></div><div class="accountFile activeFile"><div class="planSheet"><b>Recovery plan</b><span>Identify adoption gaps</span><span>Agree on next steps</span></div><div class="folderCover"></div><div class="healthTab"><b>At risk</b><b>Back on track</b></div></div></div>';
@@ -1190,13 +1218,17 @@ function playSkillScene(group) {
     pulse('salesforce',1820);
   }
   const finish = () => {
+    if (runningSkillScenes.get(group) !== finish) return;
+    runningSkillScenes.delete(group);
+    animations.forEach(animation => animation.cancel());
     scene.remove();
     list.removeEventListener('focusin',finish);
     list.removeEventListener('pointerdown',finish);
     motion.removeEventListener('change',finish);
   };
+  runningSkillScenes.set(group,finish);
   list.addEventListener('focusin',finish);
   list.addEventListener('pointerdown',finish);
   motion.addEventListener('change',finish);
-  animate(scene,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.76},{opacity:0,transform:group.dataset.scene==='circuit'?'scale(.92)':'none'}],duration).finished.then(finish,finish);
+  animate(scene,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.91},{opacity:0,transform:group.dataset.scene==='circuit'?'scale(.92)':'none'}],duration).finished.then(finish,finish);
 }

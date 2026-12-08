@@ -841,3 +841,8 @@ textarea { resize: vertical; }
 .clipTranscript strong { display:block; font-size:.8rem; color:#ddd0f4 }
 .sceneTrigger { position:absolute; inset:0 0 auto; height:min(100%,230px); min-height:100px; visibility:hidden; pointer-events:none }
 @media(max-width:650px) { .skillScene,.sceneTrigger { max-height:36svh } .agentTerminal { box-sizing:border-box } }
+.sceneHeader { display:flex; align-items:baseline; justify-content:space-between; gap:12px }
+.sceneReplay { flex:none; min-height:44px; border:0; padding:4px 6px; background:transparent; color:var(--blue,#254c81); font:650 .85rem var(--sans); cursor:pointer }
+.sceneReplay:hover { text-decoration:underline; text-underline-offset:4px }
+.sceneReplay:focus-visible { outline:2px solid currentColor; outline-offset:1px; border-radius:4px }
+@media(prefers-reduced-motion:reduce) { .sceneReplay { display:none } }
