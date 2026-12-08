@@ -1419,122 +1419,158 @@ const room = document.querySelector('.roomTV');
 if (room) installGameRoom(room);
 
 function installGameRoom(screen) {
-  const games = [
-    {sport:'Basketball', series:'NBA Finals · Game 1', teams:['Pacers','Thunder'], scores:[111,110], channel:'ABC', date:'June 5, 2025', finish:'Final', color:'#e3ac36'},
-    {sport:'Hockey', series:'Stanley Cup Final · Game 1', teams:['Panthers','Oilers'], scores:[3,4], channel:'TNT', date:'June 4, 2025', finish:'Final / OT', color:'#62c9cf'},
-    {sport:'Baseball', series:'World Series · Game 7', teams:['Dodgers','Blue Jays'], scores:[5,4], channel:'FOX', date:'November 1, 2025', finish:'Final / 11', color:'#709dfa'}
+  // Coordinates are in the original 800 × 450 design space.
+  const home = [
+    ['Milwaukee vs Toronto · 98–92','NBA League Pass',19,84,253,143,'Basketball'],
+    ['Colorado vs Minnesota · 3–2','ESPN+',279,84,248,143,'Hockey'],
+    ['Barcelona vs Real Madrid · 2–1','ESPN+',535,84,249,143,'Soccer'],
+    ['Kansas City vs Buffalo','CBS',20,267,258,60,'Football'],
+    ['Alcaraz vs Sinner','Tennis Channel',286,267,233,60,'Tennis'],
+    ['Miami Grand Prix','F1 TV',527,267,256,60,'Racing']
   ];
-  const content = screen.querySelector('.roomContent');
-  const dialog = screen.querySelector('dialog');
-  const nav = [...screen.querySelectorAll('[data-view]')];
-  const channels = games.map(game => game.channel);
-  let view = 'Home';
-  let filter = 'All';
-  let channel = '';
-  let opener;
-
-  function element(tag, text, className) {
-    const node = document.createElement(tag);
-    node.textContent = text;
-    if (className) node.className = className;
-    return node;
+  const fixtures = [
+    ['Svitolina vs Andreeva','Tennis Channel','Tennis'],['Cleveland vs Charlotte','NBA League Pass','Basketball'],['Grambling vs Texas','ESPN+','Basketball'],
+    ['Tennis matchup to be announced','Tennis Channel','Tennis'],['Washington vs Detroit','NBA League Pass','Basketball'],['Radford vs Tennessee','ESPN+','Basketball'],
+    ['Los Angeles vs Atlanta','NBA League Pass','Basketball'],['Wagner vs Connecticut','ESPN+','Basketball'],['North Florida vs Miami','ESPN+','Basketball']
+  ].map(([name,network,sport],i)=>[name,network,[16,279,530][i%3],161+75*Math.floor(i/3),[254,242,255][i%3],60,sport]);
+  const apps = ['Netflix','Disney+','Max','Hulu','YouTube','ESPN'];
+  const filters = ['All Sports','Basketball','Football','Hockey','Soccer','Tennis','Racing'];
+  const layer = screen.querySelector('.roomTargets'), art = screen.querySelector('.roomArt');
+  const dialog = screen.querySelector('dialog'), detail = dialog.querySelector('.roomDetailArt');
+  const watch = dialog.querySelector('.roomWatch'), back = dialog.querySelector('.roomBack');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  let view = 'Home', filter = 'All Sports', active, opener, flight, closing = false;
+  const source = page => '../assets/game-room-'+page.toLowerCase()+'.webp';
+  function crop(node, page, rect) {
+    const [x,y,w,h] = rect;
+    node.style.backgroundImage = 'url('+source(page)+')';
+    node.style.backgroundSize = (800/w*100)+'% '+(450/h*100)+'%';
+    node.style.backgroundPosition = (x/(800-w)*100)+'% '+(y/(450-h)*100)+'%';
   }
-  function section(title, style) {
-    const group = document.createElement('section');
-    group.append(element('h5',title));
-    const row = element('div','',style);
-    group.append(row);
-    content.append(group);
-    return row;
+  function highlight(button, focus) {
+    active?.classList.remove('isFocused');
+    active = button;
+    for (const tile of layer.querySelectorAll('[data-default]')) tile.classList.toggle('mutedDefault',tile !== button);
+    if (!button.hasAttribute('data-default')) button.classList.add('isFocused');
+    if (focus) button.focus({preventScroll:true});
   }
-  function selectView(next) {
-    view = next;
-    channel = '';
-    filter = 'All';
-    render();
+  function hit(label,rect,action) {
+    const [x,y,w,h] = rect;
+    const button = document.createElement('button');
+    button.className = 'roomHit';
+    button.setAttribute('aria-label',label);
+    Object.assign(button.style,{left:x/8+'%',top:y/4.5+'%',width:w/8+'%',height:h/4.5+'%'});
+    button.addEventListener('focus',()=>highlight(button,false));
+    button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse') highlight(button,false);});
+    button.onclick = () => {highlight(button,false);action(button);};
+    layer.append(button);
+    return button;
   }
-  function render() {
-    nav.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.view === view)));
-    content.replaceChildren();
-    const hero = screen.querySelector('.roomHero');
-    hero.querySelector('h4').textContent = channel || ({Home:'Game night',Sports:'Sports guide',Apps:'Network apps'})[view];
-    hero.querySelector('p').textContent = channel ? 'Games from this network.' : ({Home:'Pick a matchup to see where it aired.',Sports:'Browse championship games by sport.',Apps:'Choose a network to explore its games.'})[view];
-    if (view === 'Sports') {
-      const row = section('Sports','roomChips');
-      for (const label of ['All', ...games.map(g => g.sport)]) {
-        const chip = element('button',label);
-        chip.setAttribute('aria-pressed',String(label === filter));
-        chip.onclick = () => { filter = label; render(); content.querySelector('.roomChips [aria-pressed="true"]').focus(); };
-        row.append(chip);
-      }
+  function fly(reverse) {
+    if (!motion.matches || !opener?.isConnected) return;
+    const a = opener.getBoundingClientRect(), b = dialog.getBoundingClientRect();
+    const dx = a.left+a.width/2-b.left-b.width/2, dy = a.top+a.height/2-b.top-b.height/2;
+    const start = 'translate('+dx+'px,'+dy+'px) scale('+a.width/b.width+','+a.height/b.height+')';
+    return dialog.animate(reverse ? [{transform:'none'},{transform:start}] : [{transform:start},{transform:'none'}],
+      {duration:reverse?240:320,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
+  }
+  function placePrompt() {
+    if (!dialog.open) return;
+    const glass = art.getBoundingClientRect();
+    const clamp = (n,low,high) => Math.max(low,Math.min(high,n));
+    dialog.style.left = clamp(glass.left+(glass.width-dialog.offsetWidth)/2,4,innerWidth-dialog.offsetWidth-4)+'px';
+    dialog.style.top = clamp(glass.top+(glass.height-dialog.offsetHeight)/2,4,innerHeight-dialog.offsetHeight-4)+'px';
+  }
+  window.addEventListener('resize',placePrompt);
+  window.addEventListener('scroll',placePrompt,{passive:true});
+  function open(button,label,network,page,rect) {
+    opener = button;
+    crop(detail,page,rect);
+    detail.style.aspectRatio = rect[2]+'/'+rect[3];
+    dialog.querySelector('h4').textContent = label;
+    watch.textContent = network ? 'Watch this game on '+network : 'Open '+label;
+    dialog.showModal();
+    placePrompt();
+    watch.focus({preventScroll:true});
+    flight = fly(false);
+  }
+  async function close() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    if (flight && flight.playState === 'running') flight.reverse();
+    else {flight?.cancel();flight = fly(true);}
+    if (flight) {try {await flight.finished;} catch {}}
+    dialog.close();
+    flight?.cancel(); flight = null; closing = false;
+    highlight(opener,true);
+  }
+  watch.onclick = back.onclick = close;
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+  function change(page) {view = page; filter = 'All Sports';render(true);}
+  function render(focus) {
+    layer.replaceChildren(); active = null;
+    art.src = source(view); art.alt = 'Game Room '+view;
+    for (const [i,page] of ['Home','Sports','Apps'].entries()) {
+      const button = hit(page,[279+i*84,6,78,34],()=>change(page));
+      button.dataset.tab = ''; button.setAttribute('aria-pressed',String(page===view));
     }
-    if (view !== 'Apps' || channel) {
-      const row = section('Scoreboard','roomGames');
-      for (const game of games.filter(g => (!channel || g.channel === channel) && (filter === 'All' || filter === g.sport))) {
-        const card = element('button','','roomMatch');
-        card.style.setProperty('--team',game.color);
-        card.append(element('small',game.series));
-        game.teams.forEach((team,i) => {
-          const line = element('span',team,'roomTeam');
-          line.append(element('b',String(game.scores[i])));
-          card.append(line);
+    let initial;
+    function tile(label,network,page,original,position=original) {
+      const button = hit(label,position,b=>open(b,label,network,page,original));
+      if (page!==view || position!==original) crop(button,page,original);
+      return button;
+    }
+    function appRow(names,x,y,w,h,step) {
+      return names.map((name,i)=>tile(name,null,view,[x+i*step,y,w,h]));
+    }
+    if (view==='Home') {
+      initial = home.map(([label,net,x,y,w,h])=>tile(label,net,view,[x,y,w,h]))[0];
+      appRow(apps,19,369,121,64,129);
+    } else if (view==='Apps') {
+      initial = appRow(['YouTube','ESPN','Netflix'],28,102,122,55,129)[0];
+      appRow(['Prime Video','Hulu','Disney+'],29,195,122,56,128);
+      appRow(apps,29,289,120,57,125);
+      appRow(['Apple TV','Prime Video','Peacock','Paramount+','Plex','Twitch'],29,352,120,56,125);
+    } else {
+      hit('Back',[15,393,66,35],()=>change('Home'));
+      const edges = [17,124,251,364,470,578,682,784];
+      const chips = filters.map((name,i)=>{
+        const button = hit(name,[edges[i],83,edges[i+1]-edges[i],33],()=>{filter=name;render(true);});
+        button.setAttribute('aria-pressed',String(filter===name));
+        return button;
+      });
+      if (filter==='All Sports') {
+        initial = fixtures.map(([name,net,x,y,w,h])=>tile(name,net,view,[x,y,w,h]))[1];
+      } else {
+        const board = document.createElement('div');board.className='roomFilterBoard';layer.append(board);
+        const listings = [...fixtures.filter(g=>g[6]===filter).map(g=>[g,'Sports']),...home.filter(g=>g[6]===filter).map(g=>[g,'Home'])];
+        listings.forEach(([[name,net,x,y,w,h],page],i)=>{
+          const pos = w/h<3 ? [16+(i%3)*260,161+Math.floor(i/3)*75,245,138] : [16+(i%3)*260,161+Math.floor(i/3)*75,245,60];
+          tile(name,net,page,[x,y,w,h],pos);
         });
-        card.append(element('small',game.finish+' · '+game.channel,'roomFinal'));
-        card.addEventListener('click', () => {
-          opener = card;
-          dialog.querySelector('small').textContent = game.series;
-          dialog.querySelector('h4').textContent = game.teams.join(' vs. ');
-          dialog.querySelector('p').textContent = game.date+' · '+game.scores.join('–')+' · '+game.finish;
-          dialog.querySelector('.roomWatch').textContent = 'Watch this game on '+game.channel;
-          dialog.showModal();
-          dialog.querySelector('.roomWatch').focus();
-        });
-        row.append(card);
+        initial = chips[filters.indexOf(filter)];
       }
     }
-    if (view === 'Home' || view === 'Apps') {
-      const row = section('Networks','roomNetworks');
-      for (const network of channels) {
-        const tile = element('button',network);
-        tile.setAttribute('aria-label',network+' games');
-        tile.onclick = () => {
-          view = 'Apps'; channel = network; filter = 'All'; render(); content.querySelector('.roomMatch').focus();
-        };
-        row.append(tile);
-      }
-    }
+    if (view!=='Sports' || filter==='All Sports') initial.dataset.default='';
+    highlight(initial,focus);
   }
-  nav.forEach(button => button.onclick = () => selectView(button.dataset.view));
-  dialog.addEventListener('close', () => opener?.focus({preventScroll:true}));
-  screen.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !dialog.open && (channel || view !== 'Home')) {
-      event.preventDefault();
-      selectView(channel ? 'Apps' : 'Home');
-      nav.find(button => button.dataset.view === view).focus();
-      return;
+  screen.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && !dialog.open && view!=='Home') {e.preventDefault();change('Home');return;}
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    if (dialog.open) {(document.activeElement===watch?back:watch).focus();return;}
+    const current = active || e.target;
+    const vertical = e.key==='ArrowUp' || e.key==='ArrowDown';
+    const sign = e.key==='ArrowUp' || e.key==='ArrowLeft' ? -1 : 1;
+    const center = node => {const r=node.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
+    const [x,y]=center(current);let best=Infinity,next;
+    for (const button of layer.querySelectorAll('button')) {
+      const [cx,cy]=center(button), along=(vertical?cy-y:cx-x)*sign, across=Math.abs(vertical?cx-x:cy-y);
+      if (along<2 || (!vertical && across>current.offsetHeight/2)) continue;
+      const cost=along+across*2;
+      if (cost<best) {best=cost;next=button;}
     }
-    if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
-    const current = event.target.closest('button');
-    if (!current) return;
-    event.preventDefault();
-    const vertical = ['ArrowUp','ArrowDown'].includes(event.key);
-    const sign = ['ArrowRight','ArrowDown'].includes(event.key) ? 1 : -1;
-    const center = node => {
-      const box = node.getBoundingClientRect();
-      return [box.x + box.width/2,box.y + box.height/2];
-    };
-    const [x,y] = center(current);
-    let next, best = Infinity;
-    for (const button of (dialog.open ? dialog : screen).querySelectorAll('button')) {
-      if (!button.getClientRects().length || button === current) continue;
-      const [cx,cy] = center(button);
-      const along = (vertical ? cy-y : cx-x)*sign;
-      const across = Math.abs(vertical ? cx-x : cy-y);
-      if (along < 3 || (!vertical && across > current.offsetHeight/2)) continue;
-      const cost = along + across*2;
-      if (cost < best) { best = cost; next = button; }
-    }
-    next?.focus();
+    if(next) highlight(next,true);
   });
-  render();
+  render(false);
 }
