@@ -308,13 +308,13 @@ textarea { resize: vertical; }
   .animatedChapter .chapterCopy { opacity: var(--show,1); transform: translateY(var(--rise,0px)); }
 }
 @media(min-width: 990px) {
-  .chapterRail { display:flex; position:fixed; top:43%; left:1vw; z-index:8; flex-direction:column; opacity:0; visibility:hidden; }
-  .inChapters .chapterRail, .chapterRail:focus-within { opacity:1; visibility:visible; }
+  .chapterRail { display:flex; position:fixed; top:43%; left:1vw; z-index:8; flex-direction:column; opacity:0; visibility:hidden; transform:translateX(-6px); transition:opacity .3s ease, transform .35s ease, visibility 0s linear .35s; }
+  .inChapters .chapterRail, .chapterRail:focus-within { opacity:1; visibility:visible; transform:translateX(0); transition-delay:0s; }
   .chapterRail a { position:relative; display:grid; place-items:center; width:24px; height:27px; }
-  .chapterRail a::before { content:''; width:5px; height:5px; border-radius:50%; background:#aaafa5; }
+  .chapterRail a::before { content:''; width:5px; height:5px; border-radius:50%; background:#aaafa5; transition:height .28s ease, background-color .28s ease; }
   .chapterRail [aria-current]::before { height:17px; border-radius:5px; background:var(--blue); }
-  .chapterRail span { position:absolute; left:100%; white-space:nowrap; background:var(--paper); padding:2px 7px; opacity:0; pointer-events:none; }
-  .chapterRail a:is(:hover,:focus-visible) span { opacity:1; }
+  .chapterRail span { position:absolute; left:100%; white-space:nowrap; padding:2px 7px; opacity:0; transform:translateX(-8px); transition:opacity .24s ease, transform .32s cubic-bezier(.22,.61,.36,1); pointer-events:none; }
+  .chapterRail a:is(:hover,:focus-visible) span { opacity:1; transform:translateX(0); }
 }
 @media(max-width: 760px) {
   .chapter .chapterStage { display:flex; flex-direction:column; align-items:stretch; gap:18px; }
