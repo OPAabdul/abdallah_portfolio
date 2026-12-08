@@ -203,7 +203,7 @@ function installPortrait(frame) {
     const length = Math.hypot(dx, dy);
     if (length < .12) return;
     const ux = dx / length, uy = dy / length;
-    const radius = 19 + Math.min(9, length * .4);
+    const radius = 22 + Math.min(10, length * .46);
     const elapsed = Math.max(6, Math.min(40, performance.now()-lastStroke));
     const lead = Math.min(n*.16, radius*.38 + length/elapsed*34);
     const reach = length + lead;
