@@ -252,49 +252,7 @@ if ($('contactform')) $('contactform').onsubmit = (e) => {
 };
 
 const portrait = document.querySelector('.portraitReveal');
-if (portrait) {
-  installPortrait(portrait);
-  installTouchPortrait(portrait);
-}
-
-function installTouchPortrait(frame) {
-  const control = document.createElement('button');
-  control.type = 'button';
-  control.className = 'portraitToggle';
-  frame.after(control);
-  let fraction = 0;
-  let start = null;
-  let suppressClick = false;
-  function reveal(value) {
-    fraction = Math.max(0,Math.min(1,value));
-    frame.style.setProperty('--portrait-cover',(100-fraction*100)+'%');
-    control.textContent = fraction > .5 ? 'Show portrait' : 'Reveal artwork';
-    control.setAttribute('aria-pressed',String(fraction > .5));
-  }
-  reveal(0);
-  control.onclick = () => reveal(fraction > .5 ? 0 : 1);
-  frame.addEventListener('pointerdown',e=>{
-    if (e.pointerType === 'mouse') return;
-    suppressClick = false;
-    start = {x:e.clientX,y:e.clientY,initial:fraction,drag:false};
-  });
-  frame.addEventListener('pointermove',e=>{
-    if (!start) return;
-    const dx=e.clientX-start.x, dy=e.clientY-start.y;
-    if (!start.drag && Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)) { start=null; return; }
-    if (!start.drag && Math.abs(dx)<8) return;
-    start.drag=true;
-    frame.setPointerCapture(e.pointerId);
-    const delta=dx/frame.clientWidth;
-    reveal(start.initial === 0 ? Math.abs(delta) : start.initial === 1 ? 1-Math.abs(delta) : start.initial+delta);
-  });
-  frame.addEventListener('pointerup',()=>{
-    if (start?.drag) { suppressClick=true; reveal(fraction>.35 ? 1 : 0); }
-    start=null;
-  });
-  frame.addEventListener('pointercancel',()=>{ if(start?.drag) reveal(start.initial); start=null; });
-  frame.addEventListener('click',e=>{ if(suppressClick) { e.preventDefault(); suppressClick=false; } });
-}
+if (portrait) installPortrait(portrait);
 
 function installPortrait(frame) {
   const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -331,7 +289,7 @@ function installPortrait(frame) {
     const length = Math.hypot(dx, dy);
     if (length < .12) return;
     const ux = dx / length, uy = dy / length;
-    const radius = 22 + Math.min(10, length * .46);
+    const radius = 27 + Math.min(12, length * .52);
     const elapsed = Math.max(6, Math.min(40, performance.now()-lastStroke));
     const lead = Math.min(n*.16, radius*.38 + length/elapsed*34);
     const reach = length + lead;
@@ -449,9 +407,8 @@ function installPortrait(frame) {
       ctx.clearRect(0,0,w,h);
     }
   }
-  const homepage = Boolean(frame.closest('.careerLead'));
   const autoMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-  let firstSweep = homepage;
+  let firstSweep = true;
   let artReady = false;
   const artwork = new Image();
   artwork.onload = () => { artReady=true; scheduleDemo(); };
@@ -459,7 +416,7 @@ function installPortrait(frame) {
   function scheduleDemo(elapsed=0) {
     clearTimeout(idleTimer);
     if (!firstSweep && matchMedia("(pointer:coarse)").matches) return;
-    if (visible && artReady && (motion.matches || (homepage && autoMotion.matches)) && !hovered) idleTimer=setTimeout(()=>{
+    if (visible && artReady && autoMotion.matches && !hovered) idleTimer=setTimeout(()=>{
       firstSweep=false;
       demoStart=performance.now(); demoPoint=null; pass=-1; angle=Math.random()*Math.PI*2;
       if (!raf) raf=requestAnimationFrame(draw);
@@ -471,7 +428,7 @@ function installPortrait(frame) {
     ink.fill(0); vx.fill(0); vy.fill(0);
     ctx.clearRect(0,0,layer.width,layer.height);
     frame.classList.remove('brushing');
-    frame.classList.toggle('fluidEnabled',motion.matches || (homepage && autoMotion.matches));
+    frame.classList.add('fluidEnabled');
     bubbles.length=0; scheduleDemo();
   }
   new ResizeObserver(()=>{
@@ -483,20 +440,69 @@ function installPortrait(frame) {
   new IntersectionObserver(([entry])=>{ visible=entry.isIntersecting; reset(); }).observe(frame);
   motion.addEventListener('change',reset);
   autoMotion.addEventListener('change',reset);
-  function stopDemo(event) {
-    if (event.pointerType==='touch') return;
+  const touchLayout = matchMedia('(max-width:650px), (hover:none), (pointer:coarse)');
+  const destination = frame.getAttribute('href');
+  function syncPortraitLink() {
+    if (!destination) return;
+    if (touchLayout.matches) {
+      frame.removeAttribute('href');
+      frame.setAttribute('role','link');
+      frame.tabIndex = 0;
+    } else {
+      frame.setAttribute('href',destination);
+      frame.removeAttribute('role');
+      frame.removeAttribute('tabindex');
+    }
+  }
+  syncPortraitLink();
+  touchLayout.addEventListener('change',syncPortraitLink);
+  photo.draggable = false;
+  let contact = null;
+  let ignoreTap = false;
+  function stopDemo() {
     hovered=true; clearTimeout(idleTimer); demoStart=0; demoPoint=null;
   }
-  frame.addEventListener('pointerenter',stopDemo);
-  frame.addEventListener('pointermove',event=>{
-    if (!motion.matches || event.pointerType==='touch') return;
-    stopDemo(event);
+  function point(event) {
     const box=frame.getBoundingClientRect();
-    const at={x:(event.clientX-box.left)*n/box.width,y:(event.clientY-box.top)*n/box.height};
+    return {x:(event.clientX-box.left)*n/box.width,y:(event.clientY-box.top)*n/box.height};
+  }
+  frame.addEventListener('contextmenu',event=>{ if(touchLayout.matches) event.preventDefault(); });
+  frame.addEventListener('pointerdown',event=>{
+    ignoreTap=false;
+    if (event.pointerType==='mouse' || !event.isPrimary) return;
+    stopDemo();
+    contact={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now(),drag:false};
+    pointer=point(event);
+    frame.setPointerCapture(event.pointerId);
+  });
+  frame.addEventListener('pointermove',event=>{
+    if (event.pointerType==='mouse') {
+      if (!motion.matches) return;
+      stopDemo();
+    } else {
+      if (!contact || contact.id!==event.pointerId) return;
+      if (Math.hypot(event.clientX-contact.x,event.clientY-contact.y)<4 && !contact.drag) return;
+      contact.drag=true;
+    }
+    const at=point(event);
     if (pointer) stroke(pointer,at);
     pointer=at;
   });
-  frame.addEventListener('pointerleave',()=>{ pointer=null; });
+  function release(event) {
+    if (!contact || event.pointerId!==contact.id) return;
+    ignoreTap=contact.drag || performance.now()-contact.time>350 || event.type==='pointercancel';
+    pointer=contact=null;
+  }
+  frame.addEventListener('pointerup',release);
+  frame.addEventListener('pointercancel',release);
+  frame.addEventListener('pointerleave',()=>{ if(!contact) pointer=null; });
+  frame.addEventListener('click',event=>{
+    if(ignoreTap) { event.preventDefault(); ignoreTap=false; return; }
+    if(destination && touchLayout.matches) location.assign(destination);
+  });
+  frame.addEventListener('keydown',event=>{
+    if(destination && touchLayout.matches && event.key==='Enter') location.assign(destination);
+  });
 }
 
 const chapters = [...document.querySelectorAll('.chapter')];
