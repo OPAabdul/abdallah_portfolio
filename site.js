@@ -451,63 +451,57 @@ if (deck) {
   const chapter = deck.closest('.chapter');
   const cards = [...deck.querySelectorAll('figure')];
   const middle = cards[1];
-  const animations = new Map();
-  let selected = middle;
+  let front = middle;
+  let drawing = null;
+  let queued = null;
+  let pendingPoint = null;
 
   function selectCard(card) {
-    if (card === selected) return;
-    animations.get(selected)?.reverse();
-    selected = card;
-    if (card === middle) return;
-    const existing = animations.get(card);
-    if (existing) {
-      existing.playbackRate = 1;
-      existing.play();
-      return;
-    }
-    const side = card === cards[0] ? -1 : 1;
-    const pose = (x, y, angle, scale, zIndex, offset, easing) => ({
-      translate: (side*x)+'% '+y+'%', rotate:(side*angle)+'deg',
-      scale:String(scale), zIndex:String(zIndex), offset, easing
-    });
-    const frames = [
-      pose(0,0,0,1,0,0,'cubic-bezier(.25,.05,.26,1)'),
-      pose(79,-13,5,1.04,0,.44,'linear'),
-      pose(79,-13,5,1.04,4,.45,'cubic-bezier(.22,.7,.22,1)'),
-      pose(-23,-6,-9,1.025,4,1,'linear')
-    ];
-    const animation = card.animate(frames,{duration:640,fill:'both'});
-    animations.set(card,animation);
-    animation.onfinish = () => {
-      if (animation.playbackRate < 0) {
-        animation.cancel();
-        animations.delete(card);
-      }
+    if (!chapter.matches('.animatedChapter.deckReady') || !allowChapters.matches) return;
+    if (drawing) { queued = card; return; }
+    if (card === front) return;
+    const side = cards.indexOf(card) - 1;
+    const reach = side ? (side * 84) + '% -13%' : '0% -102%';
+    const lifted = {translate:reach, rotate:(side * 5)+'deg', scale:'1.04'};
+    const rest = {translate:'0% 0%', rotate:'0deg', scale:'1'};
+    const animation = card.animate([
+      {...rest, zIndex:'3', offset:0, easing:'cubic-bezier(.25,.05,.26,1)'},
+      {...lifted, zIndex:'3', offset:.45},
+      {...lifted, zIndex:'5', offset:.46, easing:'cubic-bezier(.22,.7,.22,1)'},
+      {...rest, zIndex:'5', offset:1}
+    ], {duration:640,fill:'both'});
+    front.style.zIndex='4';
+    drawing=animation;
+    animation.onfinish=()=>{
+      front.style.zIndex='';
+      card.style.zIndex='4';
+      front=card;
+      drawing=null;
+      animation.cancel();
+      const hovered=pendingPoint && document.elementFromPoint(...pendingPoint)?.closest('figure');
+      pendingPoint=null;
+      const next=queued || (cards.includes(hovered) ? hovered : null);
+      queued=null;
+      if (next) selectCard(next);
     };
   }
-  function interactive() {
-    return chapter.matches('.animatedChapter.deckReady') && allowChapters.matches;
-  }
-  // Use the stationary middle card as the hit area reference. A drawn card
-  // can then travel under the pointer without triggering a different draw.
-  deck.addEventListener('pointermove', event => {
-    if (!interactive() || event.pointerType === 'touch') return;
-    const box = middle.getBoundingClientRect();
-    const x = (event.clientX-box.left)/box.width;
-    selectCard(x < .06 ? cards[0] : x > .94 ? cards[2] : middle);
+  // Only hit-test the resting deck. This keeps the
+  // moving artwork from selecting a different card under a still pointer.
+  deck.addEventListener('pointermove', event=>{
+    if (event.pointerType==='touch' || !event.movementX && !event.movementY) return;
+    if (drawing) { pendingPoint=[event.clientX,event.clientY]; return; }
+    const card=event.target.closest('figure');
+    if (cards.includes(card)) selectCard(card);
   });
-  deck.addEventListener('pointerleave', () => selectCard(middle));
-  deck.addEventListener('focusin', event => {
-    if (interactive() && cards.includes(event.target)) selectCard(event.target);
+  deck.addEventListener('pointerleave',()=>{ pendingPoint=null; });
+  deck.addEventListener('focusin', event=>{
+    if (cards.includes(event.target)) selectCard(event.target);
   });
-  deck.addEventListener('focusout', event => {
-    if (!deck.contains(event.relatedTarget)) selectCard(middle);
-  });
-  new MutationObserver(() => {
-    if (!interactive()) {
-      for (const animation of animations.values()) animation.cancel();
-      animations.clear();
-      selected = middle;
-    }
+  new MutationObserver(()=>{
+    if (chapter.matches('.animatedChapter.deckReady')) return;
+    drawing?.cancel();
+    drawing=queued=pendingPoint=null;
+    for (const card of cards) card.style.zIndex='';
+    front=middle;
   }).observe(chapter,{attributes:true,attributeFilter:['class']});
 }
