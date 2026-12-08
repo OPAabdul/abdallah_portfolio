@@ -88,24 +88,26 @@
 <summary>How I built it</summary>
 <p>FFmpeg handles capture and framing. MLX Whisper produces the transcript, and Qwen scores moments for review. Separate processing queues and a 100 GB media cap keep the desktop workload bounded.</p></details></section>
 <section class="panel" id="sports-panel" hidden>
+<div class="sportsDesk"><div class="deskControls">
 <p class="label">Portfolio demo</p>
 <h3>Inside the Chicago sports desk.</h3>
-<p>Choose a game to see the graphic and caption I published.</p>
+<p>Choose a game to preview the post my publishing workflow created for the final score.</p>
 <form id="sports-form"><label for="game">Choose a game</label>
 <div class="gameControls"><span class="gameSelect"><select id="game" required>
 <option value="" selected disabled>Select a game</option>
 <option value="bears">Bears at Seahawks · Football</option>
 <option value="bulls">Bulls at Knicks · Basketball</option></select></span>
-<button class="btn" type="submit">Show game summary</button></div></form>
+<button class="btn" type="submit">Create game summary</button></div></form>
 <p id="game-status" role="status"></p>
-<div class="gameReveal" id="game-result" inert><div class="gameClip"><div class="demoSplit">
-<img class="archiveGraphic" id="poster" alt="" width="1024" height="1536">
-<div class="caption">
-<p class="label">Social caption</p>
-<p id="social"></p></div></div></div></div>
 <details>
 <summary>How I built it</summary>
-<p>Team and game schedules drive the story queue. Each story keeps its angle, source references, slide copy, and platform captions together through publishing.</p></details></section>
+<p>Team and game schedules drive the story queue. Each story keeps its angle, source references, slide copy, and platform captions together through publishing.</p></details></div>
+<div class="gameReveal" id="game-result" inert><div class="gameClip"><figure class="publishedPost">
+<img class="archiveGraphic" id="poster" alt="" width="1024" height="1536">
+<figcaption>
+<strong class="postByline">312.REPORT</strong><span class="postHandle">@312reports</span>
+<p id="social"></p></figcaption></figure></div></div>
+</div></section>
     </div>
     <section id="more-work" class="wrap section" aria-labelledby="more-work-heading">
       <div class="moreIntro">

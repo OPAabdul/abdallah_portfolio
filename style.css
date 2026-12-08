@@ -538,3 +538,18 @@ textarea { resize: vertical; }
 .gameReveal[inert] { grid-template-rows:0fr }
 .gameClip { min-height:0; overflow:hidden }
 @media(prefers-reduced-motion:reduce){ .gameReveal { transition:none } }
+
+.sportsDesk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.92fr); gap:clamp(24px,5vw,72px); align-items:start; max-width:1050px; margin-inline:auto }
+.deskControls { min-width:0 }
+.deskControls > p:not(.label) { color:var(--copy); margin:.7rem 0 1.25rem }
+.deskControls details { margin-top:1.5rem }
+.sportsDesk .gameClip { min-width:0 }
+.publishedPost { margin:0; border:1px solid #d6d4c9; border-radius:12px; background:#fffdf7; overflow:hidden }
+.publishedPost .archiveGraphic { width:100%; height:auto; max-height:none; aspect-ratio:2/3 }
+.publishedPost figcaption { padding:clamp(16px,2vw,24px); border-top:1px solid var(--line) }
+.postByline { font:800 .9rem var(--sans); letter-spacing:.02em }
+.postHandle { margin-left:.5em; color:var(--copy); font-size:.8rem }
+.publishedPost #social { margin:.55rem 0 0; font:400 1rem/1.55 var(--sans); color:var(--ink) }
+@media(max-width:800px){ .sportsDesk { grid-template-columns:minmax(0,1fr) } .publishedPost { max-width:450px; margin-inline:auto } }
+.sportsDesk .gameReveal { width:100%; max-width:370px; justify-self:center }
+@media(max-width:800px){ .sportsDesk:has(#game-result[inert]) { row-gap:0 } }

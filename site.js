@@ -157,7 +157,7 @@ if ($('game')) {
     const gameLabel = select.selectedOptions[0].textContent;
     const [graphic,description,caption] = games[select.value];
     const result = $('game-result');
-    const split = result.querySelector('.demoSplit');
+    const split = result.querySelector('.publishedPost');
     const preview = new Image();
     preview.src = '../assets/'+graphic+'.webp';
     $('game-status').textContent = 'Loading game summary…';
