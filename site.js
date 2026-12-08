@@ -171,6 +171,7 @@ if (portrait) installPortrait(portrait);
 function installPortrait(frame) {
   const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const photo = frame.querySelector('img');
+  const paper = getComputedStyle(frame).getPropertyValue('--paper').trim();
   const layer = document.createElement('canvas');
   const brush = document.createElement('canvas');
   const ctx = layer.getContext('2d');
@@ -306,9 +307,12 @@ function installPortrait(frame) {
     const w=layer.width,h=layer.height;
     ctx.clearRect(0,0,w,h);
     if (photo.naturalWidth) {
-      const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight);
+      const scale=Math.min(w/photo.naturalWidth,h/photo.naturalHeight);
       const iw=photo.naturalWidth*scale;
-      ctx.drawImage(photo,(w-iw)/2,0,iw,photo.naturalHeight*scale);
+      const ih=photo.naturalHeight*scale;
+      ctx.fillStyle=paper;
+      ctx.fillRect(0,0,w,h);
+      ctx.drawImage(photo,(w-iw)/2,(h-ih)/2,iw,ih);
       frame.classList.add('brushing');
       ctx.globalCompositeOperation='destination-out';
       ctx.drawImage(brush,0,0,w,h);

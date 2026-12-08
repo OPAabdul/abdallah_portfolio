@@ -246,9 +246,9 @@ textarea { resize: vertical; }
   .career-logo[data-brand="312-report"] { max-width: 418px; }
 }
 
-.portraitReveal { display: block; position: relative; }
-.portraitReveal { background:transparent }
-.portraitReveal.brushing { background:transparent url("assets/portrait-spike.webp") center 44% / cover no-repeat }
+.portraitReveal { display:block; position:relative; background:transparent; border-radius:7px }
+.portraitReveal > img { object-fit:contain; object-position:center }
+.portraitReveal.brushing { background:transparent url("assets/portrait-spike.webp") center / contain no-repeat }
 .portraitReveal.brushing > img { opacity:0 }
 
 /* Floating navigation keeps each destination reachable while the page moves. */
@@ -332,7 +332,7 @@ textarea { resize: vertical; }
 }
 .fluidPortrait { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; }
 .fluidEnabled .fluidPortrait { display:block; }
-.fluidEnabled > img, .fluidEnabled .fluidPortrait { transform:scale(1.025); }
+
 
 .foot a[href="#main"] {
   position: fixed;
