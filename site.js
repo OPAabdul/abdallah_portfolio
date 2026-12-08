@@ -1073,75 +1073,130 @@ function installScrollMenu() {
 }
 installScrollMenu();
 
-// Reveal each visible skill row once, independently of its interactive flip.
-if (skillGallery && 'IntersectionObserver' in window) {
-  const entrances = ['translateY(16px)', 'scale(.91)', 'translateX(-16px)', 'translateX(16px)'];
-  const observer = new IntersectionObserver(entries => {
-    let order = 0;
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      if (motion.matches) continue;
-      const group = Number(entry.target.dataset.entrance);
-      entry.target.animate([{opacity:.35, transform:entrances[group]}, {opacity:1, transform:'none'}],
-        {duration:480, delay:55 * (order++ % 4), easing:'cubic-bezier(.2,.75,.25,1)', fill:'backwards'});
-    }
-  }, {threshold:.16});
-  skillGallery.querySelectorAll('.skillGroup').forEach((group, index) => {
-    if (group.dataset.scene) return;
-    group.querySelectorAll('.skillUnit').forEach(unit => {
-      unit.dataset.entrance = index % entrances.length;
-      observer.observe(unit);
-    });
-  });
-}
-
 let stopSkillScene;
+if (skillGallery) installSkillWalkthrough(skillGallery);
 
-// Scenes sit above the real controls and never intercept scrolling, taps, or focus.
-if (skillGallery && 'IntersectionObserver' in window) {
-  const visible = new Set();
-  function playNext() {
-    if (stopSkillScene || motion.matches) return;
-    const marker = [...visible].find(element => {
-      const box = element.getBoundingClientRect();
-      return Math.min(innerHeight,box.bottom) - Math.max(0,box.top) >= box.height * .79;
-    });
-    if (marker) start(marker);
-  }
-  function start(marker, group = marker.closest('.skillGroup')) {
-    visible.delete(marker);
-    watch.unobserve(marker);
-    marker.remove();
+function installSkillWalkthrough(gallery) {
+  const groups = [...gallery.querySelectorAll('.skillGroup')];
+  const title = gallery.querySelector('h2');
+  const bar = document.createElement('div');
+  bar.className = 'tourBar';
+  title.before(bar);
+  const progress = document.createElement('span');
+  const skip = document.createElement('button');
+  skip.type = 'button';
+  skip.textContent = 'View all skills';
+  bar.append(title,progress,skip);
+  const end = document.createElement('div');
+  end.className = 'tourExit';
+  gallery.append(end);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'skillReplayDialog';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Back to all skills';
+  dialog.append(close);
+  gallery.append(dialog);
+  let active = -1;
+  let scheduled = false;
+  const seen = new Set();
+  let restore;
+  let touring = !motion.matches;
+  gallery.classList.toggle('touring',touring);
+  function overview(scroll) {
+    if (!touring) return;
+    touring = false;
     stopSkillScene?.();
-    playSkillScene(group, () => requestAnimationFrame(playNext));
-  }
-  const watch = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio >= .8) visible.add(entry.target);
-      else visible.delete(entry.target);
+    gallery.classList.remove('touring');
+    groups.forEach(group => { group.inert = false; });
+    if (scroll) {
+      gallery.scrollIntoView({block:'start',behavior:'instant'});
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
     }
-    playNext();
-  }, {threshold:.8});
-  skillGallery.querySelectorAll('[data-scene] .skillList').forEach(list => {
-    const marker = document.createElement('span');
-    marker.className = 'sceneTrigger';
-    marker.setAttribute('aria-hidden','true');
-    const group = list.closest('.skillGroup');
-    const heading = group.querySelector('h3');
-    const header = document.createElement('div');
-    header.className = 'sceneHeader';
+    if (!motion.matches) groups.forEach((group,i) => {
+      group.querySelector('h3').animate([{opacity:.1},{opacity:1}],{duration:320,delay:i*50,fill:'backwards'});
+      group.querySelector('.skillList').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:400,delay:200+i*50,fill:'backwards'});
+    });
+  }
+  function sync() {
+    scheduled = false;
+    if (!touring) return;
+    const line = Math.min(innerHeight*.5,innerHeight-100);
+    if (end.getBoundingClientRect().top <= line) { overview(true); return; }
+    let index = 0;
+    for (let i=1;i<groups.length;i++) if (groups[i].getBoundingClientRect().top <= line) index=i;
+    if (index !== active) {
+      stopSkillScene?.();
+      active = index;
+      groups.forEach((group,i) => {
+        group.classList.toggle('tourCurrent',i===index);
+        group.inert = i!==index;
+      });
+      progress.textContent = (index+1)+' of '+groups.length;
+    }
+    const rect = groups[index].getBoundingClientRect();
+    if (!seen.has(index) && rect.top < innerHeight*.65 && rect.bottom > line) {
+      seen.add(index);
+      playSkillScene(groups[index],()=>{});
+    }
+  }
+  function schedule() {
+    if (touring && !scheduled) { scheduled=true; requestAnimationFrame(sync); }
+  }
+  function endReplay() {
+    if (!restore) return;
+    const reset = restore;
+    restore = null;
+    stopSkillScene?.();
+    reset();
+  }
+  function replay(group,button) {
+    if (touring) { playAgain(); return; }
+    if (restore) { playAgain(); return; }
+    const placeholder = document.createElement('div');
+    placeholder.style.height = group.getBoundingClientRect().height+'px';
+    group.before(placeholder);
+    dialog.append(group);
+    dialog.setAttribute('aria-label',group.querySelector('h3').textContent);
+    dialog.showModal();
+    restore = () => {
+      placeholder.replaceWith(group);
+      dialog.close();
+      button.focus({preventScroll:true});
+    };
+    playAgain();
+    function playAgain() {
+      if (restore && stopSkillScene) {
+        // Restart from a clean overview so the previous completion cannot close a new run.
+        endReplay();
+        replay(group,button);
+        return;
+      }
+      stopSkillScene?.();
+      playSkillScene(group,()=>{ if (dialog.open) endReplay(); });
+    }
+  }
+  close.onclick = endReplay;
+  dialog.addEventListener('cancel',event=>{event.preventDefault();endReplay();});
+  skip.onclick = () => overview(true);
+  groups.forEach(group=>{
+    const heading=group.querySelector('h3');
+    const header=document.createElement('div');
+    header.className='sceneHeader';
     heading.before(header);
-    const replay = document.createElement('button');
-    replay.type = 'button';
-    replay.className = 'sceneReplay';
-    replay.textContent = '↻ Replay';
-    replay.setAttribute('aria-label','Replay '+heading.textContent+' animation');
-    header.append(heading,replay);
-    replay.onclick = () => start(marker,group);
-    list.append(marker);
-    watch.observe(marker);
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='sceneReplay';
+    button.textContent='↻ Replay';
+    button.setAttribute('aria-label','Replay '+heading.textContent+' animation');
+    header.append(heading,button);
+    button.onclick=()=>replay(group,button);
   });
+  motion.addEventListener('change',()=>{ if (motion.matches) { endReplay(); overview(false); } });
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  sync();
 }
 
 function playSkillScene(group, onFinish) {
@@ -1245,8 +1300,30 @@ function playSkillScene(group, onFinish) {
     let scale = .18;
     let delay = endTime - 480 + index * 95;
     if (kind === 'recovery') {
-      delay = endTime * .77 + index * 150;
-      x += (index % 3 - 1) * origin.width * .18;
+      if (index === 0) {
+        x = list.getBoundingClientRect().left - box.right - 16;
+        y = 0;
+        scale = 1;
+        delay = endTime * .81;
+      } else {
+        const icon = unit.querySelector('.skillIcon');
+        const target = icon.getBoundingClientRect();
+        const flying = icon.cloneNode(true);
+        flying.classList.add('folderSkill');
+        scene.append(flying);
+        const stage = scene.getBoundingClientRect();
+        flying.style.left = origin.left + origin.width*.5 - stage.left - target.width/2+'px';
+        flying.style.top = origin.top + origin.height*.30 - stage.top - target.height/2+'px';
+        flying.style.width = target.width+'px';
+        flying.style.height = target.height+'px';
+        const dx = target.left + target.width/2 - origin.left - origin.width*.5;
+        const dy = target.top + target.height/2 - origin.top - origin.height*.30;
+        const launch = endTime*.54 + (index-1)*330;
+        animate(flying,[{opacity:0,transform:'translateY(8px) scale(.5)'},{opacity:1,transform:'translateY(-16px)',offset:.22},{opacity:1,transform:'translate('+dx+'px,'+dy+'px)',offset:.9},{opacity:0,transform:'translate('+dx+'px,'+dy+'px)'}],920/pace,launch/pace);
+        x = y = 0;
+        scale = 1;
+        delay = launch + 790;
+      }
     } else if (kind === 'agent') {
       x += (index % 2 ? 1 : -1) * origin.width / 2;
     } else if (kind === 'phone' && index < 3) {

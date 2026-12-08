@@ -856,3 +856,20 @@ textarea { resize: vertical; }
 .scenePlaying .skillScene { background:transparent }
 .scenePlaying > .phoneSkillDetail { visibility:hidden }
 .skillGallery:has(.scenePlaying) .connection { visibility:hidden }
+.tourBar { display:flex; align-items:center; gap:12px; background:var(--tint); z-index:5 }
+.tourBar h2 { margin-right:auto }
+.tourBar span,.tourBar button { display:none }
+.touring .tourBar { position:sticky; top:64px; padding-block:8px }
+.touring .tourBar h2 { margin-block:0 }
+.touring .tourBar span,.touring .tourBar button { display:block; font-size:.8rem }
+.tourBar button,.skillReplayDialog > button { min-height:44px; cursor:pointer; background:transparent; border:0; color:#254c81; font-weight:650 }
+.touring .skillGroup { min-height:calc(100svh - 110px); box-sizing:border-box; opacity:0; transition:opacity .32s ease }
+.touring .tourCurrent { opacity:1 }
+.skillGallery { scroll-margin-top:78px }
+.skillReplayDialog { width:min(90vw,980px); max-height:80svh; overscroll-behavior:contain; box-sizing:border-box; padding:clamp(14px,3vw,32px); background:var(--tint); color:var(--ink); border:1px solid var(--line); border-radius:14px }
+.skillReplayDialog::backdrop { background:#f7f5edeb }
+.skillReplayDialog .skillGroup { padding-bottom:0 }
+.skillReplayDialog .sceneHeader { align-items:center }
+.folderSkill { position:absolute; pointer-events:none; z-index:2 }
+@media(max-width:650px) { .touring .tourBar { top:58px } .tourBar { gap:8px } .skillReplayDialog { width:95vw } }
+.touring .tourExit { height:55svh }
