@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Explore VolleyRank, ClipBot, 312.REPORT, and selected interface work by Abdallah Alishah.">
+  <meta property="og:title" content="Projects &amp; Demos | Abdallah Alishah">
+  <meta property="og:description" content="Explore VolleyRank, ClipBot, 312.REPORT, and selected interface work by Abdallah Alishah.">
+  <title>Projects &amp; Demos | Abdallah Alishah</title>
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="../site.js"></script>
+</head>
+<body data-page="projects">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="../" aria-label="Abdallah Alishah, homepage"><span class="mark" aria-hidden="true">Aa</span><span>Abdallah Alishah</span></a>
+      <nav aria-label="Main navigation">
+          <a href="../">Experience &amp; skills</a>
+          <a href="../projects/" aria-current="page">Projects</a>
+          <a href="../about/">About &amp; contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+
+    <div id="work" class="wrap">
+      <header class="pageHead">
+<p class="eyebrow">Independent work</p>
+<h1>Projects <em>&amp; demos.</em></h1></header>
+      <article class="featured" aria-labelledby="featured-name">
+        <div class="featureText">
+<p class="eyebrow">Mobile app · Solo founder</p>
+<h2 id="featured-name">VolleyRank</h2>
+          <p>I built an iOS app where volleyball players can find each other, vouch for teammates, and rate people they’ve shared a court with.</p>
+          <span class="status">Launched on the App Store</span>
+          <a class="btn" href="../volleyrank/">Explore VolleyRank <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="featureArt">
+<div class="film volley" data-film="volley">
+          <video muted playsinline loop preload="none" aria-label="VolleyRank courtside film"></video>
+          <button type="button" class="motion" aria-label="Pause VolleyRank courtside film" data-label="VolleyRank courtside film" hidden>Ⅱ</button>
+        </div>
+          <div class="phone">
+<img src="../assets/player-search.jpg" alt="VolleyRank Player Rankings screen with a Search players field, filters, and player results" width="222" height="480"></div>
+        </div>
+      </article>
+      <div class="projects">
+<article class="project">
+<div class="film clips projectFilm" data-film="clips">
+<video muted playsinline loop preload="none" aria-label="ClipBot editing film"></video>
+<button type="button" class="motion" aria-label="Pause ClipBot editing film" data-label="ClipBot editing film" hidden>Ⅱ</button></div>
+<div class="projectInfo">
+<p class="label">Desktop software</p>
+<h3>ClipBot</h3>
+<p>From hours of live streams to short, scored clips with captions and an editor for the final cut.</p>
+<button class="inklink" aria-controls="clip-panel" aria-expanded="false">Explore ClipBot <span>+</span></button></div></article>
+<article class="project">
+<div class="film sports projectFilm" data-film="sports">
+<video muted playsinline loop preload="none" aria-label="Chicago sports film"></video>
+<button type="button" class="motion" aria-label="Pause Chicago sports film" data-label="Chicago sports film" hidden>Ⅱ</button></div>
+<div class="projectInfo">
+<p class="label">Sports publishing</p>
+<h3>312.REPORT</h3>
+<p>A Chicago sports newsroom that turns game results into headlines, graphics, and social copy.</p>
+<button class="inklink" aria-controls="sports-panel" aria-expanded="false">Explore 312.REPORT <span>+</span></button></div></article></div>
+<section id="clip-panel" hidden class="panel">
+<p class="label">Portfolio demo</p>
+<h3>From stream to short.</h3>
+<p>A rolling two-minute capture gives ClipBot context before a chat spike. It transcribes the audio, scores candidate moments, and prepares a vertical edit for review.</p>
+<div class="demoSplit">
+<div>
+<button id="run" class="btn">Run sample clip</button>
+<ol class="pipeline">
+<li>Capture stream</li>
+<li>Validate moment</li>
+<li>Transcribe audio</li>
+<li>Score clip</li>
+<li>Prepare captions</li></ol><span id="run-status" role="status"></span></div>
+<div class="clipOutput">
+<img src="../assets/clipbot.jpg" loading="lazy" alt="ClipBot desktop review queue showing pipeline stages and accepted clips">
+<video id="sample" controls playsinline preload="none" hidden src="../assets/clip-sample.mp4" aria-label="Captioned ClipBot gameplay excerpt"></video></div></div>
+<h4>Stream monitor</h4>
+<p id="stream-status" aria-live="polite">Loading stream snapshot…</p>
+<div id="streams"></div>
+<details>
+<summary>How I built it</summary>
+<p>FFmpeg handles capture and framing. MLX Whisper produces the transcript, and Qwen scores moments for review. Separate processing queues and a 100 GB media cap keep the desktop workload bounded.</p></details></section>
+<section class="panel" id="sports-panel" hidden>
+<p class="label">Portfolio demo</p>
+<h3>Inside the Chicago sports desk.</h3>
+<p>Pick a result from the published story archive to see the headline, stat treatment, and caption that went with it.</p>
+<label for="game">Choose a game</label>
+<select id="game">
+<option value="bears">Bears at Seahawks · Football</option>
+<option value="bulls">Bulls at Knicks · Basketball</option></select>
+<div class="demoSplit">
+<div class="scorePoster" id="poster"><small>312.REPORT</small><strong id="stat"></strong><b id="headline"></b></div>
+<div class="caption">
+<p class="label">Social caption</p>
+<p id="social"></p></div></div>
+<details>
+<summary>How I built it</summary>
+<p>Team and game schedules drive the story queue. Each story keeps its angle, source references, slide copy, and platform captions together through publishing.</p></details></section>
+    </div>
+<section class="wrap section">
+<div class="heading">
+<h2>More work</h2>
+<p class="sectionIntro">Anonymized client websites and a Fire TV launcher I built for home.</p></div>
+<div class="clients">
+<article class="client">
+<div class="study medical" aria-label="Anonymized interface study">
+<div class="windowTop"><i></i><i></i><i></i></div><small>Medical referrals</small><b>Send a referral</b>
+<div class="studyline"></div>
+<div class="studybutton"></div></div>
+<h4>Medical referrals</h4>
+<p>A shorter path from a care team’s question to the referral form. The mobile site keeps appointment requests and clinical resources close at hand.</p>
+<details>
+<summary>Referral design</summary>
+<p>Providers need to act quickly, while families may arrive looking for information. I gave the referral its own route and a persistent navigation link, and kept the homepage focused on the services and settings for care.</p></details>
+<details>
+<summary>View original design detail</summary>
+<img class="designDetail" src="../assets/detail-medical.jpg" alt="Care services headline beside a clinician and patient" loading="lazy"></details></article>
+<article class="client">
+<div class="study wash" aria-label="Anonymized interface study">
+<div class="windowTop"><i></i><i></i><i></i></div><small>Car wash</small><b>Choose your wash</b>
+<div class="studyline"></div>
+<div class="studybutton"></div></div>
+<h4>Car wash</h4>
+<p>A location page organized around wash options and what drivers need before they arrive.</p>
+<details>
+<summary>View original design detail</summary>
+<img class="designDetail" src="../assets/detail-wash.jpg" alt="Wheel detail beside a menu of wash services" loading="lazy"></details></article>
+<article class="client">
+<div class="study build" aria-label="Anonymized interface study">
+<div class="windowTop"><i></i><i></i><i></i></div><small>Home builder</small><b>Plan your project</b>
+<div class="studyline"></div>
+<div class="studybutton"></div></div>
+<h4>Home builder</h4>
+<p>A guided inquiry turns a rough idea into a more useful first conversation about a build.</p>
+<details>
+<summary>View original design detail</summary>
+<img class="designDetail" src="../assets/detail-build.jpg" alt="Serif headline over a close-up of a woodworker’s bench" loading="lazy"></details></article>
+<article class="client">
+<div class="study clean" aria-label="Anonymized interface study">
+<div class="windowTop"><i></i><i></i><i></i></div><small>Dry cleaner</small><b>Garment care</b>
+<div class="studyline"></div>
+<div class="studybutton"></div></div>
+<h4>Dry cleaner</h4>
+<p>A neighborhood service site that makes garment care, alterations, and laundry easy to browse.</p>
+<details>
+<summary>View original design detail</summary>
+<img class="designDetail" src="../assets/detail-clean.jpg" alt="Garment care headline and a shirt on a wooden hanger" loading="lazy"></details></article></div>
+<article class="homier">
+<img src="../assets/homier.png" width="115" alt="Homier Fire TV launcher banner" loading="lazy">
+<div>
+<h3>Homier</h3>
+<p>A Fire TV home screen I built for my own living room. Live sports, favorite apps, and recently used apps are a few remote clicks away.</p></div></article></section>
+  </main>
+  <footer>
+<div class="wrap foot">
+    <span>Abdallah Alishah <span class="footLocation">· Chicago, Illinois</span></span>
+    <a href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div></footer>
+</body>
+</html>

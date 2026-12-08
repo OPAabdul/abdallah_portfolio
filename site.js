@@ -3,6 +3,22 @@ const $ = (id) => document.getElementById(id);
 const root = new URL('.', document.currentScript.src);
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// Keep bookmarks from the original single-page portfolio working on both hosts.
+function followMovedSection() {
+  if (document.body.dataset.page !== 'career') return;
+  const destinations = {
+    '#work': 'projects/',
+    '#clip-panel': 'projects/#clip-panel',
+    '#sports-panel': 'projects/#sports-panel',
+    '#about': 'about/',
+    '#contact': 'about/#contact'
+  };
+  const destination = destinations[location.hash];
+  if (destination) location.replace(new URL(destination, root));
+}
+followMovedSection();
+window.addEventListener('hashchange', followMovedSection);
+
 function mountFilm(frame) {
   const video = frame.querySelector('video');
   const control = frame.querySelector('button.motion');
@@ -48,6 +64,15 @@ for (const trigger of document.querySelectorAll('button[aria-controls]')) {
     }
   });
 }
+function openLinkedDemo() {
+  const id = location.hash.slice(1);
+  if (id !== 'clip-panel' && id !== 'sports-panel') return;
+  const panel = $(id);
+  if (panel && panel.hidden) document.querySelector('[aria-controls="' + id + '"]').click();
+}
+window.addEventListener('hashchange', openLinkedDemo);
+window.addEventListener('load', openLinkedDemo);
+
 if ($('vouch')) {
   const form = $('rate');
   const rank = form.elements.rank;
