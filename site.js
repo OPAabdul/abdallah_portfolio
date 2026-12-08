@@ -835,7 +835,7 @@ function installScrollMenu() {
   }
   let ready = false;
   let gathering;
-  const ease = 'cubic-bezier(.22,.7,.22,1)';
+  const ease = 'cubic-bezier(.37,.03,.22,1)';
   function sync() {
     const next = intro.getBoundingClientRect().bottom <= 64;
     if (next === folded) return;
@@ -857,6 +857,9 @@ function installScrollMenu() {
     display(folded && links.contains(document.activeElement));
     if (animate) {
       const layer = gathering;
+      if (folded) group.animate([
+        {opacity:0}, {opacity:0, offset:.32}, {opacity:1}
+      ], {duration:640, easing:'ease-in-out'});
       items.forEach((item,i) => {
         const after = item.getBoundingClientRect();
         const row = folded ? after : before[i];
@@ -867,7 +870,10 @@ function installScrollMenu() {
         const dy = row.top+row.height/2-(pill.top+pill.height/2);
         const end = {transform:`translate(${dx}px,${dy}px) scale(.18,.28)`,opacity:0};
         const full = {transform:'none',opacity:1};
-        const move = moving.animate(folded ? [full,end] : [end,full],{duration:400,delay:i*36,easing:ease,fill:'both'});
+        const glide = {transform:`translate(${dx*.54}px,${dy*.38}px) scale(.79,.85)`,opacity:.88};
+        const move = moving.animate(folded ? [full,glide,end] : [end,glide,full],{
+          duration:610,delay:i*28,easing:ease,fill:'both'
+        });
         move.onfinish = () => {
           if (folded && i===items.length-1) layer.remove();
           if (!folded) move.cancel();
