@@ -113,30 +113,6 @@ if ($('run')) {
   const sample = $('sample');
   const steps = [...document.querySelectorAll('.pipeline li')];
   let revision = 0;
-  // Load public channel icons only once the demo opens. Initials also work offline.
-  const loadAvatars = async () => {
-    for (const choice of choices.querySelectorAll('input')) {
-      try {
-        const response = await fetch('https://decapi.me/twitch/avatar/'+choice.value, {referrerPolicy:'no-referrer'});
-        if (!response.ok) continue;
-        const url = new URL((await response.text()).trim());
-        if (url.protocol !== 'https:' || !url.hostname.endsWith('.jtvnw.net')) continue;
-        const image = new Image();
-        image.alt = '';
-        image.referrerPolicy = 'no-referrer';
-        image.src = url.href;
-        await image.decode();
-        choice.parentElement.querySelector('.clipAvatar').replaceChildren(image);
-      } catch { /* Keep the channel initials when the avatar is unavailable. */ }
-    }
-  };
-  const avatarObserver = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      avatarObserver.disconnect();
-      loadAvatars();
-    }
-  });
-  avatarObserver.observe(choices);
   choices.onchange = () => {
     revision++;
     sample.pause();

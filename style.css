@@ -755,7 +755,7 @@ textarea { resize: vertical; }
 .clipPicker legend { font-weight:700; margin-bottom:.6rem }
 .clipPicker > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
 .clipChoice { position:relative; display:flex; flex-direction:column; gap:12px; padding:18px; min-width:0; border:1px solid #596573; border-radius:12px; background:linear-gradient(155deg,#334452,#111a26 85%); color:#f6f8fb; cursor:pointer; overflow-wrap:anywhere; transition:border-color .2s,box-shadow .2s }
-.clipChoice input { position:absolute; top:14px; right:12px; accent-color:#bb83ff }
+.clipChoice input { position:absolute; width:1px; height:1px; margin:0; padding:0; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
 .clipIdentity { display:flex; align-items:center; gap:9px; padding-right:20px; line-height:1.25 }
 .clipIdentity small,.clipField small { display:block; font-size:.78rem; color:#c3cedd }
 .clipAvatar { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:#111a26; color:#bb83ff; font-weight:800; font-size:.83rem; overflow:hidden }
@@ -791,3 +791,11 @@ textarea { resize: vertical; }
   .homier { grid-template-columns:auto minmax(0,1fr); align-items:start }
   .tvPreview { grid-column:1/-1 }
 }
+
+.clipChoice { transition:transform .26s ease,border-color .25s ease,box-shadow .25s ease }
+.clipScore { display:flex; gap:.28em; align-items:baseline; flex-wrap:wrap }
+.clipSelected { margin-left:auto; color:#dfbdff; font-weight:700; opacity:0; transform:translateY(4px); transition:opacity .25s ease,transform .25s ease }
+.clipChoice:has(:checked) .clipSelected { opacity:1; transform:none }
+.clipChoice:has(:focus-visible) { outline:2px solid #f6f3ff; outline-offset:4px }
+@media(hover:hover) and (pointer:fine) { .clipChoice:hover { transform:translateY(-3px) } }
+@media(prefers-reduced-motion:reduce) { .clipChoice,.clipSelected { transition:none } .clipChoice:hover { transform:none } }
