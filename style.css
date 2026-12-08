@@ -56,9 +56,14 @@ em { font-weight: 400; color: var(--blue); }
 .proofInner { display: grid; grid-template-columns: minmax(104px, .47fr) 3fr; align-items: center; padding-block: clamp(17px, 1.8vw, 28px); gap: 1.5rem; }
 .proofInner .eyebrow { color: #4d6055; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.metrics div { display: flex; flex-direction: column-reverse; justify-content: end; border-left: 1px solid #c7ccbf; padding-left: clamp(13px, 2.5vw, 44px); }
-.metrics dd { font: 400 clamp(29px, 2.55vw, 41px)/1.03 var(--serif); letter-spacing: -.055em; }
-.metrics dt { margin-top: .34rem; font-size: 13px; line-height: 1.35; color: var(--copy); }
+.metric { appearance:none; min-width:0; padding:0 0 0 clamp(13px,2.5vw,44px); border:0; border-left:1px solid #c7ccbf; background:transparent; text-align:left; perspective:800px; }
+.metricTurn { display:grid; height:100%; transform-style:preserve-3d; transition:transform .32s ease-in-out; }
+.metric[aria-expanded="true"] .metricTurn { transform:rotateY(180deg); }
+.metricFront,.metricBack { grid-area:1/1; align-self:center; backface-visibility:hidden; }
+.metricFront strong { display:block; font:400 clamp(29px,2.55vw,41px)/1.03 var(--serif); letter-spacing:-.035em; }
+.metricFront small,.metricBack { color:var(--copy); font:400 13px/1.4 var(--sans); }
+.metricFront small { display:block; margin-top:.34rem; }
+.metricBack { transform:rotateY(180deg); }
 .careerGrid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 84px); padding-block: clamp(42px, 4.6vw, 70px); align-items: start; }
 .careerGrid h2 { margin-bottom: 1.5rem; }
 .job { padding: 23px 0; border-top: 1px solid var(--line); }
@@ -196,10 +201,10 @@ textarea { resize: vertical; }
   .proofInner .eyebrow { margin-bottom: 10px; font-size: 10px; }
   .proofInner br { display: none; }
   .metrics { gap: 8px; }
-  .metrics div { padding-left: 10px; }
-  .metrics div:first-child { padding: 0; border: 0; }
-  .metrics dt { font-size: 11px; }
-  .metrics dd { font-size: 30px; }
+  .metric { padding-left: 10px; }
+  .metric:first-child { padding: 0; border: 0; }
+  .metricFront small, .metricBack { font-size: 11px; }
+  .metricFront strong { font-size: 30px; }
   .careerGrid, .featured, .projects, .demoSplit, .caseStory, .ratingDemo, .contact { grid-template-columns: minmax(0,1fr); }
   .job { padding: 17px 0; }
   .careerGrid h2 { margin-bottom: 1rem; }
@@ -296,14 +301,6 @@ textarea { resize: vertical; }
 .skillsRail { margin-top: 36px; border-radius: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
 .skillsRail h2 { grid-column: 1/-1; }
 .chapterRail { display:none; }
-.metrics details { position: relative; margin: 0; padding: 0; border: 0; }
-.metrics summary { cursor: pointer; list-style: none; width: fit-content; display: flex; align-items: center; gap: .4rem; font: inherit; letter-spacing: -.035em; }
-.metrics summary::-webkit-details-marker { display: none; }
-.metrics summary::after { content: ''; width: 6px; height: 6px; border: solid var(--blue); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.metrics details[open] summary::after { transform: rotate(225deg); }
-.metrics details p { position: absolute; z-index: 5; bottom: 100%; left: -5px; width: min(220px,78vw); padding: 13px; border-radius: 9px; background: var(--ink); color: white; font: 14px/1.4 var(--sans); letter-spacing: normal; animation: metricLift .2s ease-out; }
-.metrics div:last-child details p { left:auto; right:0; }
-@keyframes metricLift { from { opacity: 0; transform: translateY(8px); } }
 @media(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
   .animatedChapter { min-height: 145vh; }
   .animatedChapter .chapterStage { position: sticky; top: 84px; height: calc(100vh - 100px); }

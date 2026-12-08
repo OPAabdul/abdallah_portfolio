@@ -407,10 +407,15 @@ function layoutCareer() { configureChapters(); queueCareer(); }
 addEventListener('resize', layoutCareer);
 allowChapters.addEventListener('change', layoutCareer);
 layoutCareer();
-for (const detail of document.querySelectorAll('.metrics details')) {
-  detail.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') detail.open = true; });
-  detail.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') detail.open = false; });
-  detail.addEventListener('keydown', event => { if (event.key === 'Escape') detail.open = false; });
+for (const metric of document.querySelectorAll('.metric')) {
+  const reveal = open => metric.setAttribute('aria-expanded',String(open));
+  metric.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') reveal(true); });
+  metric.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') reveal(false); });
+  metric.addEventListener('click', e => {
+    if (e.pointerType !== 'mouse') reveal(metric.getAttribute('aria-expanded') !== 'true');
+  });
+  metric.addEventListener('blur', () => reveal(false));
+  metric.addEventListener('keydown', e => { if (e.key === 'Escape') reveal(false); });
 }
 
 // Limit wheel travel through the sticky chapters without queuing momentum.
