@@ -810,3 +810,44 @@ if (backToTop) {
     window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   });
 }
+
+function installScrollMenu() {
+  const bar = document.querySelector('.header .nav');
+  const intro = document.querySelector('.careerLead,.pageHead,.aboutLead,.caseHead');
+  if (!bar || !intro) return;
+  const links = bar.querySelector('nav');
+  const group = document.createElement('div');
+  group.className = 'menuGroup';
+  links.before(group);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'menuToggle';
+  toggle.textContent = '☰  Menu';
+  links.id = 'page-navigation';
+  toggle.setAttribute('aria-controls',links.id);
+  group.append(toggle,links);
+  let folded = false;
+  function display(open) {
+    group.classList.toggle('menuOpen',open);
+    links.inert = folded && !open;
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  function sync() {
+    const next = intro.getBoundingClientRect().bottom <= 64;
+    if (next === folded) return;
+    folded = next;
+    bar.classList.toggle('navFolded',folded);
+    display(folded && links.contains(document.activeElement));
+  }
+  toggle.addEventListener('click',() => display(!group.classList.contains('menuOpen') || matchMedia('(hover:hover)').matches));
+  group.addEventListener('pointerenter',e => { if (folded && e.pointerType === 'mouse') display(true); });
+  group.addEventListener('pointerleave',() => { if (!links.contains(document.activeElement)) display(false); });
+  group.addEventListener('focusout',e => { if (!group.contains(e.relatedTarget)) display(false); });
+  group.addEventListener('keydown',e => { if (folded && e.key === 'Escape') { toggle.focus(); display(false); } });
+  document.addEventListener('pointerdown',e => { if (folded && !group.contains(e.target)) display(false); });
+  addEventListener('scroll',sync,{passive:true});
+  addEventListener('resize',sync);
+  addEventListener('pageshow',sync);
+  sync();
+}
+installScrollMenu();

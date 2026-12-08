@@ -572,3 +572,29 @@ textarea { resize: vertical; }
 @keyframes newsScan { to { transform:rotate(360deg) } }
 @keyframes deskArrive { from { opacity:.4; transform:translateY(3px) } }
 @media(prefers-reduced-motion:reduce){ .deskStep *, .deskStep::after { animation:none!important; transition:none!important } }
+
+.menuGroup { position:relative; align-self:center; pointer-events:auto }
+.menuToggle { display:none; min-height:42px; padding:8px 16px; color:var(--ink); background:#fffdf6; border:1px solid var(--line); border-radius:99px; font:650 14px var(--sans); cursor:pointer }
+.nav .brand { overflow:hidden }
+.nav .brand > span:last-child { display:inline-block; white-space:nowrap; max-width:13em; opacity:1; transition:max-width .36s ease,opacity .25s ease,transform .36s ease }
+.nav.navFolded { flex-direction:row; align-items:center; justify-content:space-between }
+.navFolded .brand:not(:hover):not(:focus-visible) { gap:0; padding-right:4px }
+.navFolded .brand:not(:hover):not(:focus-visible) > span:last-child { max-width:0; opacity:0; transform:translateX(-10px) }
+.navFolded .menuToggle { display:block; position:relative; z-index:1 }
+.navFolded .menuGroup nav { position:absolute; top:100%; right:0; width:max-content; max-width:calc(100vw - 28px); flex-direction:column; align-items:stretch; gap:4px; padding-top:6px; opacity:0; transform:translateY(-8px) scale(.96); transform-origin:top right; pointer-events:none; visibility:hidden; transition:opacity .22s,transform .28s ease,visibility 0s .28s }
+.navFolded .menuOpen nav { opacity:1; transform:none; visibility:visible; pointer-events:auto; transition-delay:0s }
+.navFolded .menuGroup nav a { min-height:40px; padding:8px 14px }
+@media(max-width:650px){ .menuGroup { width:100% } .navFolded .menuGroup { width:auto } }
+@media(min-width:801px){
+  #sports-panel { padding:clamp(16px,2vh,28px) clamp(20px,3vw,40px) }
+  .sportsDesk { grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr); gap:clamp(24px,4vw,58px); max-width:980px }
+  .sportsDesk .gameReveal { max-width:clamp(220px,calc((100svh - 235px)*.56),330px) }
+  .deskControls > p:not(.label) { margin:.35rem 0 .65rem }
+  .deskProcess { margin-top:.85rem; padding-top:.75rem }
+  .deskSteps { margin-top:.6rem }
+  .deskStep { padding-bottom:8px; gap:9px }
+  .deskStep p { font-size:13px }
+  .publishedPost figcaption { padding:12px 15px }
+  .publishedPost #social { font-size:14px; line-height:1.42 }
+}
+@media(prefers-reduced-motion:reduce){ .nav .brand > span:last-child,.navFolded .menuGroup nav { transition:none } }
