@@ -355,3 +355,15 @@ textarea { resize: vertical; }
     transition:transform .24s ease-out;
   }
 }
+
+@media (min-width: 901px) {
+  .careerLead { grid-template-columns:minmax(0,1fr) minmax(0,.93fr); gap:clamp(30px,4vw,64px); }
+  .careerLead .portraitReveal { --portrait-zoom:1.95; }
+  .careerLead .portraitReveal > img { height:clamp(345px,35vw,510px); }
+  .careerLead .portraitReveal > img:first-child,
+  .careerLead .portraitReveal > .racingLayer {
+    transform-origin:center top;
+    transform:translate(var(--head-x,0px),var(--head-y,0px)) scale(calc(1.025 * var(--portrait-zoom)));
+  }
+  .careerLead .fluidPortrait { transform-origin:center top; }
+}
