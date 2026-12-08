@@ -479,7 +479,7 @@ function drawPhoneChapter(chapter, top) {
   const artWidth = art.clientWidth;
   const cardWidth = cards[0].offsetWidth;
   const gap = Math.min(14, artWidth * .035);
-  const lane = founder ? cardWidth + gap : Math.min(190, chapter.phoneHeight * .24);
+  const lane = founder ? cards[0].offsetHeight * 1.10 + gap + 12 : Math.min(190, chapter.phoneHeight * .24);
   const heading = chapter.querySelector('.jobTop h3');
   const role = chapter.querySelector('.roleName');
   const centers = [heading,role].map(label => (chapter.clientWidth - label.offsetWidth) / 2);
@@ -489,11 +489,11 @@ function drawPhoneChapter(chapter, top) {
     const enter = smoothPhase((phase - index) / .36);
     const park = smoothPhase((phase - index - .58) / .42);
     const slot = cards.length === 1 ? 0 : index - 1;
-    const spread = founder ? cardWidth + gap : Math.min(artWidth * .24, 95);
-    const x = side * distance * (1 - enter) + slot * spread * (founder ? 1 : park);
+    const spread = founder ? Math.min(cardWidth * .42, (artWidth - cardWidth) / 2 - gap) : Math.min(artWidth * .24, 95);
+    const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    card.style.setProperty('--card-y', ((1 - park) * lane + (founder ? 0 : Math.abs(slot) * park * 12)) + 'px');
-    card.style.setProperty('--card-angle', (founder ? 0 : slot * park * 6) + 'deg');
+    card.style.setProperty('--card-y', ((1 - park) * lane + Math.abs(slot) * park * 12) + 'px');
+    card.style.setProperty('--card-angle', (slot * park * 6) + 'deg');
     card.style.visibility = phase <= index ? 'hidden' : '';
 
   });

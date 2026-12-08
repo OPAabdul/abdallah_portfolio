@@ -711,8 +711,11 @@ textarea { resize: vertical; }
 }
 @media(prefers-reduced-motion:reduce) { .nav.navFolded .brand { transition:none } }
 
-@media(max-width:949px) and (prefers-reduced-motion:no-preference) {
-  #founder .productStack figure.brandFace { width:min(30%,170px) }
+@media(max-width:949px) and (prefers-reduced-motion:reduce) {
+  #founder .productStack { grid-template-columns:1fr }
+  #founder .productStack figure.brandFace { grid-area:1/1; width:min(45%,170px) }
+  #founder .brandFace:first-child { transform:translate(-42%,7%) rotate(-6deg) }
+  #founder .brandFace:last-child { transform:translate(42%,7%) rotate(6deg) }
 }
 
 .chapter .employerArt { position:relative; background:transparent; container-type:inline-size }
