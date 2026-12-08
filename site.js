@@ -1,3 +1,4 @@
+const portfolioScriptURL = document.currentScript.src;
 'use strict';
 const $ = (id) => document.getElementById(id);
 const root = new URL('.', document.currentScript.src);
@@ -372,7 +373,7 @@ function installPortrait(frame) {
   let artReady = false;
   const artwork = new Image();
   artwork.onload = () => { artReady=true; scheduleDemo(); };
-  artwork.src = new URL('assets/portrait-spike.webp', document.querySelector('script[src$="site.js"]').src).href;
+  artwork.src = new URL('assets/portrait-spike.webp', portfolioScriptURL).href;
   function scheduleDemo(elapsed=0) {
     clearTimeout(idleTimer);
     if (!firstSweep && matchMedia("(pointer:coarse)").matches) return;
