@@ -1486,9 +1486,10 @@ function installGameRoom(screen) {
   function open(button,label,network,page,rect) {
     opener = button;
     crop(detail,page,rect);
+    detail.style.setProperty('--art-ratio',String(rect[2]/rect[3]));
     detail.style.aspectRatio = rect[2]+'/'+rect[3];
     dialog.querySelector('h4').textContent = label;
-    watch.textContent = network ? 'Watch this game on '+network : 'Open '+label;
+    watch.textContent = network ? 'Watch on '+network : 'Open '+label;
     dialog.showModal();
     placePrompt();
     watch.focus({preventScroll:true});
