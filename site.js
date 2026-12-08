@@ -419,7 +419,7 @@ function installPortrait(frame) {
 const chapters = [...document.querySelectorAll('.chapter')];
 const railLinks = [...document.querySelectorAll('.chapterRail a')];
 const allowChapters = matchMedia('(min-width: 950px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)');
-const phoneMotion = matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
+const phoneMotion = matchMedia('(max-width:949px) and (prefers-reduced-motion:no-preference)');
 const clampUnit = value => Math.max(0, Math.min(1, value));
 function smoothPhase(value) {
   const t = clampUnit(value);
@@ -431,20 +431,21 @@ function drawPhoneChapter(chapter, top) {
   const figures = [...art.querySelectorAll('.productStack > figure')];
   const cards = figures.length ? figures : [art];
   const side = ['qualtrics','discover'].includes(chapter.id) ? 1 : -1;
-  const stride = Math.max(175, Math.min(innerHeight * .34, 310));
-  // Begin the entrance as soon as the artwork reaches the viewport.
-  const artInset = chapter.clientTop + art.offsetTop + parseFloat(getComputedStyle(chapter).paddingTop);
-  const phase = (innerHeight - top - artInset) / stride;
+  const stride = chapter.phoneStride;
+  // Only the untransformed article controls playback, including on reverse scroll.
+  const phase = (chapter.phoneStart - top) / stride;
   const distance = innerWidth + 40;
   cards.forEach((card, index) => {
-    const enter = smoothPhase((phase - index) / .43);
-    const park = smoothPhase((phase - index - .59) / .41);
+    const enter = smoothPhase((phase - index) / .36);
+    const park = smoothPhase((phase - index - .58) / .42);
     const slot = cards.length === 1 ? 0 : index - 1;
     const spread = Math.min(art.clientWidth * .24, 95);
     const x = side * distance * (1 - enter) + slot * spread * park;
     card.style.setProperty('--card-x', x + 'px');
-    card.style.setProperty('--card-y', ((1 - park) * 62 + Math.abs(slot) * park * 12) + 'px');
+    card.style.setProperty('--card-y', ((1 - park) * Math.min(190, innerHeight * .24) + Math.abs(slot) * park * 12) + 'px');
     card.style.setProperty('--card-angle', slot * park * 6 + 'deg');
+    card.style.visibility = phase <= index ? 'hidden' : '';
+
   });
   const start = cards.length - .48;
   const arrive = smoothPhase((phase - start) / .45);
@@ -466,10 +467,15 @@ function configureChapters() {
   for (const chapter of chapters) {
     if (phoneMotion.matches) {
       const count = chapter.querySelectorAll('.productStack > figure').length || 1;
-      const stride = Math.max(175, Math.min(innerHeight * .34, 310));
-      chapter.style.setProperty('--runway', Math.max(0, stride * (count + .8) - innerHeight + 180) + 'px');
+      chapter.phoneStride = Math.max(205, Math.min(innerHeight * .38, 330));
+      // Reserve the arrival lane beneath the parked deck. Start the first slide
+      // when that lane, rather than just the section border, is visible.
+      chapter.phoneStart = innerHeight - Math.min(190, innerHeight * .24) - 70;
+      const travel = chapter.phoneStride * (count + .65);
+      chapter.style.setProperty('--runway', Math.max(0,travel - chapter.phoneStart + 74) + 'px');
     } else {
       chapter.style.removeProperty('--runway');
+      chapter.querySelectorAll('.productStack > figure,.chapterArt').forEach(el => el.style.removeProperty('visibility'));
     }
     const content = chapter.querySelector('.chapterCopy');
     chapter.classList.toggle('animatedChapter', allowChapters.matches && content.offsetHeight < innerHeight - 180);
@@ -584,7 +590,7 @@ for (const deck of document.querySelectorAll('.productStack')) {
   let pendingPoint = null;
 
   function selectCard(card) {
-    if (matchMedia('(max-width:760px)').matches) {
+    if (matchMedia('(max-width:949px)').matches) {
       order.splice(order.indexOf(card),1);
       order.push(card);
       rankCards();

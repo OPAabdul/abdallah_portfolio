@@ -302,7 +302,7 @@ textarea { resize: vertical; }
   .chapterRail span { position:absolute; left:100%; white-space:nowrap; padding:2px 7px; opacity:0; transform:translateX(-8px); transition:opacity .24s ease, transform .32s cubic-bezier(.22,.61,.36,1); pointer-events:none; }
   .chapterRail a:is(:hover,:focus-visible) span { opacity:1; transform:translateX(0); }
 }
-@media(max-width: 760px) {
+@media(max-width: 949px) {
   .chapter .chapterStage { display:flex; flex-direction:column; align-items:stretch; gap:18px; }
   .chapter:nth-of-type(even) .chapterArt { order:0; }
   .chapterArt { height:190px; }
@@ -627,16 +627,15 @@ textarea { resize: vertical; }
 @media(min-width:651px){ .navFolded .menuGroup { position:fixed; right:max(16px,env(safe-area-inset-right)); top:16px } }
 @media(prefers-reduced-motion:reduce){ .navFolded .menuGroup nav, .navFolded .menuGroup nav a { transition:none } }
 
-@media(max-width:760px) {
+@media(max-width:949px) {
   .chapter { overflow-x:clip }
   .chapter .chapterArt { order:0; }
   .chapter .chapterCopy { order:1 }
   .chapter .productStack { display:grid; grid-template-columns:1fr; justify-items:center; align-items:center; max-width:none; gap:0 }
   .chapter .productStack figure.brandFace { grid-area:1/1; width:min(45%,170px); transform:translateX(var(--card-x,0px)) rotate(var(--card-angle,0deg)) }
-  .chapter .productStack figure:first-child { --card-x:-52% }
-  .chapter .productStack figure:last-child { --card-x:52% }
+
   .chapter .chapterArt, #qualtrics .chapterArt { height:clamp(148px,47vw,210px); transform:translateY(var(--lift,0px)) }
-  .chapter .companyMark { transform:translateX(var(--card-x,0px)) }
+
   .chapter .resultCards { grid-template-columns:1fr }
   .chapter .resultCard { transform:translateX(var(--result-x,0px)); opacity:var(--result-opacity,1) }
 }
@@ -662,7 +661,7 @@ textarea { resize: vertical; }
   .sportsDesk .gameReveal { margin-inline:auto; width:min(100%,360px) }
 }
 
-@media(max-width:760px) {
+@media(max-width:949px) {
   body { overflow-x:clip }
   .chapter { overflow:visible }
   #qualtrics .productStack .qualtricsMark { width:min(62%,250px); aspect-ratio:1.48 }
@@ -672,10 +671,14 @@ textarea { resize: vertical; }
   #qualtrics .qualtricsMark .projectWell { min-height:0; padding:3% 5%; grid-template-rows:auto repeat(3,minmax(0,1fr)) }
   #qualtrics .qualtricsMark .featureLine { line-height:1.15; font-size:clamp(10px,4.7cqw,12px); gap:2cqw }
 }
-@media(max-width:760px) and (prefers-reduced-motion:no-preference) {
+@media(max-width:949px) and (prefers-reduced-motion:no-preference) {
   .chapter[style*="--runway"] { position:relative }
   .chapter[style*="--runway"]::after { display:block; content:''; height:var(--runway) }
   .chapter[style*="--runway"] .chapterStage { position:sticky; top:60px }
+  .chapter[style*="--runway"] .chapterArt { z-index:1; pointer-events:none }
+  .chapter[style*="--runway"] .projectFlip { pointer-events:auto }
+  .chapter[style*="--runway"] .chapterCopy { position:relative; z-index:0 }
+
   .chapter .productStack figure.brandFace,.chapter:not(.deckChapter) .chapterArt {
     transform:translate(var(--card-x,0px),var(--card-y,0px)) rotate(var(--card-angle,0deg))
   }
@@ -684,7 +687,7 @@ textarea { resize: vertical; }
   .chapter .resultCard { opacity:1 }
 }
 
-@media(max-width:760px) and (prefers-reduced-motion:reduce) {
+@media(max-width:949px) and (prefers-reduced-motion:reduce) {
   .chapter .productStack figure.brandFace { transform:none; grid-area:auto; width:100% }
   .chapter .productStack { grid-template-columns:1fr 1.4fr 1fr; gap:6px }
   #qualtrics .productStack figure.brandFace { width:100% }
