@@ -1121,7 +1121,25 @@ function playSkillScene(group) {
     if (marks) animate(marks,[{scale:'.9'},{scale:'1.15',offset:.6},{scale:'1'}],390,delay);
   };
   let duration = 2200;
-  if (group.dataset.scene === 'agent') {
+  if (group.dataset.scene === 'recovery') {
+    duration = 4300;
+    scene.innerHTML = '<div class="accountFan"><div class="accountFile spare"></div><div class="accountFile spare"></div><div class="accountFile activeFile"><div class="planSheet"><b>Recovery plan</b><span>Identify adoption gaps</span><span>Agree on next steps</span></div><div class="folderCover"></div><div class="healthTab"><b>At risk</b><b>Back on track</b></div></div></div>';
+    const active = scene.querySelector('.activeFile');
+    const start = active.getBoundingClientRect();
+    const target = list.querySelector('[data-skill="briefcase-business"] .skillIcon').getBoundingClientRect();
+    const dx = target.left + target.width/2 - start.left - start.width/2;
+    const dy = target.top + target.height/2 - start.top - start.height/2;
+    scene.querySelectorAll('.spare').forEach((folder,i) => {
+      const side = i ? 1 : -1;
+      const fan = 'translate('+side*36+'%,5%) rotate('+side*13+'deg)';
+      animate(folder,[{opacity:0,transform:'translateY(40%) scale(.85)'},{opacity:1,transform:fan,offset:.32},{opacity:1,transform:fan,offset:.7},{opacity:0,transform:'scale(.87)'}],1900,i*90);
+    });
+    animate(active,[{opacity:0,transform:'translateY(25%) scale(.86)'},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.81},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.12)'}],4000);
+    animate(scene.querySelector('.folderCover'),[{transform:'rotateX(0)'},{transform:'rotateX(-64deg)',offset:.35},{transform:'rotateX(-64deg)',offset:.8},{transform:'rotateX(0)'}],2200,780);
+    animate(scene.querySelector('.planSheet'),[{opacity:0,transform:'translateY(14%) scaleY(.55)'},{opacity:1,transform:'translateY(-20%)',offset:.24},{opacity:1,transform:'translateY(-20%)',offset:.84},{opacity:0,transform:'translateY(6%) scaleY(.75)'}],2200,820);
+    animate(scene.querySelector('.healthTab b:last-child'),[{opacity:0},{opacity:1}],340,2300);
+    pulse('briefcase-business',3820);
+  } else if (group.dataset.scene === 'agent') {
     scene.innerHTML = '<div class="agentTerminal"><code>› Investigate a player report</code><div class="agentJobs"></div></div>';
     const command = scene.querySelector('code');
     animate(command,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],520);
