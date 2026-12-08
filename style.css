@@ -750,3 +750,15 @@ textarea { resize: vertical; }
   .homier { align-items:flex-start; gap:14px }
 }
 @media(prefers-reduced-motion:reduce){ .navFolded .menuGroup { transition:none } }
+
+.clipPicker { margin:1.5rem 0; padding:0; border:0; min-width:0 }
+.clipPicker legend { font-weight:700; margin-bottom:.6rem }
+.clipPicker > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(5px,1.4vw,18px) }
+.clipChoice { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:var(--paper,#faf8f0); cursor:pointer }
+.clipChoice img { display:block; width:100%; height:clamp(84px,13vw,155px); object-fit:cover; object-position:50% 36% }
+.clipChoice input { position:absolute; top:6px; right:6px; accent-color:#225443 }
+.clipChoice span { display:grid; gap:4px; padding:clamp(5px,1vw,14px); overflow-wrap:anywhere }
+.clipChoice small { line-height:1.3 }
+.clipChoice:has(:checked),.clipChoice:focus-within { outline:2px solid #356453; outline-offset:1px }
+.clipOutput[hidden] { display:none }
+@media(max-width:650px) { .clipChoice {font-size:.78rem} .clipChoice small {font-size:.73rem} }

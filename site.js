@@ -108,21 +108,45 @@ if ($('vouch')) {
   };
 }
 if ($('run')) {
+  const choices = document.querySelector('.clipPicker');
+  const output = document.querySelector('.clipOutput');
+  const sample = $('sample');
+  const steps = [...document.querySelectorAll('.pipeline li')];
+  let revision = 0;
+  choices.onchange = () => {
+    revision++;
+    sample.pause();
+    output.hidden = true;
+    steps.forEach(step => step.classList.remove('done'));
+    $('run-status').textContent = '';
+    $('run').disabled = false;
+    $('run').textContent = 'Run sample clip';
+  };
   $('run').onclick = async () => {
-    const steps = [...document.querySelectorAll('.pipeline li')];
-    const sample = $('sample');
-    const still = document.querySelector('.clipOutput img');
-    $('run').disabled = true; sample.pause(); sample.hidden = true; still.hidden = false;
-    steps.forEach(s => s.classList.remove('done'));
+    const choice = choices.querySelector(':checked');
+    if (!choice) {
+      $('run-status').textContent = 'Choose a clip first.';
+      choices.querySelector('input').focus();
+      return;
+    }
+    const run = ++revision;
+    $('run').disabled = true;
+    sample.pause();
+    output.hidden = true;
+    steps.forEach(step => step.classList.remove('done'));
     for (const step of steps) {
       $('run-status').textContent = step.textContent;
       await new Promise(resolve => setTimeout(resolve, motion.matches ? 30 : 450));
+      if (run !== revision) return;
       step.classList.add('done');
     }
-    still.hidden = true; sample.hidden = false; sample.currentTime = 0;
+    sample.src = '../assets/sample-'+choice.value+'.mp4';
+    sample.poster = '../assets/sample-'+choice.value+'.jpg';
+    output.hidden = false;
     if (!$('clip-panel').hidden && !motion.matches) sample.play().catch(() => {});
-    $('run-status').textContent = 'Clip ready. Play the captioned excerpt.';
-    $('run').textContent = 'Run again'; $('run').disabled = false;
+    $('run-status').textContent = 'Clip ready to play.';
+    $('run').textContent = 'Run again';
+    $('run').disabled = false;
   };
 }
 async function refreshStreams() {
@@ -140,16 +164,15 @@ async function refreshStreams() {
       const channel = document.createElement('strong'); channel.textContent = stream.channel;
       const platform = document.createElement('small'); platform.textContent = stream.platform;
       channel.append(platform);
-      const title = document.createElement('span'); title.textContent = stream.title || '';
-      const category = document.createElement('small'); category.textContent = stream.category === 'forced' ? '' : stream.category || '';
-      title.append(category);
+      const game = document.createElement('span');
+      game.textContent = stream.category === 'forced' ? '' : stream.category || '';
       const stats = document.createElement('span');
       stats.textContent = stream.viewers == null ? '' : Number(stream.viewers).toLocaleString() + ' viewers';
       if (stream.started) {
         const minutes = Math.floor((at.getTime() - Date.parse(stream.started)) / 60000);
         if (minutes >= 0) { const uptime = document.createElement('small'); uptime.textContent = Math.floor(minutes/60)+'h '+minutes%60+'m on air'; stats.append(uptime); }
       }
-      item.append(channel,title,stats); fragment.append(item);
+      item.append(channel,game,stats); fragment.append(item);
     }
     $('streams').replaceChildren(fragment);
     if (!data.streams.length) $('streams').textContent = 'No streams were being recorded at this update.';
@@ -158,13 +181,13 @@ async function refreshStreams() {
 if ($('streams')) setInterval(refreshStreams, 60000);
 if ($('game')) {
   const games = {
-    bears: ['bears-seahawks', 'Simmons makes his mark: six total tackles in Seattle.', 'Six tackles. One sack. One loud Bears debut for Jeffery Simmons. Chicago takes Seattle, 34–17!'],
-    bulls: ['bulls-knicks', 'Jaylin Sellers: four of seven from deep and 14 points against New York.', 'Jaylin Sellers caught fire at the Garden! 4-for-7 from downtown and 14 points in Chicago’s 135–105 loss.']
+    bears: ['bears-seahawks.webp', 'Simmons makes his mark: six total tackles in Seattle.', 'Six tackles. One sack. One loud Bears debut for Jeffery Simmons. Chicago takes Seattle, 34–17!'],
+    bulls: ['bulls-garden.svg', 'Chicago 124, New York 123. Zach LaVine scored 31 points.', 'LaVine drops 31. Chicago escapes the Garden with a 124–123 win!']
   };
   const steps = [...document.querySelectorAll('.deskStep')];
   const examples = {
     bears: ['Chicago wins in Seattle, 34–17.', 'Jeffery Simmons records six tackles, a sack and a pass deflection.', 'His first game as a Bear becomes the story.', 'Pair his photo with “Simmons makes his mark” and six total tackles.'],
-    bulls: ['The Knicks beat Chicago, 135–105.', 'Jaylin Sellers scores 14 points and hits four of seven threes.', 'His shooting stands out in a tough road loss.', 'Pair his photo with “Sellers: 4-for-7 from deep” and 14 points.']
+    bulls: ['Chicago wins at Madison Square Garden, 124–123.', 'The box score gives Zach LaVine 31 points.', 'Lead with LaVine’s scoring in a one-point road win.', 'Set his 31 points above the final score in Bulls red.']
   };
   let submission = 0;
   $('sports-form').addEventListener('submit', async event => {
@@ -176,10 +199,10 @@ if ($('game')) {
     const result = $('game-result');
     const split = result.querySelector('.publishedPost');
     const preview = new Image();
-    preview.src = '../assets/'+graphic+'.webp';
+    preview.src = '../assets/'+graphic;
     const notes = examples[select.value];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    $('game-status').textContent = 'Replaying the archived workflow…';
+    $('game-status').textContent = 'Replaying the publishing workflow…';
     const playback = async () => {
       for (let i=0; i<steps.length; i++) {
         if (request !== submission) return;
@@ -188,7 +211,12 @@ if ($('game')) {
           step.classList.toggle('done',index < i);
           if (index < notes.length) step.querySelector('p').textContent = notes[index];
         });
-        if (!reduced.matches) await new Promise(resolve => setTimeout(resolve,i===3 ? 950 : 750));
+        const mobile = matchMedia('(max-width:650px)').matches;
+        const words = steps[i].textContent.trim().split(/\s+/).length;
+        if (mobile || !reduced.matches) {
+          const delay = mobile ? Math.max(3500, 850 + words * 270) : 900;
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
       }
     };
     try {
@@ -1043,3 +1071,25 @@ function installScrollMenu() {
   ready = true;
 }
 installScrollMenu();
+
+// Reveal each visible skill row once, independently of its interactive flip.
+if (skillGallery && 'IntersectionObserver' in window) {
+  const entrances = ['translateY(16px)', 'scale(.91)', 'translateX(-16px)', 'translateX(16px)'];
+  const observer = new IntersectionObserver(entries => {
+    let order = 0;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (motion.matches) continue;
+      const group = Number(entry.target.dataset.entrance);
+      entry.target.animate([{opacity:.35, transform:entrances[group]}, {opacity:1, transform:'none'}],
+        {duration:480, delay:55 * (order++ % 4), easing:'cubic-bezier(.2,.75,.25,1)', fill:'backwards'});
+    }
+  }, {threshold:.16});
+  skillGallery.querySelectorAll('.skillGroup').forEach((group, index) => {
+    group.querySelectorAll('.skillUnit').forEach(unit => {
+      unit.dataset.entrance = index % entrances.length;
+      observer.observe(unit);
+    });
+  });
+}

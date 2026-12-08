@@ -8,8 +8,8 @@
   <meta property="og:title" content="Projects &amp; Demos | Abdallah Alishah">
   <meta property="og:description" content="Explore VolleyRank, ClipBot, 312.REPORT, and selected interface work by Abdallah Alishah.">
   <title>Projects &amp; Demos | Abdallah Alishah</title>
-  <link rel="stylesheet" href="../style.css?v=mobile-navigation-6">
-  <script defer src="../site.js?v=sports-captions-8"></script>
+  <link rel="stylesheet" href="../style.css?v=story-clips-9">
+  <script defer src="../site.js?v=story-clips-9"></script>
 </head>
 <body data-page="projects">
   <a class="skip" href="#main">Skip to content</a>
@@ -69,6 +69,7 @@
 <p class="label">Portfolio demo</p>
 <h3>From stream to short.</h3>
 <p>A rolling two-minute capture gives ClipBot context before a chat spike. It transcribes the audio, scores candidate moments, and prepares a vertical edit for review. The pipeline reviewed 40,000+ candidates. We published 1,300+ clips from this workflow, reaching 200,000+ total views.</p>
+<fieldset class="clipPicker"><legend>Choose a clip</legend><div><label class="clipChoice"><input type="radio" name="clip" value="theburntpeanut"><img loading="lazy" src="../assets/sample-theburntpeanut.jpg" alt=""><span><strong>TheBurntPeanut</strong><small>Score 95</small><small>Chat spike · 8 messages in 10s</small></span></label><label class="clipChoice"><input type="radio" name="clip" value="jynxzi"><img loading="lazy" src="../assets/sample-jynxzi.jpg" alt=""><span><strong>Jynxzi</strong><small>Score 70</small><small>Chat keyword · “lmao”</small></span></label><label class="clipChoice"><input type="radio" name="clip" value="dougdoug"><img loading="lazy" src="../assets/sample-dougdoug.jpg" alt=""><span><strong>DougDoug</strong><small>Score 70</small><small>Periodic content review</small></span></label></div></fieldset>
 <div class="demoSplit">
 <div>
 <button id="run" class="btn">Run sample clip</button>
@@ -78,9 +79,7 @@
 <li>Transcribe audio</li>
 <li>Score clip</li>
 <li>Prepare captions</li></ol><span id="run-status" role="status"></span></div>
-<div class="clipOutput">
-<img src="../assets/clipbot.jpg" loading="lazy" alt="ClipBot desktop review queue showing pipeline stages and accepted clips">
-<video id="sample" controls playsinline preload="none" hidden src="../assets/clip-sample.mp4" aria-label="Captioned ClipBot gameplay excerpt"></video></div></div>
+<div class="clipOutput" hidden><video id="sample" controls playsinline preload="none" aria-label="Selected ClipBot excerpt"></video></div></div>
 <h4>Stream monitor</h4>
 <p id="stream-status" aria-live="polite">Loading stream snapshot…</p>
 <div id="streams"></div>
@@ -91,7 +90,7 @@
 <div class="sportsDesk"><div class="deskControls">
 <p class="label">Portfolio demo</p>
 <h3>Inside the Chicago sports desk.</h3>
-<p>Choose a game to preview the post my publishing workflow created for the final score.</p>
+<p>Choose a game to replay how a final score becomes a post.</p>
 <form id="sports-form"><label for="game">Choose a game</label>
 <div class="gameControls"><span class="gameSelect"><select id="game" required>
 <option value="" selected disabled>Select a game</option>
