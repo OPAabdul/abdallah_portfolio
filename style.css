@@ -56,14 +56,31 @@ em { font-weight: 400; color: var(--blue); }
 .proofInner { display: grid; grid-template-columns: minmax(104px, .47fr) 3fr; align-items: center; padding-block: clamp(17px, 1.8vw, 28px); gap: 1.5rem; }
 .proofInner .eyebrow { color: #4d6055; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.metric { appearance:none; min-width:0; padding:0 0 0 clamp(13px,2.5vw,44px); border:0; border-left:1px solid #c7ccbf; background:transparent; text-align:left; perspective:800px; }
+.metric { appearance:none; min-width:0; padding:0 0 0 clamp(13px,2.5vw,44px); border:0; border-left:1px solid #c7ccbf; background:transparent; text-align:left; }
 .metricTurn { display:grid; height:100%; transform-style:preserve-3d; transition:transform .32s ease-in-out; }
-.metric[aria-expanded="true"] .metricTurn { transform:rotateX(180deg); }
 .metricFront,.metricBack { grid-area:1/1; align-self:center; backface-visibility:hidden; }
 .metricFront strong { display:block; font:400 clamp(29px,2.55vw,41px)/1.03 var(--serif); letter-spacing:-.035em; }
 .metricFront small,.metricBack { color:var(--copy); font:400 13px/1.4 var(--sans); }
 .metricFront small { display:block; margin-top:.34rem; }
 .metricBack { transform:rotateX(180deg); }
+
+/* Switch faces edge-on so reverse-side text cannot show through during the flip. */
+.metric :is(.metricFront,.metricBack) {
+  transform:perspective(800px) rotateX(var(--metric-angle,0deg));
+  transition:transform .32s ease-in-out, visibility 0s .16s;
+}
+.metric .metricBack { --metric-angle:-180deg }
+.metric[aria-expanded="true"] .metricFront { --metric-angle:180deg }
+.metric .metricBack,.metric[aria-expanded="true"] .metricFront {
+  visibility:hidden;
+}
+.metric[aria-expanded="true"] .metricBack {
+  --metric-angle:0deg;
+  visibility:visible;
+}
+@media (prefers-reduced-motion:reduce) {
+  .metric :is(.metricFront,.metricBack) { transition:none }
+}
 .careerGrid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 84px); padding-block: clamp(42px, 4.6vw, 70px); align-items: start; }
 .careerGrid h2 { margin-bottom: 1.5rem; }
 .job { padding: 23px 0; border-top: 1px solid var(--line); }
