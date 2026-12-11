@@ -60,12 +60,14 @@
     scale = Math.min(width*.85, Math.max(height, width*.42));
     paint();
   }
-  const header = document.querySelector('.header');
-  function includeHeader() {
-    canvas.style.setProperty('--contour-header-height', header.offsetHeight + 'px');
+  if (canvas.closest('.careerBackdrop')) {
+    const header = document.querySelector('.header');
+    function includeHeader() {
+      canvas.style.setProperty('--contour-header-height', header.offsetHeight + 'px');
+    }
+    includeHeader();
+    new ResizeObserver(includeHeader).observe(header);
   }
-  includeHeader();
-  new ResizeObserver(includeHeader).observe(header);
   resize();
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(canvas);

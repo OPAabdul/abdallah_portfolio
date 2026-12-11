@@ -918,3 +918,10 @@ textarea { resize: vertical; }
   z-index: -1;
   pointer-events: none;
 }
+
+.fullContourPage { isolation: isolate; }
+.fullContourPage > .careerContours {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+}
