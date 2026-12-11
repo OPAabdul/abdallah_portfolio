@@ -18,8 +18,9 @@
   } catch {}
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let columns, rows, step, unit, field, frame, last = -Infinity;
+  const motionSpeed = 0.65;
   function paint() {
-    const t = (reduced.matches ? epoch % 3960000 : now()-epoch)/1000;
+    const t = (reduced.matches ? epoch % 3960000 : now()-epoch)/1000 * motionSpeed;
     for (let j=0; j<rows; j++) {
       const y = j*step/unit;
       for (let i=0; i<columns; i++) {
