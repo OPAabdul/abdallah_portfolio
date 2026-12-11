@@ -908,14 +908,13 @@ textarea { resize: vertical; }
 /* Reuse the Sports artwork at its native relative size on every launcher screen. */
 .roomGlass::before { content:""; position:absolute; inset:0; pointer-events:none; background:url('assets/game-room-sports.webp') left top/100% 100% no-repeat; mask-image:linear-gradient(to right,#000 24%,transparent 29%),linear-gradient(to bottom,#000 8.2%,transparent 10%); mask-composite:intersect; -webkit-mask-image:linear-gradient(to right,#000 24%,transparent 29%),linear-gradient(to bottom,#000 8.2%,transparent 10%); -webkit-mask-composite:source-in }
 
-.careerBackdrop { position: relative; isolation: isolate; overflow: hidden; }
+.careerBackdrop { position: relative; isolation: isolate; }
 .careerContours {
   position: absolute;
-  inset: 0;
+  left: 0;
+  bottom: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--contour-header-height, 0px));
   z-index: -1;
   pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, black 12%, black 94%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 94%, transparent);
 }
