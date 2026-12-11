@@ -1657,33 +1657,39 @@ function installPortraitIntro(track) {
     const {w,h,rounding}=aperture;
     const left=(width-w)/2, top=(height-h)/2;
     const corners=radii.map(r=>r*rounding);
-    const hole=w>0 ? outline(left,top-release,w,h,corners) : '';
+    const apertureY=top-Math.max(0,release-geometry.holdDistance);
+    const hole=w>0 ? outline(left,apertureY,w,h,corners) : '';
     surround.style.clipPath=`path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
     const x=width/2-dx*(1-gather)-pw/2;
     const y=height/2-dy*(1-gather)-ph/2;
     const scaled=radii.map(r=>r*scale);
     // Only the header and left navigation strip need foreground color inversion.
     // The rest of the contour treatment paints beneath the pinned portrait.
+    surround.style.left='0';
+    underlay.style.right='0';
+    railSurround.style.height=underlay.style.height='';
     surround.style.height=stageTop+'px';
     railSurround.style.top=underlay.style.top=stageTop+'px';
     railSurround.style.width=underlay.style.left=stageLeft+'px';
     function localAperture(offsetX) {
-      const cutout=w>0 ? outline(left-offsetX,top-release-stageTop,w,h,corners) : '';
+      const cutout=w>0 ? outline(left-offsetX,apertureY-stageTop,w,h,corners) : '';
       return `path(evenodd, "M 0 0 H ${width} V ${Math.max(0,bottom-stageTop)} H 0 Z ${cutout}")`;
     }
     underlay.style.clipPath=localAperture(stageLeft);
     railSurround.style.clipPath=localAperture(0);
-    // When the photo scrolls through the header, paint that strip of backdrop
-    // underneath it too. This keeps the header filter off the portrait pixels.
-    if (progress===1) {
-      const headerBottom=Math.min(bottom,stageTop);
-      const photoTop=height/2-ph/2-release+Math.min(release,geometry.holdDistance);
-      const stripTop=Math.min(headerBottom,Math.max(0,photoTop));
-      if (stripTop<headerBottom) {
-        surround.style.clipPath=`polygon(0 0,${width}px 0,${width}px ${headerBottom}px,${x+pw}px ${headerBottom}px,${x+pw}px ${stripTop}px,${x}px ${stripTop}px,${x}px ${headerBottom}px,0 ${headerBottom}px)`;
-        const l=x-stageLeft, r=l+pw;
-        underlay.style.top='0';
-        underlay.style.clipPath=`polygon(0 ${headerBottom}px,${l}px ${headerBottom}px,${l}px ${stripTop}px,${r}px ${stripTop}px,${r}px ${headerBottom}px,${width}px ${headerBottom}px,${width}px ${bottom}px,0 ${bottom}px)`;
+    // Once the photo reaches the header, keep one uninterrupted backdrop
+    // behind its entire width. A notch following the curved top produced a seam.
+    const photoTop=y-Math.max(0,release-geometry.holdDistance);
+    if (w===0 && photoTop<=stageTop+1) {
+      const l=Math.floor(x), r=Math.ceil(x+pw);
+      railSurround.style.width=l+'px';
+      underlay.style.left=l+'px';
+      underlay.style.right=(width-r)+'px';
+      surround.style.left=r+'px';
+      for (const layer of [railSurround,underlay,surround]) {
+        layer.style.top='0';
+        layer.style.height=bottom+'px';
+        layer.style.clipPath='none';
       }
     }
     // Clip the copy to the window, then keep only the approach side of the portrait.
@@ -1708,7 +1714,13 @@ function installPortraitIntro(track) {
     const squareSide=Math.min(Math.min(width,height),Math.max(frameWidth,frameHeight)*(1+peakScale)+6);
     // Width and height share a steadily decelerating perimeter. The wide axis
     // travels farther while the short axis stays outside the approaching photo.
-    const span=initialSpan*(1-progress)**1.55;
+    const release=Math.max(0,scrollY-start-distance);
+    // Release the bar at silhouette match. Close the opening during the
+    // portrait hold, leaving the last 6% of that travel fully closed.
+    const finishDistance=geometry.holdDistance*.94;
+    const closing=finishDistance ? clamp(release/finishDistance) : 1;
+    const span=progress<1 ? initialSpan*(1-progress*geometry.matchPhase)**1.55
+      : portraitSpan*(1-ease(closing));
     const approach=clamp((initialSpan-span)/Math.max(1,initialSpan-squareSide));
     const gather=1-(1-approach)**2;
     const morph=clamp((squareSide-span)/Math.max(1,squareSide-portraitSpan));
@@ -1719,7 +1731,6 @@ function installPortraitIntro(track) {
       (frameWidth-frameHeight)*rounding*proportion/2;
     const aperture={w:span+difference,h:span-difference,rounding:rounding*proportion};
     const radii=[105+18*gather,7+23*gather,7+98*gather,7+23*gather];
-    const release=Math.max(0,scrollY-start-distance);
     const hold=Math.min(release,geometry.holdDistance);
     frame.style.translate=hold ? '0 '+hold+'px' : '';
     if (progress === previous) {
@@ -1787,7 +1798,6 @@ function installPortraitIntro(track) {
     const top = header.offsetHeight;
     track.style.setProperty('--intro-top',top+'px');
     start = track.getBoundingClientRect().top+scrollY-top;
-    distance = Math.max(1,track.offsetHeight-pin.offsetHeight);
     const transform=frame.style.transform;
     const translate=frame.style.translate;
     frame.style.translate='none';
@@ -1799,7 +1809,10 @@ function installPortraitIntro(track) {
     const height=top+stageBox.height, width=document.documentElement.clientWidth;
     const barTop=pin.querySelector('.proof').getBoundingClientRect().top-stageBox.top+top;
     const gap=barTop-(height+portrait.height)/2;
-    geometry={width,height,holdDistance:Math.max(0,gap)*.6,stageLeft:stageBox.left,stageTop:top,frameHeight:portrait.height,
+    const matchPhase=1-((portrait.width+portrait.height)/(width+height))**(1/1.55);
+    track.style.setProperty('--intro-runway',145*matchPhase+'vh');
+    distance=Math.max(1,track.offsetHeight-pin.offsetHeight);
+    geometry={width,height,matchPhase,holdDistance:Math.max(0,gap)*.6,stageLeft:stageBox.left,stageTop:top,frameHeight:portrait.height,
       copyLeft:copyBox.left,copyTop:top+copyBox.top-stageBox.top};
     dx=width/2-portrait.left-portrait.width/2;
     dy=height/2-(top+portrait.top-stageBox.top)-portrait.height/2;
