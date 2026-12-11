@@ -1634,6 +1634,11 @@ function installPortraitIntro(track) {
   const surround = document.createElement('div');
   surround.className = 'introSurround';
   surround.setAttribute('aria-hidden','true');
+  const copyWindow=document.createElement('div');
+  const underlay=surround.cloneNode(false);
+  underlay.classList.add('portraitUnderlay');
+  const railSurround=surround.cloneNode(false);
+  railSurround.classList.add('railSurround');
   let geometry;
   function outline(x,y,w,h,[tl,tr,br,bl]) {
     const r=x+w, b=y+h;
@@ -1646,7 +1651,7 @@ function installPortraitIntro(track) {
     const {width,height,stageLeft,stageTop,frameHeight,copyLeft,copyTop} = geometry;
     const release = Math.max(0,scrollY-start-distance);
     const bottom = height-release;
-    surround.hidden = gather === 0 || bottom <= 0;
+    railSurround.hidden = underlay.hidden = surround.hidden = gather === 0 || bottom <= 0;
     if (bottom<=0) return;
     const pw=frameWidth*scale, ph=frameHeight*scale;
     // Both axes use one decelerating curve through the entire pinned interval.
@@ -1657,12 +1662,28 @@ function installPortraitIntro(track) {
     const corners=radii.map(r=>r*scale*.9*settle);
     const hole=outline(left,top-release,w,h,corners);
     surround.style.clipPath=`path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
-    const stageOutline=outline(left-stageLeft,top-stageTop,w,h,corners);
-    stage.style.clipPath=progress ? `path("${stageOutline}")` : '';
-    // Occlude flying glyphs at the actual curved edge, even during a transparent reveal.
-    const photo=outline(width/2-dx*(1-gather)-pw/2-copyLeft,
-      height/2-dy*(1-gather)-ph/2-copyTop,pw,ph,radii.map(r=>r*scale));
-    copy.style.clipPath=gather ? `path(evenodd, "M ${-width} ${-height} h ${3*width} v ${3*height} h ${-3*width} Z ${photo}")` : '';
+    const x=width/2-dx*(1-gather)-pw/2;
+    const y=height/2-dy*(1-gather)-ph/2;
+    const scaled=radii.map(r=>r*scale);
+    // Only the header and left navigation strip need foreground color inversion.
+    // The rest of the contour treatment paints beneath the pinned portrait.
+    surround.style.height=stageTop+'px';
+    railSurround.style.top=underlay.style.top=stageTop+'px';
+    railSurround.style.width=underlay.style.left=stageLeft+'px';
+    function localAperture(offsetX) {
+      const cutout=outline(left-offsetX,top-release-stageTop,w,h,corners);
+      return `path(evenodd, "M 0 0 H ${width} V ${Math.max(0,bottom-stageTop)} H 0 Z ${cutout}")`;
+    }
+    underlay.style.clipPath=localAperture(stageLeft);
+    railSurround.style.clipPath=localAperture(0);
+    // Clip the copy to the window, then keep only the approach side of the portrait.
+    copyWindow.style.clipPath=progress ? `path("${outline(left-copyLeft,top-copyTop,w,h,corners)}")` : '';
+    const px=x-copyLeft, py=y-copyTop;
+    const [tl,,,bl]=scaled;
+    const limit=`M ${-width} ${-height} H ${px+tl} V ${py}
+      A ${tl} ${tl} 0 0 0 ${px} ${py+tl} V ${py+ph-bl}
+      A ${bl} ${bl} 0 0 0 ${px+bl} ${py+ph} V ${2*height} H ${-width} Z`;
+    copy.style.clipPath=gather ? `path("${limit.replace(/\s+/g,' ')}")` : '';
   }
   let pending = 0, previous = -1;
   const clamp = x => Math.max(0, Math.min(1, x));
@@ -1776,7 +1797,10 @@ function installPortraitIntro(track) {
     track.classList.toggle('portraitIntroActive',desktop.matches);
     if (desktop.matches) {
       surround.hidden = true;
-      document.body.append(surround);
+      document.body.append(railSurround,surround);
+      pin.before(underlay);
+      copy.before(copyWindow);
+      copyWindow.append(copy);
       pieces.forEach(prepareChunks);
       [header,stage,frame,pin].forEach(el=>observer.observe(el));
       addEventListener('scroll',queue,{passive:true});
@@ -1784,6 +1808,9 @@ function installPortraitIntro(track) {
       measure();
     } else {
       surround.remove();
+      underlay.remove();
+      railSurround.remove();
+      if (copyWindow.isConnected) copyWindow.replaceWith(copy);
       stage.style.removeProperty('clip-path');
       copy.style.removeProperty('clip-path');
       observer.disconnect();

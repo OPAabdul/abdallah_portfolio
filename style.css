@@ -963,6 +963,10 @@ html, body, .careerDetails { overflow-x: clip; }
   inset: 0;
   z-index: 30;
   pointer-events: none;
+}
+.introSurround.portraitUnderlay { z-index: 0; }
+.portraitIntroActive .introPin { z-index: 1; }
+.introSurround {
   -webkit-backdrop-filter: invert(.86) hue-rotate(170deg);
   backdrop-filter: invert(.86) hue-rotate(170deg);
 }
