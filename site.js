@@ -1588,7 +1588,7 @@ function installPortraitIntro(track) {
     const gather = ease(clamp(progress/.62));
     const settle = ease(clamp((progress-.65)/.35));
     // Finish the lower-right corner at the original upper-left radius.
-    frame.style.borderRadius = [105+18*gather, 7+77*gather, 7+98*gather, 7+23*gather]
+    frame.style.borderRadius = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather]
       .map(radius => radius+'px').join(' ');
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
     pieces.forEach(({element,x,y,width}, index) => {

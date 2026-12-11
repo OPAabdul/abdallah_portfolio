@@ -48,46 +48,7 @@
 <svg x="102%" y="-14%" width="100%" height="100%" viewBox="-50 -50 100 100" overflow="visible" preserveAspectRatio="xMinYMin meet"><g transform="translate(-50 -50) scale(0.55)"><use href="#contour-2"/></g></svg>
 <svg x="102%" y="-14%" width="100%" height="100%" viewBox="-50 -50 100 100" overflow="visible" preserveAspectRatio="xMinYMin meet"><g transform="translate(-50 -50) scale(1.075)"><use href="#contour-2"/></g></svg>
 </svg>
-  <script>
-    (() => {
-      const key = 'portfolio.contourEpoch.v1';
-      const navigation = performance.getEntriesByType('navigation')[0];
-      const now = performance.timeOrigin + performance.now();
-      let epoch = now - Math.random() * 3960000;
-      try {
-        const saved = Number(sessionStorage.getItem(key));
-        if (navigation?.type !== 'reload' && saved > 0 && saved <= now) epoch = saved;
-        sessionStorage.setItem(key, String(epoch));
-      } catch { /* A private tab can still animate without storage. */ }
-
-      function align() {
-        // A restored history entry can predate a refresh on another page.
-        try { epoch = Number(sessionStorage.getItem(key)) || epoch; } catch {}
-        const field = document.querySelector('.careerContours');
-        for (const ring of field.querySelectorAll('use')) {
-          const family = Number(ring.getAttribute('href').slice(-1));
-          const angle = (epoch / 31 + family * 79) % 360;
-          ring.setAttribute('transform', 'rotate(' + angle + ')');
-        }
-        // SVG use instances inherit CSS variables, including inside their shadow trees.
-        // Set the phase before paint so every visible ring starts on the session clock.
-        const elapsed = performance.timeOrigin + performance.now() - epoch;
-        field.style.setProperty('--contour-phase', -elapsed + 'ms');
-      }
-      align();
-      addEventListener('pageshow', event => {
-        if (event.persisted) {
-          // Restart the CSS timelines at the current phase after a history restore.
-          const field = document.querySelector('.careerContours');
-          field.style.setProperty('--contour-name', 'none');
-          getComputedStyle(field.querySelector('path')).animationName;
-          field.style.removeProperty('--contour-name');
-          align();
-        }
-      });
-      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', align);
-    })();
-  </script>
+  <script src="../contours.js?v=19"></script>
   <a class="skip" href="#main">Skip to content</a>
   <header class="header">
     <div class="wrap nav">
