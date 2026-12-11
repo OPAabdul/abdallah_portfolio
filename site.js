@@ -1599,19 +1599,16 @@ function installPortraitIntro(track) {
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
 
-  const bands = 10;
-  function buildBands(piece) {
-    if (piece.bands) return;
-    piece.bands = Array.from({length: bands}, () => {
-      const strip = piece.element.cloneNode(true);
-      strip.removeAttribute('id');
-      strip.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-      strip.inert = true;
-      strip.setAttribute('aria-hidden','true');
-      strip.classList.add('intakeBand');
-      copy.append(strip);
-      return strip;
-    });
+  function createIntakeLayer(element) {
+    const layer = element.cloneNode(true);
+    layer.removeAttribute('id');
+    layer.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    layer.inert = true;
+    layer.hidden = true;
+    layer.setAttribute('aria-hidden','true');
+    layer.classList.add('intakeBand');
+    copy.append(layer);
+    return layer;
   }
   function draw() {
     pending = 0;
@@ -1626,7 +1623,7 @@ function installPortraitIntro(track) {
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
     pieces.forEach((piece, index) => {
       const {element,x,y,width} = piece;
-      const pull = ease(clamp((progress-index*.035)/.50));
+      const pull = ease(clamp((progress-index*.035)/.46));
       // Aim at the current portrait, letting its opaque surface occlude the
       // leading letters while the rest of the line is still approaching.
       const tx = (x-dx*(1-gather))*pull;
@@ -1634,27 +1631,23 @@ function installPortraitIntro(track) {
       const photoScale = 1+peakScale*gather*(1-settle);
       const center = x-dx*(1-gather)-tx;
       const edge = center-piece.photoWidth*photoScale/2;
-      const intake = Math.min(84,piece.photoWidth*.24);
+      const intake = Math.min(108,piece.photoWidth*.31);
       const begin = edge-intake;
       const active = begin < width && center > 0 && progress > 0;
       element.style.clipPath = begin >= width || progress === 0 ? '' :
         'inset(-8px '+Math.max(0,width-begin)+'px -8px -4px)';
-      element.style.transform = 'translate3d('+tx+'px,'+ty+'px,0)';
-      // Sample a continuous horizontal stretch with progressively tighter
-      // vertical scale. The strips extend under the curved silhouette.
-      const span = intake+piece.photoWidth*.42;
-      piece.bands.forEach((strip,n) => {
-        const u=n/bands, v=(n+1)/bands;
-        const left=begin+span*u, right=begin+span*v;
-        const shown=active && right>0 && left<width;
-        strip.hidden=!shown;
-        if (!shown) return;
-        const stretch=1+.85*(u+v)/2;
-        const squeeze=1-.86*v*v;
-        strip.style.clipPath='inset(-5px '+Math.max(0,width-right-.4)+'px -5px '+Math.max(0,left-.4)+'px)';
-        strip.style.transformOrigin=left+'px 50%';
-        strip.style.transform='translate3d('+(tx+.425*span*u*u)+'px,'+ty+'px,0) scale('+stretch+','+squeeze+')';
-      });
+      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px)' : '';
+      // One continuous perspective projection per piece avoids slice boundaries.
+      // At local x, height is divided by (1 + depth*x) while the letters
+      // lengthen toward the contact point. Both layers meet at x = 0.
+      const layer = piece.layer;
+      layer.hidden = !active;
+      if (active) {
+        const depth = 1.85/intake;
+        layer.style.clipPath = 'inset(-8px 0 -8px '+Math.max(0,begin)+'px)';
+        layer.style.transformOrigin = begin+'px 50%';
+        layer.style.transform = 'translate('+tx+'px,'+ty+'px) matrix3d(3.7,0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)';
+      }
     });
     copy.inert = progress >= .605;
   }
@@ -1674,12 +1667,10 @@ function installPortraitIntro(track) {
       const el = piece.element;
       piece.width = el.offsetWidth;
       piece.photoWidth = frame.offsetWidth;
-      buildBands(piece);
-      for (const strip of piece.bands) {
-        strip.style.left = el.offsetLeft+'px';
-        strip.style.top = el.offsetTop+'px';
-        strip.style.width = piece.width+'px';
-      }
+      piece.layer ??= createIntakeLayer(el);
+      piece.layer.style.left = el.offsetLeft+'px';
+      piece.layer.style.top = el.offsetTop+'px';
+      piece.layer.style.width = piece.width+'px';
       piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
       piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
@@ -1703,8 +1694,8 @@ function installPortraitIntro(track) {
       frame.style.removeProperty('transform');
       frame.style.removeProperty('border-radius');
       for (const piece of pieces) {
-        piece.bands?.forEach(strip=>strip.remove());
-        piece.bands = null;
+        piece.layer?.remove();
+        piece.layer = null;
         const element = piece.element;
         element.style.removeProperty('transform');
         element.style.removeProperty('clip-path');
