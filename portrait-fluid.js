@@ -28,7 +28,7 @@ function createPortraitFluid(width, height) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const config = { SIM_RESOLUTION: 96, DYE_RESOLUTION: 256, DENSITY_DISSIPATION: 2.05, VELOCITY_DISSIPATION: 2.8, PRESSURE: 0.32, PRESSURE_ITERATIONS: 14, CURL: 3, SPLAT_RADIUS: 0.52, SPLAT_FORCE: 6e3, SHADING: false };
+  const config = { SIM_RESOLUTION: 96, DYE_RESOLUTION: 256, DENSITY_DISSIPATION: 2.36, VELOCITY_DISSIPATION: 2.8, PRESSURE: 0.32, PRESSURE_ITERATIONS: 14, CURL: 3, SPLAT_RADIUS: 0.52, SPLAT_FORCE: 6e3, SHADING: false };
   const { gl, ext } = getWebGLContext(canvas);
   if (!gl || !ext) return;
   if (!ext.supportLinearFiltering) {
@@ -839,7 +839,7 @@ function createPortraitFluid(width, height) {
     }
     blit(target, false);
   }
-  function splat(x, y, dx, dy, color, radius) {
+  function splat(x, y, dx, dy, color) {
     splatProgram.bind();
     if (splatProgram.uniforms.uTarget) {
       gl.uniform1i(splatProgram.uniforms.uTarget, velocity.read.attach(0));
@@ -854,7 +854,7 @@ function createPortraitFluid(width, height) {
       gl.uniform3f(splatProgram.uniforms.color, dx, dy, 0);
     }
     if (splatProgram.uniforms.radius) {
-      gl.uniform1f(splatProgram.uniforms.radius, correctRadius(radius / 100));
+      gl.uniform1f(splatProgram.uniforms.radius, correctRadius(config.SPLAT_RADIUS / 100));
     }
     blit(velocity.write);
     velocity.swap();
@@ -876,15 +876,9 @@ function createPortraitFluid(width, height) {
   initFramebuffers();
   return {
     canvas,
-    inject(x, y, dx, dy, speed) {
+    inject(x, y, dx, dy) {
       const aspect = canvas.width / canvas.height;
-      const steps = Math.max(1, Math.min(6, Math.ceil(Math.hypot(dx,dy)/.11)));
-      const radius = config.SPLAT_RADIUS*(1+18*speed*speed);
-      for (let i=1;i<=steps;i++) {
-        const back=1-i/steps;
-        splat(x-dx*back,1-y+dy*back,dx*Math.min(1,aspect)*config.SPLAT_FORCE/steps,
-          -dy*Math.min(1,1/aspect)*config.SPLAT_FORCE/steps,{r:1,g:1,b:1},radius);
-      }
+      splat(x, 1 - y, dx * Math.min(1, aspect) * config.SPLAT_FORCE, -dy * Math.min(1, 1 / aspect) * config.SPLAT_FORCE, { r: 1, g: 1, b: 1 });
     },
     draw(dt) {
       step(Math.min(0.033, dt));

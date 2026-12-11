@@ -940,7 +940,7 @@ html { scrollbar-gutter: stable; }
 .portraitIntroActive .introPin { display: block; position: sticky; top: var(--intro-top); }
 .portraitIntroActive .careerLead, .portraitIntroActive .leadText { position: relative; }
 .portraitIntroActive .leadText { isolation: isolate; }
-.portraitIntroActive .portraitFrame { z-index: 1; background-color: var(--paper); }
+.portraitIntroActive .portraitFrame { z-index: 1; background-color: transparent; }
 .portraitIntroActive::after { content: ""; display: block; height: 135vh; }
 
 .portraitIntroActive .careerLead { overflow-x: clip; }
