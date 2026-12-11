@@ -294,7 +294,9 @@ function installPortrait(frame) {
     const length = Math.hypot(dx, dy);
     if (length < .12) return;
     if (fluid) {
-      fluid.inject(to.x/n,to.y/n,dx/n,dy/n);
+      const elapsed = Math.max(8,performance.now()-lastStroke);
+      const speed = demoStart ? 0 : Math.min(1,length/n*150/elapsed);
+      fluid.inject(to.x/n,to.y/n,dx/n,dy/n,speed);
       lastStroke = performance.now();
       if (!raf) raf = requestAnimationFrame(draw);
       return;
@@ -415,7 +417,7 @@ function installPortrait(frame) {
       ctx.drawImage(fluid?.canvas || brush,0,0,w,h);
       ctx.globalCompositeOperation='source-over';
     }
-    if (demoStart || now-lastStroke < 2700) {
+    if (demoStart || now-lastStroke < 3500) {
       if (!raf) raf=requestAnimationFrame(draw);
     } else {
       frame.classList.remove('brushing');
@@ -1599,17 +1601,6 @@ function installPortraitIntro(track) {
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
 
-  function createIntakeLayer(element) {
-    const layer = element.cloneNode(true);
-    layer.removeAttribute('id');
-    layer.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-    layer.inert = true;
-    layer.hidden = true;
-    layer.setAttribute('aria-hidden','true');
-    layer.classList.add('intakeBand');
-    copy.append(layer);
-    return layer;
-  }
   function draw() {
     pending = 0;
     const progress = clamp((scrollY-start)/distance);
@@ -1621,33 +1612,31 @@ function installPortraitIntro(track) {
     frame.style.borderRadius = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather]
       .map(radius => radius+'px').join(' ');
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
-    pieces.forEach((piece, index) => {
+    // The heading leads. Its penetration into the moving portrait drives a
+    // staggered pull through the other pieces, identically in either direction.
+    const lead = pieces[1];
+    const approach = ease(clamp(progress/.60));
+    const remaining = 1-approach;
+    const target = lead.x-dx*(1-gather);
+    const halfPhoto = lead.photoWidth*(1+peakScale*gather*(1-settle))/2;
+    const contact = ease(clamp((lead.inkRight+halfPhoto-target*remaining)/lead.inkRight));
+    pieces.forEach((piece,index) => {
       const {element,x,y,width} = piece;
-      const pull = ease(clamp((progress-index*.035)/.46));
-      // Aim at the current portrait, letting its opaque surface occlude the
-      // leading letters while the rest of the line is still approaching.
+      const lag = [0.07,0,0.13,0.23][index] || 0;
+      const wave = ease(clamp((contact-lag)/(1-lag)));
+      const pull = approach + remaining*wave*.84;
       const tx = (x-dx*(1-gather))*pull;
       const ty = (y-dy*(1-gather))*pull;
-      const photoScale = 1+peakScale*gather*(1-settle);
-      const center = x-dx*(1-gather)-tx;
-      const edge = center-piece.photoWidth*photoScale/2;
-      const intake = Math.min(108,piece.photoWidth*.31);
-      const begin = edge-intake;
-      const active = begin < width && center > 0 && progress > 0;
-      element.style.clipPath = begin >= width || progress === 0 ? '' :
-        'inset(-8px '+Math.max(0,width-begin)+'px -8px -4px)';
-      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px)' : '';
-      // One continuous perspective projection per piece avoids slice boundaries.
-      // At local x, height is divided by (1 + depth*x) while the letters
-      // lengthen toward the contact point. Both layers meet at x = 0.
-      const layer = piece.layer;
-      layer.hidden = !active;
-      if (active) {
-        const depth = 1.85/intake;
-        layer.style.clipPath = 'inset(-8px 0 -8px '+Math.max(0,begin)+'px)';
-        layer.style.transformOrigin = begin+'px 50%';
-        layer.style.transform = 'translate('+tx+'px,'+ty+'px) matrix3d(3.7,0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)';
-      }
+      // One continuous projection: the trailing edge stays tall while the
+      // leading letters stretch horizontally and narrow toward the photo.
+      const depth = 1.9*wave/width;
+      const gain = 1+2.6*wave;
+      const center = (x-dx*(1-gather))*(1-pull);
+      const divisor = gain-depth*center;
+      const visibleWidth = divisor>0 ? center/divisor : width;
+      element.style.clipPath = visibleWidth<width ? 'inset(-8px '+(width-visibleWidth)+'px -8px -4px)' : '';
+      element.style.transformOrigin = 'left center';
+      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)' : '';
     });
     copy.inert = progress >= .605;
   }
@@ -1667,10 +1656,7 @@ function installPortraitIntro(track) {
       const el = piece.element;
       piece.width = el.offsetWidth;
       piece.photoWidth = frame.offsetWidth;
-      piece.layer ??= createIntakeLayer(el);
-      piece.layer.style.left = el.offsetLeft+'px';
-      piece.layer.style.top = el.offsetTop+'px';
-      piece.layer.style.width = piece.width+'px';
+      piece.inkRight = piece.width;
       piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
       piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
@@ -1694,11 +1680,11 @@ function installPortraitIntro(track) {
       frame.style.removeProperty('transform');
       frame.style.removeProperty('border-radius');
       for (const piece of pieces) {
-        piece.layer?.remove();
-        piece.layer = null;
+
         const element = piece.element;
         element.style.removeProperty('transform');
         element.style.removeProperty('clip-path');
+        element.style.removeProperty('transform-origin');
       }
       copy.inert = false;
     }
