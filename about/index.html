@@ -8,7 +8,7 @@
   <meta property="og:title" content="About &amp; Contact | Abdallah Alishah">
   <meta property="og:description" content="About Abdallah Alishah and how to get in touch about a role or client project.">
   <title>About &amp; Contact | Abdallah Alishah</title>
-  <link rel="stylesheet" href="../style.css?v=page-blend-7">
+  <link rel="stylesheet" href="../style.css?v=contours-phase-8">
   <script defer src="../site.js?v=touch-brush-27"></script>
 </head>
 <body data-page="about" class="fullContourPage">
@@ -46,14 +46,22 @@
           const angle = (epoch / 31 + family * 79) % 360;
           ring.setAttribute('transform', 'rotate(' + angle + ')');
         }
-        for (const animation of field.getAnimations({ subtree: true })) {
-          if (animation.animationName?.startsWith('contour-')) {
-            animation.startTime = epoch - performance.timeOrigin;
-          }
-        }
+        // SVG use instances inherit CSS variables, including inside their shadow trees.
+        // Set the phase before paint so every visible ring starts on the session clock.
+        const elapsed = performance.timeOrigin + performance.now() - epoch;
+        field.style.setProperty('--contour-phase', -elapsed + 'ms');
       }
       align();
-      addEventListener('pageshow', align);
+      addEventListener('pageshow', event => {
+        if (event.persisted) {
+          // Restart the CSS timelines at the current phase after a history restore.
+          const field = document.querySelector('.careerContours');
+          field.style.setProperty('--contour-name', 'none');
+          getComputedStyle(field.querySelector('path')).animationName;
+          field.style.removeProperty('--contour-name');
+          align();
+        }
+      });
       matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', align);
     })();
   </script>
