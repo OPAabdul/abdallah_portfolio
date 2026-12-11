@@ -1639,8 +1639,10 @@ function installPortraitIntro(track) {
     if (surround.hidden && bottom<=0) return;
     const side = Math.max(frameWidth,frameHeight)*scale+6;
     const square = ease(clamp(gather/.36));
-    const h = height+(side-height)*gather;
-    const w = h+(width-height)*(1-square);
+    const finish = ease(clamp(1-Math.abs(dx)*(1-gather)/6));
+    const squareHeight = height+(side-height)*gather;
+    const h = squareHeight+(frameHeight*scale+6-side)*finish;
+    const w = squareHeight+(width-height)*(1-square)+(frameWidth*scale+6-side)*finish;
     // Follow the moving portrait while leaving its original content room to enter.
     const portraitX = width/2-dx*(1-gather);
     const left = Math.max(0,Math.min(width-w,portraitX-w/2));
@@ -1650,9 +1652,13 @@ function installPortraitIntro(track) {
     // A single inverse-color layer samples the actual contours and navigation.
     // Its inner cutout uses the same coordinates as the content clip.
     const holeTop=top-release, holeBottom=lower-release;
-    surround.style.clipPath='polygon(evenodd,0 0,100% 0,100% '+bottom+'px,0 '+bottom+'px,0 0,'+
-      left+'px '+holeTop+'px,'+right+'px '+holeTop+'px,'+right+'px '+holeBottom+'px,'+
-      left+'px '+holeBottom+'px,'+left+'px '+holeTop+'px)';
+    const [tl,tr,br,bl] = [105+18*gather,7+23*gather,7+98*gather,7+23*gather]
+      .map(radius=>(radius*scale+3)*finish);
+    const hole = `M ${left+tl} ${holeTop} H ${right-tr} Q ${right} ${holeTop} ${right} ${holeTop+tr}
+      V ${holeBottom-br} Q ${right} ${holeBottom} ${right-br} ${holeBottom}
+      H ${left+bl} Q ${left} ${holeBottom} ${left} ${holeBottom-bl}
+      V ${holeTop+tl} Q ${left} ${holeTop} ${left+tl} ${holeTop} Z`.replace(/\s+/g,' ');
+    surround.style.clipPath = `path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
     stage.style.clipPath = gather ? 'inset('+Math.max(0,top-stageTop)+'px '+
       Math.max(0,width-stageLeft-right)+'px '+Math.max(0,height-lower)+'px '+
       Math.max(0,left-stageLeft)+'px)' : '';
