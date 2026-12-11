@@ -516,7 +516,7 @@ function smoothPhase(value) {
 }
 
 function installClipFlipHint(deck,card,bringForward) {
-  const enabled = matchMedia('(max-width:949px) and (prefers-reduced-motion:no-preference)');
+  const enabled = matchMedia('(prefers-reduced-motion:no-preference)');
   const turner = card.querySelector('.turner');
   let visible = false;
   let timer;
