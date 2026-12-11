@@ -939,5 +939,6 @@ html { scrollbar-gutter: stable; }
 .portraitIntroActive { display: flow-root; }
 .portraitIntroActive .introPin { display: block; position: sticky; top: var(--intro-top); }
 .portraitIntroActive .careerLead, .portraitIntroActive .leadText { position: relative; }
-.portraitIntroActive .portraitFrame { z-index: 1; }
+.portraitIntroActive .leadText { isolation: isolate; }
+.portraitIntroActive .portraitFrame { z-index: 1; background-color: var(--paper); }
 .portraitIntroActive::after { content: ""; display: block; height: 135vh; }
