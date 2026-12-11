@@ -52,7 +52,7 @@ em { font-weight: 400; color: var(--blue); }
 .btn:disabled { opacity: .45; cursor: default; }
 .textBtn, .inklink { color: var(--blue); background: transparent; border: 0; padding: .55rem 0; }
 .textBtn:hover, .inklink:hover { text-decoration: underline; text-underline-offset: .22em; }
-.proof { border-block: 1px solid var(--line); background: #eeeee4; }
+.proof { border-block: 1px solid var(--line); background: rgba(139, 151, 101, .08); }
 .proofInner { display: grid; grid-template-columns: minmax(104px, .47fr) 3fr; align-items: center; padding-block: clamp(17px, 1.8vw, 28px); gap: 1.5rem; }
 .proofInner .eyebrow { color: #4d6055; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -904,8 +904,7 @@ textarea { resize: vertical; }
   z-index: -1;
   pointer-events: none;
 }
-/* The metrics mark the end of the visible field on the homepage. */
-.careerDetails, body[data-page="career"] > footer { background-color: var(--paper); }
+
 
 @keyframes contour-0 {
   0%, 100% { d: path("M48.0 -6.7 Q57.9 0.0 57.6 10.1 57.3 20.1 46.1 24.8 34.9 29.6 25.1 30.4 15.3 31.3 7.6 31.8 0.0 32.2 -7.9 32.2 -15.7 32.2 -26.0 31.5 -36.4 30.8 -43.7 24.3 -51.0 17.9 -48.4 8.9 -45.9 0.0 -43.0 -7.1 -40.2 -14.1 -38.3 -22.5 -36.4 -30.8 -28.2 -35.9 -20.0 -41.0 -10.0 -40.4 -0.0 -39.8 8.1 -36.4 16.1 -33.0 21.0 -27.5 25.9 -21.9 32.0 -17.7 38.2 -13.4 48.0 -6.7Z"); }
