@@ -1565,3 +1565,70 @@ function installGameRoom(screen) {
   });
   render(false);
 }
+
+// Let native scroll pin and release the intro. Only its two grid items move.
+function installPortraitIntro(track) {
+  const desktop = matchMedia('(min-width:950px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const stage = track.querySelector('.careerLead');
+  const copy = stage.querySelector('.leadText');
+  const frame = stage.querySelector('.portraitFrame');
+  const header = document.querySelector('.header');
+  let start, distance, dx, dy, copyShift, peakScale;
+  let pending = 0, previous = -1;
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const ease = x => x*x*(3-2*x);
+
+  function draw() {
+    pending = 0;
+    const progress = clamp((scrollY-start)/distance);
+    if (progress === previous) return;
+    previous = progress;
+    const gather = ease(clamp(progress/.62));
+    const settle = ease(clamp((progress-.65)/.35));
+    const opacity = 1-ease(clamp((progress-.04)/.53));
+    frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
+    copy.style.transform = 'translate3d('+copyShift*gather+'px,'+dy*gather+'px,0) scale('+(1-.22*gather)+')';
+    copy.style.opacity = opacity;
+    copy.inert = opacity === 0;
+  }
+  function queue() {
+    if (!pending) pending = requestAnimationFrame(draw);
+  }
+  function measure() {
+    if (!desktop.matches) return;
+    const top = header.offsetHeight;
+    track.style.setProperty('--intro-top',top+'px');
+    start = track.getBoundingClientRect().top+scrollY-top;
+    distance = Math.max(1,track.offsetHeight-stage.offsetHeight);
+    dx = stage.clientWidth/2-frame.offsetLeft-frame.offsetWidth/2;
+    dy = Math.max(0,(innerHeight-top)/2-frame.offsetTop-frame.offsetHeight/2);
+    peakScale = Math.max(0,Math.min(.24,(innerHeight-top-24)/frame.offsetHeight-1));
+    copyShift = stage.clientWidth/2-copy.offsetLeft-copy.offsetWidth/2;
+    previous = -1;
+    queue();
+  }
+  const observer = new ResizeObserver(measure);
+  function sync() {
+    track.classList.toggle('portraitIntroActive',desktop.matches);
+    if (desktop.matches) {
+      [header,stage,frame].forEach(el=>observer.observe(el));
+      addEventListener('scroll',queue,{passive:true});
+      addEventListener('resize',measure);
+      measure();
+    } else {
+      observer.disconnect();
+      removeEventListener('scroll',queue);
+      removeEventListener('resize',measure);
+      cancelAnimationFrame(pending);
+      pending = 0;
+      frame.style.removeProperty('transform');
+      copy.style.removeProperty('transform');
+      copy.style.removeProperty('opacity');
+      copy.inert = false;
+    }
+  }
+  desktop.addEventListener('change',sync);
+  sync();
+}
+const portraitIntro = document.querySelector('.portraitIntro');
+if (portraitIntro) installPortraitIntro(portraitIntro);

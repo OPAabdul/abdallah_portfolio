@@ -934,3 +934,9 @@ html { scrollbar-gutter: stable; }
   .pageArriving :is(main, body > footer) { animation: page-arrival 190ms cubic-bezier(.25,.65,.35,1); }
 }
 @keyframes page-arrival { from { opacity: .32; } to { opacity: 1; } }
+
+.portraitIntro { display: contents; }
+.portraitIntroActive { display: flow-root; }
+.portraitIntroActive .careerLead { position: sticky; top: var(--intro-top); }
+.portraitIntroActive .portraitFrame { z-index: 1; }
+.portraitIntroActive::after { content: ""; display: block; height: 135vh; }
