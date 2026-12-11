@@ -52,7 +52,7 @@ em { font-weight: 400; color: var(--blue); }
 .btn:disabled { opacity: .45; cursor: default; }
 .textBtn, .inklink { color: var(--blue); background: transparent; border: 0; padding: .55rem 0; }
 .textBtn:hover, .inklink:hover { text-decoration: underline; text-underline-offset: .22em; }
-.proof { border-block: 1px solid var(--line); background: rgba(139, 151, 101, .08); }
+.proof { border-block: 1px solid var(--line); background: #eeeee4; }
 .proofInner { display: grid; grid-template-columns: minmax(104px, .47fr) 3fr; align-items: center; padding-block: clamp(17px, 1.8vw, 28px); gap: 1.5rem; }
 .proofInner .eyebrow { color: #4d6055; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
