@@ -931,17 +931,7 @@ textarea { resize: vertical; }
 
 html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
-  /* Paint the destination immediately. Only the outgoing viewport dissolves. */
-  ::view-transition-group(root),
-  ::view-transition-new(root) { animation: none; }
-  ::view-transition-new(root) { mix-blend-mode: normal; }
-  ::view-transition-old(root) {
-    z-index: 1;
-    mix-blend-mode: normal;
-    animation: leave-page 160ms cubic-bezier(.35,0,.25,1) both;
-  }
-  ::view-transition { pointer-events: none; }
+  .waitingForPaint :is(main, body > footer) { opacity: .32; }
+  .pageArriving :is(main, body > footer) { animation: page-arrival 190ms cubic-bezier(.25,.65,.35,1); }
 }
-@keyframes leave-page { to { opacity: 0; } }
+@keyframes page-arrival { from { opacity: .32; } to { opacity: 1; } }
