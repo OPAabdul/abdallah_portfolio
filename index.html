@@ -39,6 +39,38 @@
 <svg x="102%" y="-14%" width="100%" height="100%" viewBox="-50 -50 100 100" overflow="visible" preserveAspectRatio="xMinYMin meet"><g transform="translate(-50 -50) scale(0.55)"><use href="#contour-2"/></g></svg>
 <svg x="102%" y="-14%" width="100%" height="100%" viewBox="-50 -50 100 100" overflow="visible" preserveAspectRatio="xMinYMin meet"><g transform="translate(-50 -50) scale(1.075)"><use href="#contour-2"/></g></svg>
 </svg>
+  <script>
+    (() => {
+      const key = 'portfolio.contourEpoch.v1';
+      const navigation = performance.getEntriesByType('navigation')[0];
+      const now = performance.timeOrigin + performance.now();
+      let epoch = now - Math.random() * 3960000;
+      try {
+        const saved = Number(sessionStorage.getItem(key));
+        if (navigation?.type !== 'reload' && saved > 0 && saved <= now) epoch = saved;
+        sessionStorage.setItem(key, String(epoch));
+      } catch { /* A private tab can still animate without storage. */ }
+
+      function align() {
+        // A restored history entry can predate a refresh on another page.
+        try { epoch = Number(sessionStorage.getItem(key)) || epoch; } catch {}
+        const field = document.querySelector('.careerContours');
+        for (const ring of field.querySelectorAll('use')) {
+          const family = Number(ring.getAttribute('href').slice(-1));
+          const angle = (epoch / 31 + family * 79) % 360;
+          ring.setAttribute('transform', 'rotate(' + angle + ')');
+        }
+        for (const animation of field.getAnimations({ subtree: true })) {
+          if (animation.animationName?.startsWith('contour-')) {
+            animation.startTime = epoch - performance.timeOrigin;
+          }
+        }
+      }
+      align();
+      addEventListener('pageshow', align);
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', align);
+    })();
+  </script>
     <section class="wrap careerLead" aria-labelledby="career-heading">
       <div class="leadText">
         <p class="eyebrow">Abdallah Alishah <span class="dividerDot">/</span> Chicago, IL</p>
