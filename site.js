@@ -1580,6 +1580,20 @@ function installPortraitIntro(track) {
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
 
+  const bands = 10;
+  function buildBands(piece) {
+    if (piece.bands) return;
+    piece.bands = Array.from({length: bands}, () => {
+      const strip = piece.element.cloneNode(true);
+      strip.removeAttribute('id');
+      strip.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      strip.inert = true;
+      strip.setAttribute('aria-hidden','true');
+      strip.classList.add('intakeBand');
+      copy.append(strip);
+      return strip;
+    });
+  }
   function draw() {
     pending = 0;
     const progress = clamp((scrollY-start)/distance);
@@ -1591,16 +1605,37 @@ function installPortraitIntro(track) {
     frame.style.borderRadius = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather]
       .map(radius => radius+'px').join(' ');
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
-    pieces.forEach(({element,x,y,width}, index) => {
+    pieces.forEach((piece, index) => {
+      const {element,x,y,width} = piece;
       const pull = ease(clamp((progress-index*.035)/.50));
       // Aim at the current portrait, letting its opaque surface occlude the
       // leading letters while the rest of the line is still approaching.
       const tx = (x-dx*(1-gather))*pull;
       const ty = (y-dy*(1-gather))*pull;
-      // Clip inside the photo so full-size letters cannot emerge on its far side.
-      const hiddenWidth = Math.max(0, width - (x-dx*(1-gather)-tx));
-      element.style.clipPath = hiddenWidth ? 'inset(-8px '+hiddenWidth+'px -8px 0)' : '';
+      const photoScale = 1+peakScale*gather*(1-settle);
+      const center = x-dx*(1-gather)-tx;
+      const edge = center-piece.photoWidth*photoScale/2;
+      const intake = Math.min(84,piece.photoWidth*.24);
+      const begin = edge-intake;
+      const active = begin < width && center > 0 && progress > 0;
+      element.style.clipPath = begin >= width || progress === 0 ? '' :
+        'inset(-8px '+Math.max(0,width-begin)+'px -8px -4px)';
       element.style.transform = 'translate3d('+tx+'px,'+ty+'px,0)';
+      // Sample a continuous horizontal stretch with progressively tighter
+      // vertical scale. The strips extend under the curved silhouette.
+      const span = intake+piece.photoWidth*.42;
+      piece.bands.forEach((strip,n) => {
+        const u=n/bands, v=(n+1)/bands;
+        const left=begin+span*u, right=begin+span*v;
+        const shown=active && right>0 && left<width;
+        strip.hidden=!shown;
+        if (!shown) return;
+        const stretch=1+.85*(u+v)/2;
+        const squeeze=1-.86*v*v;
+        strip.style.clipPath='inset(-5px '+Math.max(0,width-right-.4)+'px -5px '+Math.max(0,left-.4)+'px)';
+        strip.style.transformOrigin=left+'px 50%';
+        strip.style.transform='translate3d('+(tx+.425*span*u*u)+'px,'+ty+'px,0) scale('+stretch+','+squeeze+')';
+      });
     });
     copy.inert = progress >= .605;
   }
@@ -1619,6 +1654,13 @@ function installPortraitIntro(track) {
     for (const piece of pieces) {
       const el = piece.element;
       piece.width = el.offsetWidth;
+      piece.photoWidth = frame.offsetWidth;
+      buildBands(piece);
+      for (const strip of piece.bands) {
+        strip.style.left = el.offsetLeft+'px';
+        strip.style.top = el.offsetTop+'px';
+        strip.style.width = piece.width+'px';
+      }
       piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
       piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
@@ -1641,7 +1683,10 @@ function installPortraitIntro(track) {
       pending = 0;
       frame.style.removeProperty('transform');
       frame.style.removeProperty('border-radius');
-      for (const {element} of pieces) {
+      for (const piece of pieces) {
+        piece.bands?.forEach(strip=>strip.remove());
+        piece.bands = null;
+        const element = piece.element;
         element.style.removeProperty('transform');
         element.style.removeProperty('clip-path');
       }
