@@ -1594,7 +1594,35 @@ function installPortraitIntro(track) {
   const header = document.querySelector('.header');
   const pin = track.querySelector('.introPin');
   const pieces = Array.from(copy.children, element => ({element, x: 0, y: 0}));
-  let start, distance, dx, dy, peakScale;
+  const paths = [
+    {delay:.05,finish:6,bend:-18}, {delay:0,finish:2,bend:9},
+    {delay:.12,finish:4,bend:-13}, {delay:.21,finish:8,bend:22}
+  ];
+  let start, distance, dx, dy, peakScale, frameWidth;
+  function prepareChunks(piece,index) {
+    if (piece.chunks) return;
+    piece.motion = paths[index];
+    if (piece.element.matches('.actions')) {
+      piece.chunks = Array.from(piece.element.children);
+      return;
+    }
+    const walker = document.createTreeWalker(piece.element,NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    piece.chunks = [];
+    for (const node of nodes) {
+      const fragment = document.createDocumentFragment();
+      for (const token of node.data.split(/(\s+)/)) {
+        if (!token.trim()) { fragment.append(token); continue; }
+        const word = document.createElement('span');
+        word.className = 'introWord';
+        word.textContent = token;
+        fragment.append(word);
+        piece.chunks.push(word);
+      }
+      node.replaceWith(fragment);
+    }
+  }
   let pending = 0, previous = -1;
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
@@ -1610,33 +1638,37 @@ function installPortraitIntro(track) {
     frame.style.borderRadius = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather]
       .map(radius => radius+'px').join(' ');
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
-    // The heading leads. Its penetration into the moving portrait drives a
-    // staggered pull through the other pieces, identically in either direction.
-    const lead = pieces[1];
-    const approach = ease(clamp(progress/.60));
-    const remaining = 1-approach;
-    const target = lead.x-dx*(1-gather);
-    const halfPhoto = lead.photoWidth*(1+peakScale*gather*(1-settle))/2;
-    const contact = ease(clamp((lead.inkRight+halfPhoto-target*remaining)/lead.inkRight));
+    const remaining = Math.abs(dx)*(1-gather);
+    const halfPhoto = frameWidth*(1+peakScale*gather*(1-settle))/2;
     pieces.forEach((piece,index) => {
       const {element,x,y,width} = piece;
-      const lag = [0.07,0,0.13,0.23][index] || 0;
-      const wave = ease(clamp((contact-lag)/(1-lag)));
-      const pull = approach + remaining*wave*.84;
-      const tx = (x-dx*(1-gather))*pull;
-      const ty = (y-dy*(1-gather))*pull;
-      // One continuous projection: the trailing edge stays tall while the
-      // leading letters stretch horizontally and narrow toward the photo.
-      const depth = 1.9*wave/width;
-      const gain = 1+2.6*wave;
-      const center = (x-dx*(1-gather))*(1-pull);
+      const {delay,finish,bend} = piece.motion;
+      // Finish against the moving left edge, in screen pixels, rather than
+      // aiming at the middle of an image that is already covering the text.
+      const phase = clamp((gather-delay)/(1-finish/Math.abs(dx)-delay));
+      const pull = phase*phase*(1.65-.65*phase);
+      const sweep = Math.sin(Math.PI*phase);
+      const target = x-dx*(1-gather);
+      const edge = target-halfPhoto;
+      const tx = edge*pull;
+      const ty = (y-dy*(1-gather))*pull + bend*sweep*sweep;
+      const depth = 1.6*pull/width;
+      const gain = 1+2.1*pull;
+      const center = target-tx;
       const divisor = gain-depth*center;
       const visibleWidth = divisor>0 ? center/divisor : width;
+      element.style.visibility = remaining<=finish ? 'hidden' : '';
       element.style.clipPath = visibleWidth<width ? 'inset(-8px '+(width-visibleWidth)+'px -8px -4px)' : '';
       element.style.transformOrigin = 'left center';
-      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)' : '';
+      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1)' : '';
+      for (const [n,chunk] of piece.chunks.entries()) {
+        const local = clamp((phase-(n%5)*.035)/(1-(n%5)*.035));
+        const ripple = Math.sin(Math.PI*local)**2;
+        chunk.style.transform = ripple>.0001 ? 'translate('+((n%4)*3.5*ripple)+'px,'+
+          (bend*.30*Math.sin(n*.75+local*3)*ripple)+'px) rotate('+((n%3-1)*2*ripple)+'deg)' : '';
+      }
     });
-    copy.inert = progress >= .605;
+    copy.inert = remaining<=2;
   }
   function queue() {
     if (!pending) pending = requestAnimationFrame(draw);
@@ -1650,11 +1682,10 @@ function installPortraitIntro(track) {
     dx = stage.clientWidth/2-frame.offsetLeft-frame.offsetWidth/2;
     dy = stage.offsetHeight/2-frame.offsetTop-frame.offsetHeight/2;
     peakScale = Math.max(0,Math.min(.24,(Math.min(stage.offsetHeight,innerHeight-top)-32)/frame.offsetHeight-1));
+    frameWidth = frame.offsetWidth;
     for (const piece of pieces) {
       const el = piece.element;
       piece.width = el.offsetWidth;
-      piece.photoWidth = frame.offsetWidth;
-      piece.inkRight = piece.width;
       piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
       piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
@@ -1665,6 +1696,7 @@ function installPortraitIntro(track) {
   function sync() {
     track.classList.toggle('portraitIntroActive',desktop.matches);
     if (desktop.matches) {
+      pieces.forEach(prepareChunks);
       [header,stage,frame,pin].forEach(el=>observer.observe(el));
       addEventListener('scroll',queue,{passive:true});
       addEventListener('resize',measure);
@@ -1679,7 +1711,14 @@ function installPortraitIntro(track) {
       frame.style.removeProperty('border-radius');
       for (const piece of pieces) {
 
+        for (const chunk of piece.chunks || []) {
+          if (chunk.classList.contains('introWord')) chunk.replaceWith(chunk.textContent);
+          else chunk.style.removeProperty('transform');
+        }
+        piece.element.normalize();
+        piece.chunks = null;
         const element = piece.element;
+        element.style.removeProperty('visibility');
         element.style.removeProperty('transform');
         element.style.removeProperty('clip-path');
         element.style.removeProperty('transform-origin');

@@ -949,3 +949,5 @@ html { scrollbar-gutter: stable; }
   position: absolute; margin: 0; pointer-events: none; user-select: none;
 }
 .portraitIntroActive .intakeBand[hidden] { display: none; }
+
+.portraitIntroActive .introWord { display: inline-block; }
