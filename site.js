@@ -1670,18 +1670,23 @@ function installPortraitIntro(track) {
         const local = clamp((phase-group.delay)/(1-group.delay));
         const envelope = Math.sin(Math.PI*local)**2;
         const surge = group.reach * envelope;
-        const arc = group.lift * envelope;
-        chunk.style.transform = envelope>.00001
-          ? 'translate('+surge+'px,'+arc+'px) rotate('+group.tilt*envelope+'deg)' : '';
+        // The section still lands on its original schedule. Once a word
+        // comes loose, keep its individual drift instead of straightening it.
+        const scatter = local <= .5 ? envelope : 1+.85*ease(2*local-1);
+        const arc = group.lift * scatter;
+        chunk.style.transform = scatter>.00001
+          ? 'translate('+surge+'px,'+arc+'px) rotate('+group.tilt*scatter+'deg)' : '';
         for (const [k,glyph] of group.letters.entries()) {
           // Adjacent letters share a tug, then peel away a little out of step.
           const loosen = clamp((local-.022*(group.letters.length-1-k))/.76);
-          const strain = Math.sin(Math.PI*loosen)**2;
+          const late = ease(clamp(2*loosen-1));
+          const strain = loosen <= .5 ? Math.sin(Math.PI*loosen)**2 : 1+late;
           const tremor = Math.sin(loosen*13+group.seed+k*.57);
+          const drift = Math.sin(group.seed+k*1.7);
           glyph.style.transform = strain>.00001 ? 'translate('+
-            (strain*(4+k*1.7+2*tremor))+'px,'+
-            (strain*(group.lift*.28+2.6*tremor))+'px) rotate('+
-            (strain*(group.tilt+3*tremor))+'deg)' : '';
+            (strain*(4+k*1.7+2*tremor)-late*6)+'px,'+
+            (strain*(group.lift*.28+2.6*tremor+late*6*drift))+'px) rotate('+
+            (strain*(group.tilt+3*tremor+late*7*drift))+'deg)' : '';
         }
       }
     });
