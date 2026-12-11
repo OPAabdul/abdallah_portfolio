@@ -942,7 +942,7 @@ html, body, .careerDetails { overflow-x: clip; }
 .portraitIntroActive .careerLead, .portraitIntroActive .leadText { position: relative; }
 .portraitIntroActive .leadText { isolation: isolate; }
 .portraitIntroActive .portraitFrame { z-index: 1; background-color: transparent; }
-.portraitIntroActive::after { content: ""; display: block; height: 135vh; }
+.portraitIntroActive::after { content: ""; display: block; height: 83.7vh; }
 
 .portraitIntroActive .careerLead { overflow-x: clip; }
 
@@ -954,3 +954,12 @@ html, body, .careerDetails { overflow-x: clip; }
 .portraitIntroActive .introWord { display: inline-block; }
 
 .portraitIntroActive .introWord > span { display: inline-block; }
+
+.introSurround {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  -webkit-backdrop-filter: invert(.86) hue-rotate(170deg);
+  backdrop-filter: invert(.86) hue-rotate(170deg);
+}
