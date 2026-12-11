@@ -534,7 +534,7 @@ function smoothPhase(value) {
   return t * t * (3 - 2 * t);
 }
 
-function installClipFlipHint(deck,card,bringForward) {
+function installFlipHint(deck,card,bringForward) {
   const enabled = matchMedia('(prefers-reduced-motion:no-preference)');
   const turner = card.querySelector('.turner');
   let visible = false;
@@ -584,7 +584,7 @@ function drawPhoneChapter(chapter, top) {
   const art = chapter.querySelector('.chapterArt');
   const figures = [...art.querySelectorAll('.productStack > figure')];
   const cards = figures.length ? figures : [art];
-  const side = ['qualtrics','discover'].includes(chapter.id) ? 1 : -1;
+  const side = chapter.matches(':nth-of-type(even)') ? 1 : -1;
   const stride = chapter.phoneStride;
   // Only the untransformed article controls playback, including on reverse scroll.
   const phase = (chapter.phoneStart - top) / stride;
@@ -810,7 +810,8 @@ for (const deck of document.querySelectorAll('.productStack')) {
   const order = [cards[0], cards[2], middle];
   const rankCards = () => order.forEach((card,index) => { card.style.zIndex = String(index + 1); });
   rankCards();
-  if (chapter.id === 'founder') installClipFlipHint(deck,cards[0],selectCard);
+  const previewCard=cards.find(card=>card.hasAttribute('data-flip-preview'));
+  if (previewCard) installFlipHint(deck,previewCard,selectCard);
   const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
   for (const card of cards) {
     const button = card.querySelector('button');
