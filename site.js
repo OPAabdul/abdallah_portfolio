@@ -289,12 +289,12 @@ function installPortrait(frame) {
     return (a[i] * (1-u) + a[i+1] * u) * (1-v) +
       (a[i+n] * (1-u) + a[i+n+1] * u) * v;
   }
-  function stroke(from, to) {
+  function stroke(from, to, inputInterval) {
     const dx = to.x - from.x, dy = to.y - from.y;
     const length = Math.hypot(dx, dy);
     if (length < .12) return;
     if (fluid) {
-      const elapsed = Math.max(8,performance.now()-lastStroke);
+      const elapsed = Math.max(8,inputInterval ?? performance.now()-lastStroke);
       const speed = demoStart ? 0 : Math.min(1,length/n*150/elapsed);
       fluid.inject(to.x/n,to.y/n,dx/n,dy/n,speed);
       lastStroke = performance.now();
@@ -494,6 +494,7 @@ function installPortrait(frame) {
     stopDemo();
     contact={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now(),drag:false};
     pointer=point(event);
+    pointer.time=event.timeStamp;
     frame.setPointerCapture(event.pointerId);
   });
   frame.addEventListener('pointermove',event=>{
@@ -506,7 +507,8 @@ function installPortrait(frame) {
       contact.drag=true;
     }
     const at=point(event);
-    if (pointer) stroke(pointer,at);
+    if (pointer) stroke(pointer,at,event.timeStamp-pointer.time);
+    at.time=event.timeStamp;
     pointer=at;
   });
   function release(event) {
