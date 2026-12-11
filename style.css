@@ -942,7 +942,7 @@ html, body, .careerDetails { overflow-x: clip; }
 .portraitIntroActive .careerLead, .portraitIntroActive .leadText { position: relative; }
 .portraitIntroActive .leadText { isolation: isolate; }
 .portraitIntroActive .portraitFrame { z-index: 1; background-color: transparent; }
-.portraitIntroActive::after { content: ""; display: block; height: 83.7vh; }
+.portraitIntroActive::after { content: ""; display: block; height: 145vh; }
 
 .portraitIntroActive .careerLead { overflow-x: clip; }
 

@@ -1631,37 +1631,33 @@ function installPortraitIntro(track) {
   surround.className = 'introSurround';
   surround.setAttribute('aria-hidden','true');
   let geometry;
-  function closeWindow(gather, scale) {
-    const {width, height, headerHeight, stageLeft, stageTop, frameHeight} = geometry;
-    const release = Math.max(0, scrollY-start-distance*.62);
+  function outline(x,y,w,h,[tl,tr,br,bl]) {
+    const r=x+w, b=y+h;
+    return `M ${x+tl} ${y} H ${r-tr} A ${tr} ${tr} 0 0 1 ${r} ${y+tr}
+      V ${b-br} A ${br} ${br} 0 0 1 ${r-br} ${b}
+      H ${x+bl} A ${bl} ${bl} 0 0 1 ${x} ${b-bl}
+      V ${y+tl} A ${tl} ${tl} 0 0 1 ${x+tl} ${y} Z`.replace(/\s+/g,' ');
+  }
+  function closeWindow(gather, settle, scale, radii) {
+    const {width,height,stageLeft,stageTop,frameHeight,copyLeft,copyTop} = geometry;
+    const release = Math.max(0,scrollY-start-distance);
     const bottom = height-release;
     surround.hidden = gather === 0 || bottom <= 0;
-    if (surround.hidden && bottom<=0) return;
-    const side = Math.max(frameWidth,frameHeight)*scale+6;
-    const square = ease(clamp(gather/.36));
-    const finish = ease(clamp(1-Math.abs(dx)*(1-gather)/6));
-    const squareHeight = height+(side-height)*gather;
-    const h = squareHeight+(frameHeight*scale+6-side)*finish;
-    const w = squareHeight+(width-height)*(1-square)+(frameWidth*scale+6-side)*finish;
-    // Follow the moving portrait while leaving its original content room to enter.
-    const portraitX = width/2-dx*(1-gather);
-    const left = Math.max(0,Math.min(width-w,portraitX-w/2));
-    const top = (height-h)/2+headerHeight*.5*gather;
-    const right = left+w;
-    const lower = top+h;
-    // A single inverse-color layer samples the actual contours and navigation.
-    // Its inner cutout uses the same coordinates as the content clip.
-    const holeTop=top-release, holeBottom=lower-release;
-    const [tl,tr,br,bl] = [105+18*gather,7+23*gather,7+98*gather,7+23*gather]
-      .map(radius=>(radius*scale+3)*finish);
-    const hole = `M ${left+tl} ${holeTop} H ${right-tr} Q ${right} ${holeTop} ${right} ${holeTop+tr}
-      V ${holeBottom-br} Q ${right} ${holeBottom} ${right-br} ${holeBottom}
-      H ${left+bl} Q ${left} ${holeBottom} ${left} ${holeBottom-bl}
-      V ${holeTop+tl} Q ${left} ${holeTop} ${left+tl} ${holeTop} Z`.replace(/\s+/g,' ');
-    surround.style.clipPath = `path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
-    stage.style.clipPath = gather ? 'inset('+Math.max(0,top-stageTop)+'px '+
-      Math.max(0,width-stageLeft-right)+'px '+Math.max(0,height-lower)+'px '+
-      Math.max(0,left-stageLeft)+'px)' : '';
+    if (bottom<=0) return;
+    const pw=frameWidth*scale, ph=frameHeight*scale;
+    const side=Math.max(pw,ph)+24;
+    const square=ease(clamp(gather/.36));
+    const base=height+(side-height)*gather;
+    const w=base+(width-height)*(1-square)+(pw-side)*settle;
+    const h=base+(ph-side)*settle;
+    const left=(width-w)/2, top=(height-h)/2;
+    const hole=outline(left,top-release,w,h,radii.map(r=>r*scale*settle));
+    surround.style.clipPath=`path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
+    stage.style.clipPath=gather ? `inset(${Math.max(0,top-stageTop)}px ${Math.max(0,left-stageLeft)}px ${top}px ${Math.max(0,left-stageLeft)}px)` : '';
+    // Occlude flying glyphs at the actual curved edge, even during a transparent reveal.
+    const photo=outline(width/2-dx*(1-gather)-pw/2-copyLeft,
+      height/2-dy*(1-gather)-ph/2-copyTop,pw,ph,radii.map(r=>r*scale));
+    copy.style.clipPath=gather ? `path(evenodd, "M ${-width} ${-height} h ${3*width} v ${3*height} h ${-3*width} Z ${photo}")` : '';
   }
   let pending = 0, previous = -1;
   const clamp = x => Math.max(0, Math.min(1, x));
@@ -1672,11 +1668,12 @@ function installPortraitIntro(track) {
     const progress = clamp((scrollY-start)/distance);
     const gather = ease(clamp(progress/.62));
     const settle = ease(clamp((progress-.65)/.35));
-    closeWindow(gather,1+peakScale*gather*(1-settle));
+    const radii = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather];
+    closeWindow(gather,settle,1+peakScale*gather*(1-settle),radii);
     if (progress === previous) return;
     previous = progress;
     // Finish the lower-right corner at the original upper-left radius.
-    frame.style.borderRadius = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather]
+    frame.style.borderRadius = radii
       .map(radius => radius+'px').join(' ');
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
     const remaining = Math.abs(dx)*(1-gather);
@@ -1691,15 +1688,11 @@ function installPortraitIntro(track) {
       const sweep = Math.sin(Math.PI*phase);
       const target = x-dx*(1-gather);
       const edge = target-halfPhoto;
-      const tx = edge*pull;
+      const tx = (edge+16)*pull;
       const ty = (y-dy*(1-gather))*pull*pull + bend*sweep*sweep;
       const depth = .26*pull/width;
       const gain = 1+.38*pull;
-      const center = edge-tx;
-      const divisor = gain-depth*center;
-      const visibleWidth = divisor>0 ? center/divisor : width;
       element.style.visibility = remaining<=finish ? 'hidden' : '';
-      element.style.clipPath = visibleWidth<width ? 'inset(-8px '+(width-visibleWidth)+'px -8px -4px)' : '';
       element.style.transformOrigin = 'left center';
       element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)' : '';
       for (const [n,chunk] of piece.chunks.entries()) {
@@ -1732,13 +1725,19 @@ function installPortraitIntro(track) {
     const top = header.offsetHeight;
     track.style.setProperty('--intro-top',top+'px');
     start = track.getBoundingClientRect().top+scrollY-top;
-    distance = Math.max(1,track.offsetHeight-pin.offsetHeight)/.62;
-    geometry = {width:document.documentElement.clientWidth,height:top+stage.offsetHeight,headerHeight:top,
-      stageLeft:stage.getBoundingClientRect().left,stageTop:top,frameHeight:frame.offsetHeight};
-    dx = stage.clientWidth/2-frame.offsetLeft-frame.offsetWidth/2;
-    dy = stage.offsetHeight/2-frame.offsetTop-frame.offsetHeight/2;
-    peakScale = Math.max(0,Math.min(.24,(Math.min(stage.offsetHeight,innerHeight-top)-32)/frame.offsetHeight-1));
-    frameWidth = frame.offsetWidth;
+    distance = Math.max(1,track.offsetHeight-pin.offsetHeight);
+    const transform=frame.style.transform;
+    frame.style.transform='none';
+    const portrait=frame.getBoundingClientRect(), stageBox=stage.getBoundingClientRect();
+    const copyBox=copy.getBoundingClientRect();
+    frame.style.transform=transform;
+    const height=top+stageBox.height, width=document.documentElement.clientWidth;
+    geometry={width,height,stageLeft:stageBox.left,stageTop:top,frameHeight:portrait.height,
+      copyLeft:copyBox.left,copyTop:top+copyBox.top-stageBox.top};
+    dx=width/2-portrait.left-portrait.width/2;
+    dy=height/2-(top+portrait.top-stageBox.top)-portrait.height/2;
+    peakScale = Math.max(0,Math.min(.24,(Math.min(stage.offsetHeight,innerHeight-top)-32)/portrait.height-1));
+    frameWidth=portrait.width;
     for (const piece of pieces) {
       const el = piece.element;
       piece.width = el.offsetWidth;
@@ -1751,7 +1750,7 @@ function installPortraitIntro(track) {
           letters:chunk.matches('.introWord') ? Array.from(chunk.children) : [] };
       });
       piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
-      piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
+      piece.y = (stage.offsetHeight-top)/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
     previous = -1;
     queue();
@@ -1770,6 +1769,7 @@ function installPortraitIntro(track) {
     } else {
       surround.remove();
       stage.style.removeProperty('clip-path');
+      copy.style.removeProperty('clip-path');
       observer.disconnect();
       removeEventListener('scroll',queue);
       removeEventListener('resize',measure);
