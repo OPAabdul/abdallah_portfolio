@@ -1616,7 +1616,11 @@ function installPortraitIntro(track) {
         if (!token.trim()) { fragment.append(token); continue; }
         const word = document.createElement('span');
         word.className = 'introWord';
-        word.textContent = token;
+        for (const letter of token) {
+          const glyph = document.createElement('span');
+          glyph.textContent = letter;
+          word.append(glyph);
+        }
         fragment.append(word);
         piece.chunks.push(word);
       }
@@ -1651,10 +1655,10 @@ function installPortraitIntro(track) {
       const target = x-dx*(1-gather);
       const edge = target-halfPhoto;
       const tx = edge*pull;
-      const ty = (y-dy*(1-gather))*pull + bend*sweep*sweep;
-      const depth = 1.6*pull/width;
-      const gain = 1+2.1*pull;
-      const center = target-tx;
+      const ty = (y-dy*(1-gather))*pull*pull + bend*sweep*sweep;
+      const depth = .26*pull/width;
+      const gain = 1+.38*pull;
+      const center = edge-tx;
       const divisor = gain-depth*center;
       const visibleWidth = divisor>0 ? center/divisor : width;
       element.style.visibility = remaining<=finish ? 'hidden' : '';
@@ -1662,10 +1666,23 @@ function installPortraitIntro(track) {
       element.style.transformOrigin = 'left center';
       element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)' : '';
       for (const [n,chunk] of piece.chunks.entries()) {
-        const local = clamp((phase-(n%5)*.035)/(1-(n%5)*.035));
-        const ripple = Math.sin(Math.PI*local)**2;
-        chunk.style.transform = ripple>.0001 ? 'translate('+((n%4)*3.5*ripple)+'px,'+
-          (bend*.30*Math.sin(n*.75+local*3)*ripple)+'px) rotate('+((n%3-1)*2*ripple)+'deg)' : '';
+        const group = piece.groups[n];
+        const local = clamp((phase-group.delay)/(1-group.delay));
+        const envelope = Math.sin(Math.PI*local)**2;
+        const surge = group.reach * envelope;
+        const arc = group.lift * envelope;
+        chunk.style.transform = envelope>.00001
+          ? 'translate('+surge+'px,'+arc+'px) rotate('+group.tilt*envelope+'deg)' : '';
+        for (const [k,glyph] of group.letters.entries()) {
+          // Adjacent letters share a tug, then peel away a little out of step.
+          const loosen = clamp((local-.022*(group.letters.length-1-k))/.76);
+          const strain = Math.sin(Math.PI*loosen)**2;
+          const tremor = Math.sin(loosen*13+group.seed+k*.57);
+          glyph.style.transform = strain>.00001 ? 'translate('+
+            (strain*(4+k*1.7+2*tremor))+'px,'+
+            (strain*(group.lift*.28+2.6*tremor))+'px) rotate('+
+            (strain*(group.tilt+3*tremor))+'deg)' : '';
+        }
       }
     });
     copy.inert = remaining<=2;
@@ -1686,6 +1703,14 @@ function installPortraitIntro(track) {
     for (const piece of pieces) {
       const el = piece.element;
       piece.width = el.offsetWidth;
+      piece.groups = piece.chunks.map((chunk,n) => {
+        const seed = n*2.399 + piece.motion.bend;
+        const near = clamp(chunk.offsetLeft / piece.width);
+        return { seed, delay:.04+.31*(1-near)+.065*Math.sin(seed),
+          reach:18+near*64+13*Math.cos(seed*.8),
+          lift:piece.motion.bend*.45+11*Math.sin(seed), tilt:4*Math.sin(seed*.6),
+          letters:chunk.matches('.introWord') ? Array.from(chunk.children) : [] };
+      });
       piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
       piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
