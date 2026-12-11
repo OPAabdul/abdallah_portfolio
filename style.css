@@ -576,7 +576,10 @@ textarea { resize: vertical; }
 
 .menuGroup { position:relative; align-self:center; pointer-events:auto }
 .menuToggle { display:none; min-height:42px; padding:8px 16px; color:var(--ink); background:#fffdf6; border:1px solid var(--line); border-radius:99px; font:650 14px var(--sans); cursor:pointer }
-.nav .brand { overflow:hidden }
+.nav .brand { overflow:hidden; transform-origin:left center }
+@media (min-width:651px) and (prefers-reduced-motion:no-preference) {
+  .nav .brand { transition:transform .2s ease, gap .36s ease, padding .36s ease }
+}
 .nav .brand > span:last-child { display:inline-block; white-space:nowrap; max-width:13em; opacity:1; transition:max-width .36s ease,opacity .25s ease,transform .36s ease }
 .nav.navFolded { flex-direction:row; align-items:center; justify-content:space-between }
 .brandRetracted .brand:not(:hover):not(:focus-visible) { gap:0; padding-right:4px }

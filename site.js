@@ -649,9 +649,13 @@ let lastScroll = scrollY;
 let pendingFrame = false;
 function drawCareer() {
   pendingFrame = false;
-  if (scrollY !== lastScroll || scrollY < 30) {
-    document.body.classList.toggle('compactNav', scrollY > 60 && scrollY > lastScroll);
-    lastScroll = scrollY;
+  const y = Math.max(0,scrollY);
+  const compact = document.body.classList.contains('compactNav');
+  // Measure reversals from the last turning point, ignoring trackpad chatter.
+  lastScroll = compact ? Math.max(lastScroll,y) : Math.min(lastScroll,y);
+  if (compact ? y < 50 || y < lastScroll-8 : y > 60 && y > lastScroll+8) {
+    document.body.classList.toggle('compactNav',!compact);
+    lastScroll = y;
   }
   if (!chapters.length) return;
   let active = '';
@@ -1638,6 +1642,7 @@ function installPortraitIntro(track) {
       H ${x+bl} A ${bl} ${bl} 0 0 1 ${x} ${b-bl}
       V ${y+tl} A ${tl} ${tl} 0 0 1 ${x+tl} ${y} Z`.replace(/\s+/g,' ');
   }
+  let textEdge = 0;
   function closeWindow(gather, settle, scale, radii) {
     const {width,height,stageLeft,stageTop,frameHeight,copyLeft,copyTop} = geometry;
     const release = Math.max(0,scrollY-start-distance);
@@ -1646,11 +1651,15 @@ function installPortraitIntro(track) {
     if (bottom<=0) return;
     const pw=frameWidth*scale, ph=frameHeight*scale;
     const side=Math.max(pw,ph)+24;
-    const square=ease(clamp(gather/.36));
-    const base=height+(side-height)*gather;
-    const w=base+(width-height)*(1-square)+(pw-side)*settle;
-    const h=base+(ph-side)*settle;
-    const left=(width-w)/2, top=(height-h)/2;
+    // Follow the trailing copy with a gutter, keeping both side insets equal.
+    // At center the gutter becomes the final twelve pixels around the portrait.
+    const gutter=copyLeft+(28-copyLeft)*ease(clamp(gather/.8));
+    const sideInset=Math.max(0,(width-side)/2);
+    const inset=Math.min(sideInset,Math.max(0,textEdge-gutter));
+    const left=inset+((width-pw)/2-inset)*settle;
+    const w=width-2*left;
+    const h=Math.min(w,height)+(ph-Math.min(w,height))*settle;
+    const top=(height-h)/2;
     const hole=outline(left,top-release,w,h,radii.map(r=>r*scale*settle));
     surround.style.clipPath=`path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
     stage.style.clipPath=gather ? `inset(${Math.max(0,top-stageTop)}px ${Math.max(0,left-stageLeft)}px ${top}px ${Math.max(0,left-stageLeft)}px)` : '';
@@ -1669,8 +1678,12 @@ function installPortraitIntro(track) {
     const gather = ease(clamp(progress/.62));
     const settle = ease(clamp((progress-.65)/.35));
     const radii = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather];
-    closeWindow(gather,settle,1+peakScale*gather*(1-settle),radii);
-    if (progress === previous) return;
+    const scale=1+peakScale*gather*(1-settle);
+    if (progress === previous) {
+      closeWindow(gather,settle,scale,radii);
+      return;
+    }
+    textEdge=Infinity;
     previous = progress;
     // Finish the lower-right corner at the original upper-left radius.
     frame.style.borderRadius = radii
@@ -1689,6 +1702,10 @@ function installPortraitIntro(track) {
       const target = x-dx*(1-gather);
       const edge = target-halfPhoto;
       const tx = (edge+16)*pull;
+      const first=piece.groups[0];
+      const leadPhase=first ? clamp((phase-first.delay)/(1-first.delay)) : 0;
+      const leadTravel=first ? first.reach*Math.sin(Math.PI*leadPhase)**2 : 0;
+      textEdge=Math.min(textEdge,geometry.width/2-x+tx+leadTravel);
       const ty = (y-dy*(1-gather))*pull*pull + bend*sweep*sweep;
       const depth = .26*pull/width;
       const gain = 1+.38*pull;
@@ -1715,6 +1732,7 @@ function installPortraitIntro(track) {
         }
       }
     });
+    closeWindow(gather,settle,scale,radii);
     copy.inert = remaining<=2;
   }
   function queue() {
