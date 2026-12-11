@@ -1093,17 +1093,8 @@ function installScrollMenu() {
   const intro = document.querySelector('.careerLead,.pageHead,.aboutLead,.caseHead');
   if (!bar || !intro) return;
   const links = bar.querySelector('nav');
-  const group = document.createElement('div');
-  group.className = 'menuGroup';
-  links.before(group);
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'menuToggle';
-  toggle.setAttribute('aria-label','Navigation menu');
-  toggle.append(links.querySelector('.navGlyph').cloneNode(true));
-  links.id = 'page-navigation';
-  toggle.setAttribute('aria-controls',links.id);
-  group.append(toggle,links);
+  const group = links.closest('.menuGroup');
+  const toggle = group.querySelector('.menuToggle');
   let folded = false;
   function display(open) {
     group.classList.toggle('menuOpen',open);
