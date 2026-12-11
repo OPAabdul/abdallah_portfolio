@@ -1642,27 +1642,23 @@ function installPortraitIntro(track) {
       H ${x+bl} A ${bl} ${bl} 0 0 1 ${x} ${b-bl}
       V ${y+tl} A ${tl} ${tl} 0 0 1 ${x+tl} ${y} Z`.replace(/\s+/g,' ');
   }
-  let textEdge = 0;
-  function closeWindow(gather, settle, scale, radii) {
+  function closeWindow(progress, gather, settle, scale, radii) {
     const {width,height,stageLeft,stageTop,frameHeight,copyLeft,copyTop} = geometry;
     const release = Math.max(0,scrollY-start-distance);
     const bottom = height-release;
     surround.hidden = gather === 0 || bottom <= 0;
     if (bottom<=0) return;
     const pw=frameWidth*scale, ph=frameHeight*scale;
-    const side=Math.max(pw,ph)+24;
-    // Follow the trailing copy with a gutter, keeping both side insets equal.
-    // At center the gutter becomes the final twelve pixels around the portrait.
-    const gutter=copyLeft+(28-copyLeft)*ease(clamp(gather/.8));
-    const sideInset=Math.max(0,(width-side)/2);
-    const inset=Math.min(sideInset,Math.max(0,textEdge-gutter));
-    const left=inset+((width-pw)/2-inset)*settle;
-    const w=width-2*left;
-    const h=Math.min(w,height)+(ph-Math.min(w,height))*settle;
-    const top=(height-h)/2;
-    const hole=outline(left,top-release,w,h,radii.map(r=>r*scale*settle));
+    // Both axes use one decelerating curve through the entire pinned interval.
+    const closed=1-(1-progress)**2;
+    const left=(width-.9*frameWidth)*closed/2;
+    const top=(height-.9*frameHeight)*closed/2;
+    const w=width-2*left, h=height-2*top;
+    const corners=radii.map(r=>r*scale*.9*settle);
+    const hole=outline(left,top-release,w,h,corners);
     surround.style.clipPath=`path(evenodd, "M 0 0 H ${width} V ${bottom} H 0 Z ${hole}")`;
-    stage.style.clipPath=gather ? `inset(${Math.max(0,top-stageTop)}px ${Math.max(0,left-stageLeft)}px ${top}px ${Math.max(0,left-stageLeft)}px)` : '';
+    const stageOutline=outline(left-stageLeft,top-stageTop,w,h,corners);
+    stage.style.clipPath=progress ? `path("${stageOutline}")` : '';
     // Occlude flying glyphs at the actual curved edge, even during a transparent reveal.
     const photo=outline(width/2-dx*(1-gather)-pw/2-copyLeft,
       height/2-dy*(1-gather)-ph/2-copyTop,pw,ph,radii.map(r=>r*scale));
@@ -1675,15 +1671,17 @@ function installPortraitIntro(track) {
   function draw() {
     pending = 0;
     const progress = clamp((scrollY-start)/distance);
-    const gather = ease(clamp(progress/.62));
+    const gather = 1-(1-clamp(progress/.62))**2;
     const settle = ease(clamp((progress-.65)/.35));
     const radii = [105+18*gather, 7+23*gather, 7+98*gather, 7+23*gather];
     const scale=1+peakScale*gather*(1-settle);
     if (progress === previous) {
-      closeWindow(gather,settle,scale,radii);
+      closeWindow(progress,gather,settle,scale,radii);
       return;
     }
-    textEdge=Infinity;
+    const closed=1-(1-progress)**2;
+    const inset=(geometry.width-.9*frameWidth)*closed/2;
+    const gutter=geometry.copyLeft+(24-geometry.copyLeft)*gather;
     previous = progress;
     // Finish the lower-right corner at the original upper-left radius.
     frame.style.borderRadius = radii
@@ -1701,11 +1699,11 @@ function installPortraitIntro(track) {
       const sweep = Math.sin(Math.PI*phase);
       const target = x-dx*(1-gather);
       const edge = target-halfPhoto;
-      const tx = (edge+16)*pull;
       const first=piece.groups[0];
       const leadPhase=first ? clamp((phase-first.delay)/(1-first.delay)) : 0;
       const leadTravel=first ? first.reach*Math.sin(Math.PI*leadPhase)**2 : 0;
-      textEdge=Math.min(textEdge,geometry.width/2-x+tx+leadTravel);
+      const origin=geometry.width/2-x;
+      const tx=Math.max((edge+16)*pull,inset+gutter-origin-leadTravel);
       const ty = (y-dy*(1-gather))*pull*pull + bend*sweep*sweep;
       const depth = .26*pull/width;
       const gain = 1+.38*pull;
@@ -1732,7 +1730,7 @@ function installPortraitIntro(track) {
         }
       }
     });
-    closeWindow(gather,settle,scale,radii);
+    closeWindow(progress,gather,settle,scale,radii);
     copy.inert = remaining<=2;
   }
   function queue() {
