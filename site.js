@@ -266,6 +266,11 @@ function installPortrait(frame) {
   layer.setAttribute('aria-hidden', 'true');
   frame.append(layer);
 
+  let fluid;
+  try {
+    fluid = createPortraitFluid(Math.max(1,frame.clientWidth),Math.max(1,frame.clientHeight));
+    fluid?.canvas.addEventListener('webglcontextlost', () => { fluid = null; });
+  } catch { /* Keep the canvas brush available when float render targets are unsupported. */ }
   const n = 192;
 
   const field = () => new Float32Array(n * n);
@@ -288,6 +293,12 @@ function installPortrait(frame) {
     const dx = to.x - from.x, dy = to.y - from.y;
     const length = Math.hypot(dx, dy);
     if (length < .12) return;
+    if (fluid) {
+      fluid.inject(to.x/n,to.y/n,dx/n,dy/n);
+      lastStroke = performance.now();
+      if (!raf) raf = requestAnimationFrame(draw);
+      return;
+    }
     const ux = dx / length, uy = dy / length;
     const radius = 27 + Math.min(12, length * .52);
     const elapsed = Math.max(6, Math.min(40, performance.now()-lastStroke));
@@ -339,55 +350,59 @@ function installPortrait(frame) {
     }
     const dt = Math.min(3, Math.max(.2,(now-previous)/16.67));
     previous = now;
-    const fade = Math.pow(.986,dt), drag = Math.pow(.96,dt);
-    for (let y=0; y<n; y++) for (let x=0; x<n; x++) {
-      const i=y*n+x, sx=x-vx[i]*dt, sy=y-vy[i]*dt;
-      nextX[i]=sample(vx,sx,sy)*drag;
-      nextY[i]=sample(vy,sx,sy)*drag;
-      nextInk[i]=sample(ink,sx,sy)*fade;
-    }
-    [ink,nextInk]=[nextInk,ink]; [vx,nextX]=[nextX,vx]; [vy,nextY]=[nextY,vy];
-    // Interpolate contour crossings in simulation coordinates, then rasterize
-    // the continuous outline directly at the display canvas resolution.
-    mask.setTransform(brush.width/(n-1),0,0,brush.height/(n-1),0,0);
-    mask.clearRect(0,0,n,n);
-    mask.beginPath();
-    const cutoff=.19;
-    for (let y=0;y<n-1;y++) {
-      let run=-1;
-      for (let x=0;x<n-1;x++) {
-        const i=y*n+x, a=ink[i], b=ink[i+1], c=ink[i+n+1], d=ink[i+n];
-        if (Math.min(a,b,c,d)>=cutoff) {
-          if (run<0) run=x;
-          continue;
-        }
-        if (run>=0) { mask.rect(run,y,x-run,1); run=-1; }
-        if (Math.max(a,b,c,d)<cutoff) continue;
-        const values=[a,b,c,d], xs=[x,x+1,x+1,x], ys=[y,y,y+1,y+1];
-        let started=false;
-        function vertex(px,py) {
-          if (started) mask.lineTo(px,py);
-          else { mask.moveTo(px,py); started=true; }
-        }
-        for (let k=0;k<4;k++) {
-          const j=(k+1)%4;
-          if (values[k]>=cutoff) vertex(xs[k],ys[k]);
-          if ((values[k]>=cutoff)!==(values[j]>=cutoff)) {
-            const t=(cutoff-values[k])/(values[j]-values[k]);
-            vertex(xs[k]+t*(xs[j]-xs[k]),ys[k]+t*(ys[j]-ys[k]));
-          }
-        }
-        mask.closePath();
+    if (fluid) {
+      fluid.draw(dt/60);
+    } else {
+      const fade = Math.pow(.986,dt), drag = Math.pow(.96,dt);
+      for (let y=0; y<n; y++) for (let x=0; x<n; x++) {
+        const i=y*n+x, sx=x-vx[i]*dt, sy=y-vy[i]*dt;
+        nextX[i]=sample(vx,sx,sy)*drag;
+        nextY[i]=sample(vy,sx,sy)*drag;
+        nextInk[i]=sample(ink,sx,sy)*fade;
       }
-      if (run>=0) mask.rect(run,y,n-1-run,1);
-    }
-    mask.fill();
-    for (let i=bubbles.length-1;i>=0;i--) {
-      const b=bubbles[i],age=now-b.born;
-      if (age>=1500) { bubbles.splice(i,1); continue; }
+      [ink,nextInk]=[nextInk,ink]; [vx,nextX]=[nextX,vx]; [vy,nextY]=[nextY,vy];
+      // Interpolate contour crossings in simulation coordinates, then rasterize
+      // the continuous outline directly at the display canvas resolution.
+      mask.setTransform(brush.width/(n-1),0,0,brush.height/(n-1),0,0);
+      mask.clearRect(0,0,n,n);
       mask.beginPath();
-      mask.arc(b.x+b.dx*age,b.y+b.dy*age,b.r*(1-age/1500),0,Math.PI*2);
-      mask.fillStyle='black'; mask.fill();
+      const cutoff=.19;
+      for (let y=0;y<n-1;y++) {
+        let run=-1;
+        for (let x=0;x<n-1;x++) {
+          const i=y*n+x, a=ink[i], b=ink[i+1], c=ink[i+n+1], d=ink[i+n];
+          if (Math.min(a,b,c,d)>=cutoff) {
+            if (run<0) run=x;
+            continue;
+          }
+          if (run>=0) { mask.rect(run,y,x-run,1); run=-1; }
+          if (Math.max(a,b,c,d)<cutoff) continue;
+          const values=[a,b,c,d], xs=[x,x+1,x+1,x], ys=[y,y,y+1,y+1];
+          let started=false;
+          function vertex(px,py) {
+            if (started) mask.lineTo(px,py);
+            else { mask.moveTo(px,py); started=true; }
+          }
+          for (let k=0;k<4;k++) {
+            const j=(k+1)%4;
+            if (values[k]>=cutoff) vertex(xs[k],ys[k]);
+            if ((values[k]>=cutoff)!==(values[j]>=cutoff)) {
+              const t=(cutoff-values[k])/(values[j]-values[k]);
+              vertex(xs[k]+t*(xs[j]-xs[k]),ys[k]+t*(ys[j]-ys[k]));
+            }
+          }
+          mask.closePath();
+        }
+        if (run>=0) mask.rect(run,y,n-1-run,1);
+      }
+      mask.fill();
+      for (let i=bubbles.length-1;i>=0;i--) {
+        const b=bubbles[i],age=now-b.born;
+        if (age>=1500) { bubbles.splice(i,1); continue; }
+        mask.beginPath();
+        mask.arc(b.x+b.dx*age,b.y+b.dy*age,b.r*(1-age/1500),0,Math.PI*2);
+        mask.fillStyle='black'; mask.fill();
+      }
     }
     const w=layer.width,h=layer.height;
     ctx.clearRect(0,0,w,h);
@@ -397,7 +412,7 @@ function installPortrait(frame) {
       ctx.drawImage(photo,(w-iw)/2,0,iw,photo.naturalHeight*scale);
       frame.classList.add('brushing');
       ctx.globalCompositeOperation='destination-out';
-      ctx.drawImage(brush,0,0,w,h);
+      ctx.drawImage(fluid?.canvas || brush,0,0,w,h);
       ctx.globalCompositeOperation='source-over';
     }
     if (demoStart || now-lastStroke < 2700) {
@@ -432,7 +447,11 @@ function installPortrait(frame) {
     bubbles.length=0; scheduleDemo();
   }
   new ResizeObserver(()=>{
-    const dpr=devicePixelRatio*1.025;
+    if (fluid) {
+      fluid.canvas.width = Math.max(1,frame.clientWidth);
+      fluid.canvas.height = Math.max(1,frame.clientHeight);
+    }
+    const dpr=Math.min(devicePixelRatio || 1,2);
     layer.width=Math.max(1,Math.round(frame.clientWidth*dpr));
     layer.height=Math.max(1,Math.round(frame.clientHeight*dpr));
     brush.width=layer.width; brush.height=layer.height;
