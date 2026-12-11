@@ -942,3 +942,5 @@ html { scrollbar-gutter: stable; }
 .portraitIntroActive .leadText { isolation: isolate; }
 .portraitIntroActive .portraitFrame { z-index: 1; background-color: var(--paper); }
 .portraitIntroActive::after { content: ""; display: block; height: 135vh; }
+
+.portraitIntroActive .careerLead { overflow-x: clip; }

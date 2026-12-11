@@ -1587,18 +1587,20 @@ function installPortraitIntro(track) {
     previous = progress;
     const gather = ease(clamp(progress/.62));
     const settle = ease(clamp((progress-.65)/.35));
-    // Keep the broad crown and tighter lower corners fixed once centered.
-    frame.style.borderRadius = [105+18*gather, 7+77*gather, 7+11*gather, 7+23*gather]
+    // Finish the lower-right corner at the original upper-left radius.
+    frame.style.borderRadius = [105+18*gather, 7+77*gather, 7+98*gather, 7+23*gather]
       .map(radius => radius+'px').join(' ');
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
-    pieces.forEach(({element,x,y,fit}, index) => {
+    pieces.forEach(({element,x,y,width}, index) => {
       const pull = ease(clamp((progress-index*.035)/.50));
       // Aim at the current portrait, letting its opaque surface occlude the
       // leading letters while the rest of the line is still approaching.
       const tx = (x-dx*(1-gather))*pull;
       const ty = (y-dy*(1-gather))*pull;
-      const scale = 1-(1-fit)*pull*pull;
-      element.style.transform = 'translate3d('+tx+'px,'+ty+'px,0) scale('+scale+')';
+      // Clip inside the photo so full-size letters cannot emerge on its far side.
+      const hiddenWidth = Math.max(0, width - (x-dx*(1-gather)-tx));
+      element.style.clipPath = hiddenWidth ? 'inset(-8px '+hiddenWidth+'px -8px 0)' : '';
+      element.style.transform = 'translate3d('+tx+'px,'+ty+'px,0)';
     });
     copy.inert = progress >= .605;
   }
@@ -1616,8 +1618,8 @@ function installPortraitIntro(track) {
     peakScale = Math.max(0,Math.min(.24,(Math.min(stage.offsetHeight,innerHeight-top)-32)/frame.offsetHeight-1));
     for (const piece of pieces) {
       const el = piece.element;
-      piece.fit = Math.min(.88, frame.offsetWidth*.80/el.offsetWidth, frame.offsetHeight*.65/el.offsetHeight);
-      piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft-el.offsetWidth/2;
+      piece.width = el.offsetWidth;
+      piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft;
       piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
     }
     previous = -1;
@@ -1641,6 +1643,7 @@ function installPortraitIntro(track) {
       frame.style.removeProperty('border-radius');
       for (const {element} of pieces) {
         element.style.removeProperty('transform');
+        element.style.removeProperty('clip-path');
       }
       copy.inert = false;
     }
