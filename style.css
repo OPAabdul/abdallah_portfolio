@@ -907,3 +907,21 @@ textarea { resize: vertical; }
 }
 /* Reuse the Sports artwork at its native relative size on every launcher screen. */
 .roomGlass::before { content:""; position:absolute; inset:0; pointer-events:none; background:url('assets/game-room-sports.webp') left top/100% 100% no-repeat; mask-image:linear-gradient(to right,#000 24%,transparent 29%),linear-gradient(to bottom,#000 8.2%,transparent 10%); mask-composite:intersect; -webkit-mask-image:linear-gradient(to right,#000 24%,transparent 29%),linear-gradient(to bottom,#000 8.2%,transparent 10%); -webkit-mask-composite:source-in }
+
+/* Keep the moving contours clipped to the full-width introductory section. */
+.careerBackdrop { position: relative; isolation: isolate; overflow: hidden; }
+.careerBackdrop::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background: url("./assets/career-contours.svg") center / cover no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .careerBackdrop::before { animation: careerContourDrift 19s ease-in-out infinite alternate; }
+}
+@keyframes careerContourDrift {
+  from { transform: translate(-3%, 2%) rotate(-2deg); }
+  to { transform: translate(3%, -2%) rotate(2deg); }
+}
