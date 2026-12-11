@@ -1573,7 +1573,9 @@ function installPortraitIntro(track) {
   const copy = stage.querySelector('.leadText');
   const frame = stage.querySelector('.portraitFrame');
   const header = document.querySelector('.header');
-  let start, distance, dx, dy, copyShift, peakScale;
+  const pin = track.querySelector('.introPin');
+  const pieces = Array.from(copy.children, element => ({element, x: 0, y: 0}));
+  let start, distance, dx, dy, peakScale;
   let pending = 0, previous = -1;
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
@@ -1585,11 +1587,16 @@ function installPortraitIntro(track) {
     previous = progress;
     const gather = ease(clamp(progress/.62));
     const settle = ease(clamp((progress-.65)/.35));
-    const opacity = 1-ease(clamp((progress-.04)/.53));
+    // Round all four corners during travel, then hold the silhouette as it settles.
+    const small = 7*(1-gather)+'px + '+50*gather+'%';
+    frame.style.borderRadius = 'calc('+105*(1-gather)+'px + '+50*gather+'%) calc('+small+') calc('+small+') calc('+small+')';
     frame.style.transform = 'translate3d('+dx*gather+'px,'+dy*gather+'px,0) scale('+(1+peakScale*gather*(1-settle))+')';
-    copy.style.transform = 'translate3d('+copyShift*gather+'px,'+dy*gather+'px,0) scale('+(1-.22*gather)+')';
-    copy.style.opacity = opacity;
-    copy.inert = opacity === 0;
+    pieces.forEach(({element,x,y}, index) => {
+      const pull = ease(clamp((progress-index*.035)/.49));
+      element.style.transform = 'translate3d('+x*pull+'px,'+y*pull+'px,0) scale('+(1-.86*pull)+')';
+      element.style.visibility = pull === 1 ? 'hidden' : '';
+    });
+    copy.inert = progress >= .60;
   }
   function queue() {
     if (!pending) pending = requestAnimationFrame(draw);
@@ -1599,11 +1606,15 @@ function installPortraitIntro(track) {
     const top = header.offsetHeight;
     track.style.setProperty('--intro-top',top+'px');
     start = track.getBoundingClientRect().top+scrollY-top;
-    distance = Math.max(1,track.offsetHeight-stage.offsetHeight);
+    distance = Math.max(1,track.offsetHeight-pin.offsetHeight);
     dx = stage.clientWidth/2-frame.offsetLeft-frame.offsetWidth/2;
-    dy = Math.max(0,(innerHeight-top)/2-frame.offsetTop-frame.offsetHeight/2);
-    peakScale = Math.max(0,Math.min(.24,(innerHeight-top-24)/frame.offsetHeight-1));
-    copyShift = stage.clientWidth/2-copy.offsetLeft-copy.offsetWidth/2;
+    dy = stage.offsetHeight/2-frame.offsetTop-frame.offsetHeight/2;
+    peakScale = Math.max(0,Math.min(.24,(Math.min(stage.offsetHeight,innerHeight-top)-32)/frame.offsetHeight-1));
+    for (const piece of pieces) {
+      const el = piece.element;
+      piece.x = stage.clientWidth/2-copy.offsetLeft-el.offsetLeft-el.offsetWidth/2;
+      piece.y = stage.offsetHeight/2-copy.offsetTop-el.offsetTop-el.offsetHeight/2;
+    }
     previous = -1;
     queue();
   }
@@ -1611,7 +1622,7 @@ function installPortraitIntro(track) {
   function sync() {
     track.classList.toggle('portraitIntroActive',desktop.matches);
     if (desktop.matches) {
-      [header,stage,frame].forEach(el=>observer.observe(el));
+      [header,stage,frame,pin].forEach(el=>observer.observe(el));
       addEventListener('scroll',queue,{passive:true});
       addEventListener('resize',measure);
       measure();
@@ -1622,8 +1633,11 @@ function installPortraitIntro(track) {
       cancelAnimationFrame(pending);
       pending = 0;
       frame.style.removeProperty('transform');
-      copy.style.removeProperty('transform');
-      copy.style.removeProperty('opacity');
+      frame.style.removeProperty('border-radius');
+      for (const {element} of pieces) {
+        element.style.removeProperty('transform');
+        element.style.removeProperty('visibility');
+      }
       copy.inert = false;
     }
   }

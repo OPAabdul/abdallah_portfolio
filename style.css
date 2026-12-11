@@ -935,8 +935,9 @@ html { scrollbar-gutter: stable; }
 }
 @keyframes page-arrival { from { opacity: .32; } to { opacity: 1; } }
 
-.portraitIntro { display: contents; }
+.portraitIntro, .introPin { display: contents; }
 .portraitIntroActive { display: flow-root; }
-.portraitIntroActive .careerLead { position: sticky; top: var(--intro-top); min-height: calc(100vh - var(--intro-top)); align-content: start; }
+.portraitIntroActive .introPin { display: block; position: sticky; top: var(--intro-top); }
+.portraitIntroActive .careerLead, .portraitIntroActive .leadText { position: relative; }
 .portraitIntroActive .portraitFrame { z-index: 1; }
 .portraitIntroActive::after { content: ""; display: block; height: 135vh; }
