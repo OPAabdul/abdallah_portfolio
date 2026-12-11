@@ -928,3 +928,24 @@ textarea { resize: vertical; }
   75% { d: path("M49.5 -8.3 Q51.6 0.0 48.7 8.0 45.7 16.1 38.4 21.2 31.1 26.3 24.6 31.7 18.1 37.0 9.0 41.7 0.0 46.3 -9.1 41.9 -18.3 37.4 -22.1 29.7 -25.9 22.0 -30.9 17.3 -36.0 12.6 -41.6 6.3 -47.3 0.0 -49.3 -9.0 -51.2 -18.0 -47.1 -27.2 -43.0 -36.4 -31.3 -38.3 -19.6 -40.2 -9.8 -35.0 -0.0 -29.8 6.9 -29.0 13.8 -28.3 23.6 -28.3 33.5 -28.4 40.5 -22.5 47.4 -16.7 49.5 -8.3Z"); }
 }
 @media (prefers-reduced-motion: no-preference) { #contour-2 { animation: contour-2 36s linear infinite; } }
+
+/* Blend viewport snapshots in place. Keep the old page fully painted
+   underneath so the paper and contours stay continuous during the reveal. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .header { view-transition-name: portfolio-navigation; }
+  ::view-transition-group(root),
+  ::view-transition-group(portfolio-navigation) { animation-duration: 180ms; }
+  ::view-transition-old(root),
+  ::view-transition-old(portfolio-navigation) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root),
+  ::view-transition-new(portfolio-navigation) {
+    animation: portfolio-reveal 180ms ease-out both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition { pointer-events: none; }
+}
+@keyframes portfolio-reveal { from { opacity: 0; } to { opacity: 1; } }
