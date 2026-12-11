@@ -1597,6 +1597,7 @@ function installPortraitIntro(track) {
   const frame = stage.querySelector('.portraitFrame');
   const header = document.querySelector('.header');
   const pin = track.querySelector('.introPin');
+  const metricsBar=pin.querySelector('.proof');
   const pieces = Array.from(copy.children, element => ({element, x: 0, y: 0}));
   const paths = [
     {delay:.05,finish:6,bend:-18}, {delay:0,finish:2,bend:9},
@@ -1650,7 +1651,8 @@ function installPortraitIntro(track) {
   function closeWindow(progress, gather, scale, radii, aperture) {
     const {width,height,stageLeft,stageTop,frameHeight,copyLeft,copyTop} = geometry;
     const release = Math.max(0,scrollY-start-distance);
-    const bottom = height-release;
+    // Use the painted bar edge once native sticky scrolling takes over.
+    const bottom=release>0 ? metricsBar.getBoundingClientRect().top : height;
     railSurround.hidden = underlay.hidden = surround.hidden = gather === 0 || bottom <= 0;
     if (bottom<=0) return;
     const pw=frameWidth*scale, ph=frameHeight*scale;
@@ -1682,15 +1684,19 @@ function installPortraitIntro(track) {
     const photoTop=y-Math.max(0,release-geometry.holdDistance);
     if (w===0 && photoTop<=stageTop+1) {
       const l=Math.floor(x), r=Math.ceil(x+pw);
+      const headerBand=Math.min(stageTop,Math.floor(bottom*devicePixelRatio)/devicePixelRatio);
       railSurround.style.width=l+'px';
-      underlay.style.left=l+'px';
-      underlay.style.right=(width-r)+'px';
       surround.style.left=r+'px';
-      for (const layer of [railSurround,underlay,surround]) {
+      for (const layer of [railSurround,surround]) {
         layer.style.top='0';
-        layer.style.height=bottom+'px';
+        layer.style.height=headerBand+'px';
         layer.style.clipPath='none';
       }
+      // Below the header, one full-width layer sits underneath the opaque bar.
+      // The bar itself paints the entire boundary, including its top border.
+      underlay.style.inset='0';
+      underlay.style.height=(bottom+1)+'px';
+      underlay.style.clipPath=`polygon(0 ${headerBand}px,${l}px ${headerBand}px,${l}px 0,${r}px 0,${r}px ${headerBand}px,100% ${headerBand}px,100% 100%,0 100%)`;
     }
     // Clip the copy to the window, then keep only the approach side of the portrait.
     copyWindow.style.clipPath=progress ? `path("${outline(left-copyLeft,top-copyTop,w,h,corners)}")` : '';
@@ -1807,7 +1813,7 @@ function installPortraitIntro(track) {
     frame.style.transform=transform;
     frame.style.translate=translate;
     const height=top+stageBox.height, width=document.documentElement.clientWidth;
-    const barTop=pin.querySelector('.proof').getBoundingClientRect().top-stageBox.top+top;
+    const barTop=metricsBar.getBoundingClientRect().top-stageBox.top+top;
     const gap=barTop-(height+portrait.height)/2;
     const matchPhase=1-((portrait.width+portrait.height)/(width+height))**(1/1.55);
     track.style.setProperty('--intro-runway',145*matchPhase+'vh');
