@@ -928,7 +928,8 @@ textarea { resize: vertical; }
 }
 @media (prefers-reduced-motion: no-preference) { #contour-2 { animation: var(--contour-name, contour-2) 36s linear var(--contour-phase, 0ms) infinite; } }
 
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; overscroll-behavior-x: none; }
+html, body, .careerDetails { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   .waitingForPaint :is(main, body > footer) { opacity: .32; }
   .pageArriving :is(main, body > footer) { animation: page-arrival 190ms cubic-bezier(.25,.65,.35,1); }
