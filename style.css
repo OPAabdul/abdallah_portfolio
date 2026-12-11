@@ -874,7 +874,7 @@ textarea { resize: vertical; }
 }
 
 .roomTV { margin:1.4rem 0 0 }
-.roomGlass { position:relative; isolation:isolate; overflow:hidden; background:#042233; border-radius:12px; box-shadow:0 16px 44px #142b312b }
+.roomGlass { position:relative; container-type:inline-size; isolation:isolate; overflow:hidden; background:#042233; border-radius:12px; box-shadow:0 16px 44px #142b312b }
 .roomArt { display:block; width:100%; height:auto; aspect-ratio:16/9 }
 .roomTargets { position:absolute; inset:0 }
 .roomHit { position:absolute; border:0; padding:0; border-radius:5px; background:transparent; cursor:pointer; appearance:none }
@@ -885,10 +885,9 @@ textarea { resize: vertical; }
 .roomHelp { font-size:.8rem; color:var(--copy); margin:.65rem 0 }
 .roomFilterBoard { position:absolute; inset:32% 0 12%; background:linear-gradient(155deg,#082e49,#113957 68%,#183a5d) }
 .roomEmpty { position:absolute; top:46%; left:4%; color:white; font:600 clamp(8px,1.4vw,16px)/1.4 system-ui }
-.roomPrompt { position:fixed; inset:auto; margin:0; width:min(86vw,660px); max-width:calc(100vw - 24px); max-height:85dvh; box-sizing:border-box; padding:0; overflow:auto; border:1px solid #86a0aa; border-radius:12px; color:#f4f9fa; background:#092636; box-shadow:0 16px 54px #0007 }
-.roomPrompt::backdrop { background:transparent }
-.roomTV:has(dialog[open]) .roomGlass::after { content:""; position:absolute; inset:0; background:#041419ad }
-.roomDetailArt { width:min(100%,calc(var(--art-ratio) * clamp(54px,16vw,210px))); margin:auto; background-repeat:no-repeat }
+.roomPrompt { position:absolute; inset:0; z-index:2; margin:auto; width:min(86%,540px); height:fit-content; max-height:92%; box-sizing:border-box; padding:0; overflow:auto; border:1px solid #86a0aa; border-radius:12px; color:#f4f9fa; background:#092636; box-shadow:0 16px 54px #0007 }
+.roomGlass:has(.roomPrompt[open])::after { content:""; position:absolute; inset:0; z-index:1; background:#041419ad }
+.roomDetailArt { width:min(100%,calc(var(--art-ratio) * clamp(32px,20cqi,144px))); margin:auto; background-repeat:no-repeat }
 .roomActions { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:12px; padding:clamp(16px,2vw,28px) }
 .roomActions h4 { grid-column:1/-1; margin:0; color:white; font:700 clamp(1rem,2vw,1.65rem)/1.25 system-ui }
 .roomActions button { min-height:44px; padding:.65rem 1rem; font:600 1rem/1.2 system-ui; border:0; cursor:pointer; border-radius:7px; color:white; background:#284757 }
@@ -903,8 +902,6 @@ textarea { resize: vertical; }
   .gameRoom { display:grid; grid-template-columns:minmax(0,1fr) min(37vw,690px); align-items:center; gap:clamp(24px,4vw,64px) }
   .gameRoom header { align-items:flex-start }
   .gameRoom .roomTV { margin:0; min-width:0 }
-  .roomPrompt { width:min(32vw,540px) }
-  .roomDetailArt { width:min(100%,calc(var(--art-ratio) * min(8vw,144px))) }
   .roomActions { padding:14px 18px; gap:10px }
   .roomActions h4 { font-size:1.15rem }
 }

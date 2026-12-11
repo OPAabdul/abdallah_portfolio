@@ -1475,15 +1475,6 @@ function installGameRoom(screen) {
     return dialog.animate(reverse ? [{transform:'none'},{transform:start}] : [{transform:start},{transform:'none'}],
       {duration:reverse?240:320,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
   }
-  function placePrompt() {
-    if (!dialog.open) return;
-    const glass = art.getBoundingClientRect();
-    const clamp = (n,low,high) => Math.max(low,Math.min(high,n));
-    dialog.style.left = clamp(glass.left+(glass.width-dialog.offsetWidth)/2,4,innerWidth-dialog.offsetWidth-4)+'px';
-    dialog.style.top = clamp(glass.top+(glass.height-dialog.offsetHeight)/2,4,innerHeight-dialog.offsetHeight-4)+'px';
-  }
-  window.addEventListener('resize',placePrompt);
-  window.addEventListener('scroll',placePrompt,{passive:true});
   function open(button,label,network,page,rect) {
     opener = button;
     crop(detail,page,rect);
@@ -1491,8 +1482,8 @@ function installGameRoom(screen) {
     detail.style.aspectRatio = rect[2]+'/'+rect[3];
     dialog.querySelector('h4').textContent = label;
     watch.textContent = network ? 'Watch on '+network : 'Open '+label;
-    dialog.showModal();
-    placePrompt();
+    dialog.show();
+    layer.inert = true;
     watch.focus({preventScroll:true});
     flight = fly(false);
   }
@@ -1502,9 +1493,11 @@ function installGameRoom(screen) {
     if (flight && flight.playState === 'running') flight.reverse();
     else {flight?.cancel();flight = fly(true);}
     if (flight) {try {await flight.finished;} catch {}}
+    const restoreFocus = dialog.contains(document.activeElement);
+    layer.inert = false;
     dialog.close();
     flight?.cancel(); flight = null; closing = false;
-    highlight(opener,true);
+    highlight(opener,restoreFocus);
   }
   watch.onclick = back.onclick = close;
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
@@ -1557,10 +1550,15 @@ function installGameRoom(screen) {
     highlight(initial,focus);
   }
   screen.addEventListener('keydown',e=>{
-    if (e.key==='Escape' && !dialog.open && view!=='Home') {e.preventDefault();change('Home');return;}
+    if (e.key==='Escape' && (dialog.open || view!=='Home')) {
+      e.preventDefault();
+      if (dialog.open) close();
+      else change('Home');
+      return;
+    }
     if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
     e.preventDefault();
-    if (dialog.open) {(document.activeElement===watch?back:watch).focus();return;}
+    if (dialog.open) {(document.activeElement===watch?back:watch).focus({preventScroll:true});return;}
     const current = active || e.target;
     const vertical = e.key==='ArrowUp' || e.key==='ArrowDown';
     const sign = e.key==='ArrowUp' || e.key==='ArrowLeft' ? -1 : 1;
