@@ -1660,7 +1660,7 @@ function installPortraitIntro(track) {
       element.style.visibility = remaining<=finish ? 'hidden' : '';
       element.style.clipPath = visibleWidth<width ? 'inset(-8px '+(width-visibleWidth)+'px -8px -4px)' : '';
       element.style.transformOrigin = 'left center';
-      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1)' : '';
+      element.style.transform = progress ? 'translate('+tx+'px,'+ty+'px) matrix3d('+gain+',0,0,'+depth+',0,1,0,0,0,0,1,0,0,0,0,1)' : '';
       for (const [n,chunk] of piece.chunks.entries()) {
         const local = clamp((phase-(n%5)*.035)/(1-(n%5)*.035));
         const ripple = Math.sin(Math.PI*local)**2;
